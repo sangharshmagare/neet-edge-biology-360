@@ -24,7 +24,7 @@
 .action-card{cursor:pointer;transition:border-color .18s,transform .18s}.action-card:hover{border-color:var(--violet);transform:translateY(-2px)}
 .connection-note{padding:11px 12px;border:1px solid #514126;background:#211b12;color:#e9c98e;border-radius:9px;font-size:11px;margin-top:12px}
 .empty-state{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px}
-</style>
+.nav-link{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:10px;color:#aeb3c5;font-size:14px}.nav-link:hover{background:#191c2a;color:white}@media(max-width:650px){.nav-link{display:none}}</style>
 </head>
 <body>
 <div class="layout">
@@ -39,6 +39,8 @@
   <button data-page="mock"><span class="ico">◷</span>Mock Test</button>
   <button data-page="mistakes"><span class="ico">⚑</span>Mistake Bank</button>
   <button data-page="performance"><span class="ico">⌁</span>Performance & Revision</button>
+  <a class="nav-link" href="./study-planner.html">◷ Study Planner</a>
+  <a class="nav-link" href="./active-recall.html">▣ Active Recall</a>
  </nav>
  <div class="goal"><small>YOUR BIOLOGY TARGET</small><b>360 / 360</b><span>90 questions · Biology section</span></div>
 </aside>
@@ -576,7 +578,7 @@ function readLearningProgress() {
 let learningProgress = readLearningProgress();
 function renderLearningTracker() {
   const rows = [...document.querySelectorAll(".chapter-pdf")];
-  const container = $("learningChapterList");
+  const container = document.getElementById("learningChapterList");
   if (!container) return;
   container.replaceChildren();
   let completed11 = 0, completed12 = 0;
@@ -593,17 +595,17 @@ function renderLearningTracker() {
     addText(body,"small",is12 ? "Class 12 · Biology" : "Class 11 · Biology");
     const check = document.createElement("label"); check.style.cssText = "display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)";
     const input = document.createElement("input"); input.type = "checkbox"; input.checked = done; input.setAttribute("aria-label","Mark "+name+" complete");
-    input.addEventListener("change",() => { learningProgress[id] = input.checked; try { localStorage.setItem(LEARNING_KEY,JSON.stringify(learningProgress)); } catch { $("learningSummary").textContent = "Storage unavailable"; } renderLearningTracker(); });
+    input.addEventListener("change",() => { learningProgress[id] = input.checked; try { localStorage.setItem(LEARNING_KEY,JSON.stringify(learningProgress)); } catch { document.getElementById("learningSummary").textContent = "Storage unavailable"; } renderLearningTracker(); });
     check.append(input,document.createTextNode("Done")); item.append(icon,body,check); container.append(item);
   });
   const done = completed11 + completed12;
-  $("learningSummary").textContent = done + " / " + rows.length + " completed";
-  $("class11Progress").textContent = Math.round(completed11 / 19 * 100) + "%";
-  $("class12Progress").textContent = Math.round(completed12 / 13 * 100) + "%";
-  $("class11Count").textContent = completed11 + " / 19 chapters";
-  $("class12Count").textContent = completed12 + " / 13 chapters";
-  $("learningDone").textContent = String(done);
-  $("learningLeft").textContent = String(rows.length - done);
+  document.getElementById("learningSummary").textContent = done + " / " + rows.length + " completed";
+  document.getElementById("class11Progress").textContent = Math.round(completed11 / 19 * 100) + "%";
+  document.getElementById("class12Progress").textContent = Math.round(completed12 / 13 * 100) + "%";
+  document.getElementById("class11Count").textContent = completed11 + " / 19 chapters";
+  document.getElementById("class12Count").textContent = completed12 + " / 13 chapters";
+  document.getElementById("learningDone").textContent = String(done);
+  document.getElementById("learningLeft").textContent = String(rows.length - done);
   const progress = document.querySelector("#dashboard .progress");
   if (progress) progress.innerHTML = '<div class="metric"><span>Class 11 Biology</span><b>'+Math.round(completed11/19*100)+'%</b></div><div class="bar"><i style="width:'+completed11/19*100+'%"></i></div><div class="metric"><span>Class 12 Biology</span><b>'+Math.round(completed12/13*100)+'%</b></div><div class="bar"><i style="width:'+completed12/13*100+'%"></i></div><div class="note">'+done+' of '+rows.length+' chapters completed on this device.</div>';
 }
