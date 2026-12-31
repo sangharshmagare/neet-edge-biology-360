@@ -469,9 +469,10 @@ $("mockStart").addEventListener("click", async () => {
   try {
     await mockSession.load({ limit: 90 });
     if (mockSession.questions.length !== 90) {
+      const available = mockSession.questions.length;
       mockSession.questions = []; mockSession.answers.clear(); mockSession.index = 0; mockSession.result = null;
       mockSession.emit();
-      $("mockFeedback").textContent = "A full mock needs exactly 90 verified questions. Available now: " + mockSession.questions.length + ". Add and verify more source questions before starting.";
+      $("mockFeedback").textContent = "A full mock needs exactly 90 verified questions. Available now: " + available + ". Add and verify more source questions before starting.";
       return;
     }
     stopMockTimer = startCountdown(90 * 60, seconds => {
