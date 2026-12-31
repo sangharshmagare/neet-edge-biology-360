@@ -19,7 +19,12 @@ export class PyqSession {
     if (classLevel) params.set("class_level", String(classLevel));
     if (chapter) params.set("chapter", chapter);
     if (year) params.set("year", String(year));
-    const response = await fetch(this.apiBase + "/pyq?" + params);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    let response;
+    try { response = await fetch(this.apiBase + "/pyq?" + params, { signal: controller.signal }); }
+    catch (error) { if (error.name === "AbortError") throw new Error("PYQ request timed out. Check backend availability and try again."); throw new Error("Cannot reach the PYQ server. The backend may not be deployed or the API URL may be incorrect."); }
+    finally { clearTimeout(timeout); }
     if (!response.ok) throw new Error("Could not load PYQs (" + response.status + ")");
     const rows = await response.json();
     if (!Array.isArray(rows)) throw new Error("Invalid question response from server");
@@ -49,10 +54,13 @@ export class PyqSession {
     this.submitting = true; this.emit();
     try {
       const answers = this.questions.map(q => ({ question_id: q.id, selected_option: this.answers.get(q.id) ?? null }));
-      const response = await fetch(this.apiBase + "/submit", {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      let response;
+      try { response = await fetch(this.apiBase + "/submit", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers })
-      });
+        body: JSON.stringify({ answers }), signal: controller.signal
+      }); } catch (error) { if (error.name === "AbortError") throw new Error("Submission timed out. Check your connection before retrying."); throw new Error("Cannot reach the submission server."); } finally { clearTimeout(timeout); }
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.detail || "Submission failed (" + response.status + ")");
       this.result = payload; this.emit(); return payload;
