@@ -1,6 +1,8 @@
-from sqlalchemy import Boolean, Integer, String, Text
+from datetime import datetime, timezone
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 from database import Base
+
 
 class Question(Base):
     __tablename__ = "questions"
@@ -18,3 +20,27 @@ class Question(Base):
     source_file: Mapped[str] = mapped_column(String(255))
     source_page: Mapped[int | None] = mapped_column(Integer, nullable=True)
     verified: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+
+
+class Attempt(Base):
+    __tablename__ = "attempts"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
+    total_questions: Mapped[int] = mapped_column(Integer)
+    correct: Mapped[int] = mapped_column(Integer)
+    incorrect: Mapped[int] = mapped_column(Integer)
+    unanswered: Mapped[int] = mapped_column(Integer)
+    score: Mapped[int] = mapped_column(Integer)
+    maximum: Mapped[int] = mapped_column(Integer)
+    accuracy: Mapped[float] = mapped_column()
+
+
+class AttemptAnswer(Base):
+    __tablename__ = "attempt_answers"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    attempt_id: Mapped[int] = mapped_column(ForeignKey("attempts.id", ondelete="CASCADE"), index=True)
+    question_id: Mapped[int] = mapped_column(ForeignKey("questions.id"), index=True)
+    selected_option: Mapped[str | None] = mapped_column(String(1), nullable=True)
+    correct_option: Mapped[str] = mapped_column(String(1))
+    is_correct: Mapped[bool] = mapped_column(Boolean)
+    is_unanswered: Mapped[bool] = mapped_column(Boolean, default=False)
