@@ -1,7 +1,7 @@
 const DEFAULT_LOCAL_API = "http://127.0.0.1:8000/api";
 
 export function apiBase() {
-  if (globalThis.NEET_EDGE_API_BASE) return String(globalThis.NEET_EDGE_API_BASE).replace(/\\/$/, "");
+  if (globalThis.NEET_EDGE_API_BASE) return String(globalThis.NEET_EDGE_API_BASE).replace(/\/$/, "");
   const host = globalThis.location?.hostname;
   if (host === "localhost" || host === "127.0.0.1") return DEFAULT_LOCAL_API;
   throw new Error("Live backend is not configured. Deploy the API and set NEET_EDGE_API_BASE.");
