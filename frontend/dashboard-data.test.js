@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { fetchAttempts, fetchMistakes, summarizeAttempts } from "./dashboard-data.js";
 
+globalThis.NEET_EDGE_API_BASE = "http://localhost:8000/api";
+
 describe("dashboard data", () => {
   it("summarizes saved attempts without sample values", () => {
     expect(summarizeAttempts([
