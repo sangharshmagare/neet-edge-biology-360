@@ -17,6 +17,8 @@
 .chapter-library .rowitem{margin-top:0}
 .open-pdf{border:0;cursor:pointer;font-weight:700}
 
+
+.pyq-toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.pyq-toolbar label{display:grid;gap:5px;color:var(--muted);font-size:10px}.pyq-toolbar input,.pyq-toolbar select{min-width:105px;background:#0c0f19;border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--text)}.pyq-toolbar label:nth-child(2){flex:1}.pyq-toolbar label:nth-child(2) input{width:100%}.pyq-progress{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:10px}.pyq-progress .bar{flex:1}.pyq-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.pyq-nav button:disabled,.pyq-toolbar button:disabled{opacity:.45;cursor:not-allowed}.pyq-option{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#141725;border:1px solid var(--line);color:#e1e3ef;padding:12px;border-radius:9px;margin:8px 0}.pyq-option.selected{background:#261d42;border-color:var(--violet)}.pyq-option:disabled{cursor:default;opacity:1}.pyq-result{margin-top:14px;padding:14px;border:1px solid #3b3158;border-radius:10px;background:#171426}.pyq-result strong{font-size:22px;display:block}.pyq-result p{color:var(--muted);font-size:11px;margin:4px 0}
 </style>
 </head>
 <body>
@@ -277,14 +279,35 @@
 
 
 <section class="page" id="practice">
- <h2 class="page-title">Practice / PYQ</h2><p class="sub">Biology MCQs with NEET marking and immediate review.</p>
- <div class="grid cols">
-  <div class="card"><div class="head"><h3>Quick Biology practice</h3><span class="tag">Demo question</span></div>
-   <div class="question">In humans, fertilisation normally takes place at which part of the female reproductive system?</div>
-   <div id="opts"><button class="option" onclick="pick(this,false)">A. Uterus</button><button class="option" onclick="pick(this,true)">B. Ampullary-isthmic junction</button><button class="option" onclick="pick(this,false)">C. Cervix</button><button class="option" onclick="pick(this,false)">D. Vagina</button></div>
-   <div class="feedback" id="feedback">Choose one answer. Correct: +4 · Incorrect: −1.</div><button class="ghost" style="margin-top:8px" onclick="resetQ()">Try again</button>
+ <h2 class="page-title">Practice / PYQ</h2><p class="sub">Verified Biology PYQs served from the NEET EDGE question bank.</p>
+ <div class="card pyq-toolbar">
+  <label>Class <select id="pyqClass"><option value="11">Class 11</option><option value="12">Class 12</option></select></label>
+  <label>Chapter <input id="pyqChapter" placeholder="Exact chapter name (optional)"></label>
+  <label>Year <input id="pyqYear" type="number" min="1988" max="2100" placeholder="Any year"></label>
+  <label>Questions <select id="pyqLimit"><option>10</option><option selected>30</option><option>50</option><option>90</option></select></label>
+  <button class="btn" id="pyqLoad">Load PYQs</button>
+ </div>
+ <div class="grid cols" style="margin-top:14px">
+  <div class="card">
+   <div class="head"><h3 id="pyqHeading">Your practice session</h3><span class="tag" id="pyqStatus">Not started</span></div>
+   <div class="pyq-progress"><div class="bar"><i id="pyqProgress" style="width:0%"></i></div><span id="pyqCount">0 / 0</span><span id="pyqTimer">--:--</span></div>
+   <div class="question" id="pyqQuestion">Choose a class and load verified PYQs to begin.</div>
+   <div id="pyqOptions"></div>
+   <div class="pyq-nav"><button class="ghost" id="pyqPrev" disabled>← Previous</button><button class="ghost" id="pyqClear" disabled>Clear answer</button><button class="ghost" id="pyqNext" disabled>Next →</button></div>
+   <div class="feedback" id="pyqFeedback" role="status">Answer keys stay hidden until submission.</div>
+   <button class="btn" id="pyqSubmit" style="margin-top:12px" disabled>Submit session</button>
+   <div id="pyqResult" class="pyq-result" hidden></div>
   </div>
-  <div class="card"><div class="head"><h3>Session settings</h3></div><div class="metric"><span>Subject</span><b>Biology only</b></div><div class="metric"><span>Question format</span><b>Single correct</b></div><div class="metric"><span>Marking scheme</span><b>+4 / −1</b></div><div class="metric"><span>Suggested session</span><b>30 questions</b></div><div class="metric"><span>Coverage</span><b>NCERT + PYQ</b></div></div>
+  <div class="card">
+   <div class="head"><h3>Session overview</h3><span>NEET pattern</span></div>
+   <div class="metric"><span>Subject</span><b>Biology only</b></div>
+   <div class="metric"><span>Question type</span><b>Single correct</b></div>
+   <div class="metric"><span>Correct</span><b>+4 marks</b></div>
+   <div class="metric"><span>Incorrect</span><b>−1 mark</b></div>
+   <div class="metric"><span>Unanswered</span><b>0 marks</b></div>
+   <div class="metric"><span>Timer</span><b>90 sec / question</b></div>
+   <p class="note">Only questions marked verified in the database are loaded. If the bank is empty, no demo question is substituted.</p>
+  </div>
  </div>
 </section>
 
@@ -330,5 +353,54 @@ function resetQ(){document.querySelectorAll('.option').forEach(x=>{x.disabled=fa
 const BIOLOGY_PDFS = {"1":"biology-pdfs/01-The-Living-World.pdf","2":"biology-pdfs/02-Biological-Classification.pdf","3":"biology-pdfs/03-Plant-Kingdom.pdf","4":"biology-pdfs/04-Animal-Kingdom.pdf","5":"biology-pdfs/05-Morphology-of-Flowering-Plants.pdf","6":"biology-pdfs/06-Anatomy-of-Flowering-Plants.pdf","7":"biology-pdfs/07-Structural-Organisation-in-Animals.pdf","8":"biology-pdfs/08-Cell-The-Unit-of-Life.pdf","9":"biology-pdfs/09-Biomolecules.pdf","10":"biology-pdfs/10-Cell-Cycle-and-Cell-Division.pdf","11":"https://ncert.nic.in/textbook/pdf/kebo111.pdf","12":"biology-pdfs/12-Respiration-in-Plants.pdf","13":"biology-pdfs/13-Plant-Growth-and-Development.pdf","14":"biology-pdfs/14-Breathing-and-Exchange-of-Gases.pdf","15":"biology-pdfs/15-Body-Fluids-and-Circulation.pdf","16":"biology-pdfs/16-Excretory-Products-and-Elimination.pdf","17":"biology-pdfs/17-Locomotion-and-Movement.pdf","18":"biology-pdfs/18-Neural-Control-and-Coordination.pdf","19":"biology-pdfs/19-Chemical-Coordination-and-Integration.pdf","20":"biology-pdfs/01-Sexual-Reproduction-in-Flowering-Plants.pdf","21":"biology-pdfs/02-Human-Reproduction.pdf","22":"biology-pdfs/03-Reproductive-Health.pdf","23":"biology-pdfs/04-Principles-of-Inheritance-and-Variation.pdf","24":"biology-pdfs/05-Molecular-Basis-of-Inheritance.pdf","25":"biology-pdfs/06-Evolution.pdf","26":"biology-pdfs/07-Human-Health-and-Disease.pdf","27":"biology-pdfs/08-Microbes-in-Human-Welfare.pdf","28":"biology-pdfs/09-Biotechnology-Principles-and-Processes.pdf","29":"biology-pdfs/10-Biotechnology-and-Its-Applications.pdf","30":"biology-pdfs/11-Organisms-and-Populations.pdf","31":"https://ncert.nic.in/textbook/pdf/lhbo112.pdf","32":"https://ncert.nic.in/textbook/pdf/lebo113.pdf"};
 </script>
 
+
+<script type="module">
+import { PyqSession, startCountdown } from "./frontend/pyq-engine.js";
+const $ = id => document.getElementById(id);
+const session = new PyqSession({ onChange: renderPyq });
+let stopTimer = null;
+function renderPyq(state) {
+  $("pyqHeading").textContent = state.total ? "Biology PYQ practice" : "Your practice session";
+  $("pyqStatus").textContent = state.result ? "Submitted" : state.total ? "In progress" : "Not started";
+  $("pyqCount").textContent = state.total ? (state.index + 1) + " / " + state.total : "0 / 0";
+  $("pyqProgress").style.width = state.total ? ((state.index + 1) / state.total * 100) + "%" : "0%";
+  $("pyqPrev").disabled = !state.total || state.index === 0 || !!state.result;
+  $("pyqNext").disabled = !state.total || state.index === state.total - 1 || !!state.result;
+  $("pyqClear").disabled = !state.current || !state.answers[state.current.id] || !!state.result;
+  $("pyqSubmit").disabled = !state.total || !!state.result || state.submitting;
+  $("pyqSubmit").textContent = state.submitting ? "Submitting..." : "Submit session";
+  const q = state.current;
+  $("pyqQuestion").textContent = q ? q.question : "Choose a class and load verified PYQs to begin.";
+  $("pyqOptions").replaceChildren();
+  if (q) for (const key of ["A","B","C","D"]) {
+    const button = document.createElement("button"); button.className = "pyq-option" + (state.answers[q.id] === key ? " selected" : "");
+    button.disabled = !!state.result; const mark = document.createElement("b"); mark.textContent = key + ".";
+    const value = document.createElement("span"); value.textContent = q.options[key]; button.append(mark, value);
+    button.addEventListener("click", () => session.select(key)); $("pyqOptions").append(button);
+  }
+  $("pyqFeedback").textContent = state.result ? "Submission complete. Review your score below." : "Answer keys stay hidden until submission.";
+  if (state.result) {
+    $("pyqResult").hidden = false;
+    $("pyqResult").innerHTML = "<strong>" + state.result.score + " / " + state.result.maximum + "</strong><p>Correct: " + state.result.correct + " · Incorrect: " + state.result.incorrect + " · Unanswered: " + state.result.unanswered + "</p><p>Accuracy: " + state.result.accuracy + "%</p>";
+  }
+}
+$("pyqLoad").addEventListener("click", async () => {
+  const button = $("pyqLoad"); button.disabled = true; $("pyqFeedback").textContent = "Loading verified PYQs...";
+  try {
+    if (stopTimer) stopTimer(); $("pyqResult").hidden = true;
+    const year = $("pyqYear").value.trim();
+    await session.load({ classLevel: Number($("pyqClass").value), chapter: $("pyqChapter").value.trim() || undefined, year: year ? Number(year) : undefined, limit: Number($("pyqLimit").value) });
+    if (!session.questions.length) { $("pyqFeedback").textContent = "No verified questions match these filters yet. Import and verify the source PYQs first."; $("pyqTimer").textContent = "--:--"; return; }
+    const totalSeconds = session.questions.length * 90;
+    stopTimer = startCountdown(totalSeconds, n => { $("pyqTimer").textContent = String(Math.floor(n/60)).padStart(2,"0") + ":" + String(n%60).padStart(2,"0"); }, async () => { $("pyqFeedback").textContent = "Time is up. Submitting your answers..."; try { await session.submit(); } catch(e) { $("pyqFeedback").textContent = e.message; } });
+  } catch (error) { $("pyqFeedback").textContent = error.message + ". Check that the backend is running."; }
+  finally { button.disabled = false; }
+});
+$("pyqPrev").addEventListener("click", () => session.previous());
+$("pyqNext").addEventListener("click", () => session.next());
+$("pyqClear").addEventListener("click", () => session.clearAnswer());
+$("pyqSubmit").addEventListener("click", async () => { if (stopTimer) stopTimer(); try { await session.submit(); } catch(e) { $("pyqFeedback").textContent = e.message; } });
+renderPyq(session.snapshot());
+</script>
 </body>
 </html>
