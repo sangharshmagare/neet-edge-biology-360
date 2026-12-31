@@ -1,4 +1,5 @@
 from datetime import timezone
+import os
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -10,9 +11,11 @@ from pyq_engine import Answer, calculate_score
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title="NEET EDGE 2027 · Biology 360", version="0.2.0")
+_default_origins = ["http://127.0.0.1:5500", "http://localhost:5500", "http://127.0.0.1:5173", "http://localhost:5173", "https://sangharshmagare.github.io"]
+_allowed_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", ",".join(_default_origins)).split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5500", "http://localhost:5500", "http://127.0.0.1:5173", "http://localhost:5173"],
+    allow_origins=_allowed_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
