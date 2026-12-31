@@ -19,6 +19,11 @@
 
 
 .pyq-toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.pyq-toolbar label{display:grid;gap:5px;color:var(--muted);font-size:10px}.pyq-toolbar input,.pyq-toolbar select{min-width:105px;background:#0c0f19;border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--text)}.pyq-toolbar label:nth-child(2){flex:1}.pyq-toolbar label:nth-child(2) input{width:100%}.pyq-progress{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:10px}.pyq-progress .bar{flex:1}.pyq-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.pyq-nav button:disabled,.pyq-toolbar button:disabled{opacity:.45;cursor:not-allowed}.pyq-option{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#141725;border:1px solid var(--line);color:#e1e3ef;padding:12px;border-radius:9px;margin:8px 0}.pyq-option.selected{background:#261d42;border-color:var(--violet)}.pyq-option:disabled{cursor:default;opacity:1}.pyq-result{margin-top:14px;padding:14px;border:1px solid #3b3158;border-radius:10px;background:#171426}.pyq-result strong{font-size:22px;display:block}.pyq-result p{color:var(--muted);font-size:11px;margin:4px 0}
+
+/* Functional-tab refinements */
+.action-card{cursor:pointer;transition:border-color .18s,transform .18s}.action-card:hover{border-color:var(--violet);transform:translateY(-2px)}
+.connection-note{padding:11px 12px;border:1px solid #514126;background:#211b12;color:#e9c98e;border-radius:9px;font-size:11px;margin-top:12px}
+.empty-state{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -43,17 +48,14 @@
 <section class="page active" id="dashboard">
  <div class="welcome"><div><h2>Biology 360. One focused mission.</h2><p>Master NCERT, practise 90-question tests, and close every learning gap.</p></div><button class="btn" onclick="go('practice')">Start Biology practice →</button></div>
  <div class="grid stats">
-  <div class="card"><div class="stathead">Study time <span class="symbol">◷</span></div><div class="statvalue">03h 10m</div><div class="statfoot">Today · demo data</div></div>
-  <div class="card"><div class="stathead">Questions solved <span class="symbol">✎</span></div><div class="statvalue">72</div><div class="statfoot">Biology practice</div></div>
-  <div class="card"><div class="stathead">Accuracy <span class="symbol">◎</span></div><div class="statvalue">82%</div><div class="statfoot">Recent practice</div></div>
-  <div class="card"><div class="stathead">Revision due <span class="symbol">↻</span></div><div class="statvalue">8</div><div class="statfoot">Biology topics</div></div>
+  <div class="card"><div class="stathead">Study time <span class="symbol">◷</span></div><div class="statvalue">—</div><div class="statfoot">Connect a study tracker</div></div>
+  <div class="card"><div class="stathead">Questions solved <span class="symbol">✎</span></div><div class="statvalue" id="homeQuestions">—</div><div class="statfoot">Saved test questions</div></div>
+  <div class="card"><div class="stathead">Accuracy <span class="symbol">◎</span></div><div class="statvalue" id="homeAccuracy">—</div><div class="statfoot">Saved test accuracy</div></div>
+  <div class="card"><div class="stathead">Revision due <span class="symbol">↻</span></div><div class="statvalue" id="homeMistakes">—</div><div class="statfoot">Questions to review</div></div>
  </div>
  <div class="grid cols">
-  <div class="card"><div class="head"><h3>Biology syllabus progress</h3><span>Sample tracker</span></div><div class="progress">
-   <div class="p-row"><span>Class 11 Botany</span><div class="bar"><i style="width:62%"></i></div><b>62%</b></div>
-   <div class="p-row"><span>Class 11 Zoology</span><div class="bar"><i style="width:55%"></i></div><b>55%</b></div>
-   <div class="p-row"><span>Class 12 Botany</span><div class="bar"><i style="width:48%"></i></div><b>48%</b></div>
-   <div class="p-row"><span>Class 12 Zoology</span><div class="bar"><i style="width:71%"></i></div><b>71%</b></div>
+  <div class="card"><div class="head"><h3>Biology syllabus progress</h3><span>Chapter library</span></div><div class="progress">
+   <div class="empty-state">Open the NCERT Library to choose a chapter. Chapter completion will be tracked after the study tracker is connected.</div>
   </div></div>
   <div class="card"><div class="head"><h3>Today's Biology plan</h3><span>3 priorities</span></div>
    <div class="task"><span class="dot"></span><div class="tasktext"><b>Human Reproduction</b><small>NCERT reading + recall</small></div><span class="time">60 min</span></div>
@@ -62,7 +64,7 @@
   </div>
  </div>
  <div class="card focus" style="margin-top:14px"><div class="head" style="margin:0"><div><h3>Next best action</h3><p>Revise Human Reproduction, then solve 25 related PYQs.</p></div><button class="ghost" onclick="go('learning')">Open chapter →</button></div></div>
- <p class="note">Interface preview uses sample study metrics. Connect your real study data to make these numbers personal.</p>
+ <p class="note">Only saved test metrics are displayed. No sample scores are presented as your results.</p>
 </section>
 
 <section class="page" id="learning">
@@ -558,6 +560,37 @@ async function refreshDashboardData() {
 $("mistakeRefresh").addEventListener("click", refreshDashboardData);
 refreshDashboardData();
 renderMock(mockSession.snapshot());
+
+/* Navigation and NCERT library interactions */
+document.querySelectorAll(".chapter").forEach(card => {
+  card.classList.add("action-card");
+  card.setAttribute("role","button");
+  card.setAttribute("tabindex","0");
+  const open = () => { go("ncert"); const term = card.querySelector("h3")?.textContent || ""; const search = $("chapterSearch"); if(search){ search.value = term.includes("11") ? "" : term; search.dispatchEvent(new Event("input")); } };
+  card.addEventListener("click", open);
+  card.addEventListener("keydown", event => { if(event.key === "Enter" || event.key === " "){ event.preventDefault(); open(); } });
+});
+const chapterSearch = $("chapterSearch");
+if (chapterSearch) chapterSearch.addEventListener("input", () => {
+  const term = chapterSearch.value.trim().toLowerCase();
+  document.querySelectorAll(".chapter-pdf").forEach(row => {
+    row.hidden = !((row.dataset.search || row.textContent).toLowerCase().includes(term));
+  });
+});
+document.querySelectorAll(".open-pdf").forEach(button => button.addEventListener("click", async () => {
+  const url = BIOLOGY_PDFS[button.dataset.pdf];
+  if (!url) { alert("PDF link is not configured for this chapter."); return; }
+  if (/^https:\/\//i.test(url)) { window.open(url, "_blank", "noopener"); return; }
+  button.disabled = true;
+  try {
+    const response = await fetch(url, { method: "HEAD" });
+    if (!response.ok) throw new Error("missing");
+    window.open(url, "_blank", "noopener");
+  } catch {
+    alert("This chapter PDF is not present in the published biology-pdfs folder yet. Add the matching PDF to the repository, then reload this page.");
+  } finally { button.disabled = false; }
+}));
+
 
 </script>
 </body>
