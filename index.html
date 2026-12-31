@@ -522,6 +522,9 @@ async function refreshDashboardData() {
       $("performanceHistory").append(line);
     }
     $("perfAccuracy").textContent = summary.accuracy + "%";
+    if ($("homeQuestions")) $("homeQuestions").textContent = String(summary.questions);
+    if ($("homeAccuracy")) $("homeAccuracy").textContent = summary.accuracy + "%";
+    if ($("homeMistakes")) $("homeMistakes").textContent = String(mistakes.length);
     $("perfQuestions").textContent = String(summary.questions);
     $("perfTests").textContent = String(summary.tests);
     $("perfBest").textContent = summary.tests ? String(summary.best) : "—";
