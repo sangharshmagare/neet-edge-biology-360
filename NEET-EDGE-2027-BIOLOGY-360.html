@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEET EDGE 2027 | BIOLOGY 360</title>
+<style>
+:root{--bg:#08090f;--panel:#11131e;--panel2:#171a29;--line:#272b3d;--text:#f3f4fb;--muted:#969cb0;--violet:#8b5cf6;--violet2:#b39aff;--green:#45ce98;--red:#f07885}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}.layout{display:flex;min-height:100vh}.sidebar{width:245px;flex-shrink:0;background:#0d0f18;border-right:1px solid var(--line);padding:23px 15px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:10px;padding:0 8px 27px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#b39aff,#6743ce);display:grid;place-items:center;font-weight:900}.brand strong{font-size:15px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px}.nav-label{font-size:10px;letter-spacing:1.6px;color:#687089;font-weight:800;padding:0 12px;margin:12px 0 8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#aeb3c5;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:12px;align-items:center}.nav button:hover{background:#191c2a;color:white}.nav button.active{background:#241c40;color:#d0c1ff;box-shadow:inset 2px 0 var(--violet)}.ico{width:18px;text-align:center}.goal{margin-top:auto;border:1px solid #382d58;background:linear-gradient(140deg,#1b1730,#111522);border-radius:12px;padding:14px}.goal small{color:#b5a6df}.goal b{display:block;font-size:17px;margin:4px 0}.goal span{color:var(--muted);font-size:11px}.main{width:100%;max-width:1500px;margin:auto;padding:27px 34px 45px;min-width:0}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.eyebrow{color:var(--violet2);font-size:10px;font-weight:800;letter-spacing:1.8px}.top h1{font-size:25px;margin:3px 0}.profile{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#2b2147;color:#d8ccff;border:1px solid #4c3a79;font-weight:800}.page{display:none}.page.active{display:block}.welcome{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:19px}.welcome h2{font-size:21px;margin:0 0 4px}.welcome p,.sub{color:var(--muted);margin:0}.btn{border:0;border-radius:9px;background:var(--violet);color:white;padding:10px 14px;font-weight:700}.btn:hover{background:#7049d7}.ghost{border:1px solid var(--line);background:#191c2a;color:#e1e3ef;padding:9px 12px;border-radius:9px}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:15px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.stathead{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.statvalue{font-size:25px;font-weight:800;margin:8px 0 1px}.statfoot{font-size:10px;color:var(--muted)}.symbol{width:29px;height:29px;border-radius:9px;background:#251d40;color:#cdbdff;display:grid;place-items:center}.cols{grid-template-columns:1.2fr 1fr}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.head h3{font-size:13px;margin:0}.head span{font-size:10px;color:var(--muted)}.progress{display:grid;gap:13px}.p-row{display:grid;grid-template-columns:125px 1fr 35px;gap:10px;align-items:center;font-size:11px}.p-row span{color:#c8cbda}.bar{height:7px;border-radius:20px;background:#292d40;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#6743ce,#b39aff);border-radius:20px}.p-row b{text-align:right;font-size:10px}.task{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #24283a}.task:last-child{border:0}.dot{width:7px;height:7px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 4px #8b5cf622}.tasktext{flex:1}.tasktext b{display:block;font-size:11px}.tasktext small{font-size:10px;color:var(--muted)}.time{font-size:10px;color:#c3b2ff}.focus{margin-top:14px;background:linear-gradient(110deg,#21183b,#141625);border:1px solid #382c5c}.focus h3{font-size:13px;margin:0 0 3px}.focus p{font-size:11px;color:#b3a9cb;margin:0}.page-title{font-size:22px;margin:0 0 4px}.sub{margin-bottom:20px;font-size:12px}.chapters{grid-template-columns:repeat(3,minmax(0,1fr))}.chapter h3{font-size:13px;margin:0 0 3px}.chapter p{font-size:10px;color:var(--muted);margin:0 0 13px}.chapter .bar{margin-bottom:8px}.chapterfoot{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.rowitem{display:flex;align-items:center;gap:11px;border:1px solid var(--line);background:#121521;border-radius:10px;padding:12px;margin-top:8px}.badgeicon{width:34px;height:34px;border-radius:9px;background:#251d40;color:#d1c2ff;display:grid;place-items:center;font-size:11px;font-weight:800}.itemtext{flex:1}.itemtext b{display:block;font-size:11px}.itemtext small{color:var(--muted);font-size:10px}.tag{font-size:9px;border-radius:20px;padding:4px 8px;background:#251d40;color:#cbbaff}.tag.red{background:#321c26;color:#ff9aa5}.tag.green{background:#142b22;color:#75dfb1}.question{font-size:14px;line-height:1.7;margin:15px 0}.option{display:block;width:100%;text-align:left;background:#141725;border:1px solid var(--line);color:#e1e3ef;padding:10px 12px;border-radius:9px;margin:7px 0}.option:hover{border-color:#8060d7}.option.chosen{background:#261d42;border-color:var(--violet)}.feedback{font-size:11px;color:var(--muted);min-height:20px;margin-top:10px}.metric{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0;font-size:11px}.metric:last-child{border:0}.metric span{color:var(--muted)}.chart{height:140px;display:flex;align-items:end;gap:13px;padding:10px 8px 0}.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px}.col i{width:100%;max-width:32px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#b39aff,#6845c8)}.col small{font-size:9px;color:var(--muted)}.note{font-size:10px;color:#777f96;margin-top:14px}.mobilebar{display:none}.menu{display:none}
+@media(max-width:900px){.sidebar{width:215px}.main{padding:23px}.stats{grid-template-columns:repeat(2,1fr)}.chapters{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.sidebar{display:none}.main{padding:18px 14px 85px}.top{margin-bottom:22px}.top h1{font-size:21px}.profile span{display:none}.menu{display:block;border:1px solid var(--line);background:var(--panel);color:white;padding:7px 9px;border-radius:8px;margin-right:9px}.top-left{display:flex;align-items:center}.welcome{align-items:start;flex-direction:column}.stats{gap:9px}.card{padding:13px}.statvalue{font-size:22px}.cols{grid-template-columns:1fr}.chapters{grid-template-columns:1fr}.p-row{grid-template-columns:95px 1fr 30px}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:5;justify-content:space-around;background:#0d0f18ed;backdrop-filter:blur(15px);border-top:1px solid var(--line);padding:8px 3px calc(8px + env(safe-area-inset-bottom))}.mobilebar button{border:0;background:none;color:#8990a6;font-size:9px;display:grid;gap:3px;justify-items:center}.mobilebar button.active{color:#d1c2ff}.mobilebar b{font-size:16px;font-weight:500}}
+
+.library-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 13px;flex-wrap:wrap}
+.library-tools input{flex:1;min-width:180px;max-width:360px;background:#0c0f19;border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--text);outline:none}
+.library-tools input:focus{border-color:var(--violet)}
+.chapter-library{display:grid;gap:8px}
+.chapter-library .rowitem{margin-top:0}
+.open-pdf{border:0;cursor:pointer;font-weight:700}
+
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">NE</div><div><strong>NEET EDGE</strong><small>BIOLOGY 360 • 2027</small></div></div>
+ <div class="nav-label">BIOLOGY WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+  <button data-page="learning"><span class="ico">◈</span>Learning Hub</button>
+  <button data-page="ncert"><span class="ico">▤</span>NCERT Library</button>
+  <button data-page="practice"><span class="ico">✎</span>Practice / PYQ</button>
+  <button data-page="mock"><span class="ico">◷</span>Mock Test</button>
+  <button data-page="mistakes"><span class="ico">⚑</span>Mistake Bank</button>
+  <button data-page="performance"><span class="ico">⌁</span>Performance & Revision</button>
+ </nav>
+ <div class="goal"><small>YOUR BIOLOGY TARGET</small><b>360 / 360</b><span>90 questions · Biology section</span></div>
+</aside>
+<main class="main">
+<header class="top"><div class="top-left"><button class="menu" id="menu">☰</button><div><div class="eyebrow">NEET EDGE 2027 · BIOLOGY 360</div><h1 id="title">Dashboard</h1></div></div><div class="profile"><span>Student workspace</span><div class="avatar">S</div></div></header>
+
+<section class="page active" id="dashboard">
+ <div class="welcome"><div><h2>Biology 360. One focused mission.</h2><p>Master NCERT, practise 90-question tests, and close every learning gap.</p></div><button class="btn" onclick="go('practice')">Start Biology practice →</button></div>
+ <div class="grid stats">
+  <div class="card"><div class="stathead">Study time <span class="symbol">◷</span></div><div class="statvalue">03h 10m</div><div class="statfoot">Today · demo data</div></div>
+  <div class="card"><div class="stathead">Questions solved <span class="symbol">✎</span></div><div class="statvalue">72</div><div class="statfoot">Biology practice</div></div>
+  <div class="card"><div class="stathead">Accuracy <span class="symbol">◎</span></div><div class="statvalue">82%</div><div class="statfoot">Recent practice</div></div>
+  <div class="card"><div class="stathead">Revision due <span class="symbol">↻</span></div><div class="statvalue">8</div><div class="statfoot">Biology topics</div></div>
+ </div>
+ <div class="grid cols">
+  <div class="card"><div class="head"><h3>Biology syllabus progress</h3><span>Sample tracker</span></div><div class="progress">
+   <div class="p-row"><span>Class 11 Botany</span><div class="bar"><i style="width:62%"></i></div><b>62%</b></div>
+   <div class="p-row"><span>Class 11 Zoology</span><div class="bar"><i style="width:55%"></i></div><b>55%</b></div>
+   <div class="p-row"><span>Class 12 Botany</span><div class="bar"><i style="width:48%"></i></div><b>48%</b></div>
+   <div class="p-row"><span>Class 12 Zoology</span><div class="bar"><i style="width:71%"></i></div><b>71%</b></div>
+  </div></div>
+  <div class="card"><div class="head"><h3>Today's Biology plan</h3><span>3 priorities</span></div>
+   <div class="task"><span class="dot"></span><div class="tasktext"><b>Human Reproduction</b><small>NCERT reading + recall</small></div><span class="time">60 min</span></div>
+   <div class="task"><span class="dot"></span><div class="tasktext"><b>Molecular Basis of Inheritance</b><small>Diagrams + key concepts</small></div><span class="time">50 min</span></div>
+   <div class="task"><span class="dot"></span><div class="tasktext"><b>Plant Kingdom</b><small>PYQ practice</small></div><span class="time">40 min</span></div>
+  </div>
+ </div>
+ <div class="card focus" style="margin-top:14px"><div class="head" style="margin:0"><div><h3>Next best action</h3><p>Revise Human Reproduction, then solve 25 related PYQs.</p></div><button class="ghost" onclick="go('learning')">Open chapter →</button></div></div>
+ <p class="note">Interface preview uses sample study metrics. Connect your real study data to make these numbers personal.</p>
+</section>
+
+<section class="page" id="learning">
+ <h2 class="page-title">Learning Hub</h2><p class="sub">Biology chapters organised for focused NEET preparation.</p>
+ <div class="grid chapters">
+  <div class="card chapter"><h3>Botany · Class 11</h3><p>Diversity · Structural Organisation · Cell Biology · Plant Physiology</p><div class="bar"><i style="width:62%"></i></div><div class="chapterfoot"><span>Chapter progress</span><b>62%</b></div></div>
+  <div class="card chapter"><h3>Zoology · Class 11</h3><p>Animal Kingdom · Human Physiology</p><div class="bar"><i style="width:55%"></i></div><div class="chapterfoot"><span>Chapter progress</span><b>55%</b></div></div>
+  <div class="card chapter"><h3>Botany · Class 12</h3><p>Reproduction · Genetics · Biotechnology</p><div class="bar"><i style="width:48%"></i></div><div class="chapterfoot"><span>Chapter progress</span><b>48%</b></div></div>
+  <div class="card chapter"><h3>Zoology · Class 12</h3><p>Human Reproduction · Health · Evolution</p><div class="bar"><i style="width:71%"></i></div><div class="chapterfoot"><span>Chapter progress</span><b>71%</b></div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="head"><h3>Continue learning</h3><span>Recently opened</span></div>
+  <div class="rowitem"><div class="badgeicon">12</div><div class="itemtext"><b>Human Reproduction</b><small>Class 12 · Zoology</small></div><span class="tag">Continue</span></div>
+  <div class="rowitem"><div class="badgeicon">11</div><div class="itemtext"><b>Cell: The Unit of Life</b><small>Class 11 · Botany</small></div><span class="tag">Continue</span></div>
+ </div>
+</section>
+
+
+<section class="page" id="ncert">
+ <h2 class="page-title">NCERT Biology Library</h2>
+ <p class="sub">Your uploaded Class 11 and Class 12 Biology chapters are stored inside this HTML file. Open any chapter directly.</p>
+ <div class="card">
+  <div class="head"><h3>Class 11 · Biology</h3><span>19 uploaded chapters</span></div>
+  <div class="library-tools">
+   <input id="chapterSearch" type="search" placeholder="Search chapter..." aria-label="Search Biology chapter">
+   <span class="tag">PDFs embedded in this HTML</span>
+  </div>
+  <div id="chapterList" class="chapter-library">
+
+   <div class="rowitem chapter-pdf" data-search="the living world 1 class 11 · unit 1">
+    <div class="badgeicon">1</div>
+    <div class="itemtext"><b>The Living World</b><small>Class 11 · Unit 1 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="1">Open PDF ↗</button>
+   </div>
+   <div class="rowitem chapter-pdf" data-search="biological classification 2 class 11 · unit 1">
+    <div class="badgeicon">2</div>
+    <div class="itemtext"><b>Biological Classification</b><small>Class 11 · Unit 1 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="2">Open PDF ↗</button>
+   </div>
+   <div class="rowitem chapter-pdf" data-search="plant kingdom 3 class 11 · unit 1">
+    <div class="badgeicon">3</div>
+    <div class="itemtext"><b>Plant Kingdom</b><small>Class 11 · Unit 1 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="3">Open PDF ↗</button>
+   </div>
+   <div class="rowitem chapter-pdf" data-search="animal kingdom 4 class 11 · unit 1">
+    <div class="badgeicon">4</div>
+    <div class="itemtext"><b>Animal Kingdom</b><small>Class 11 · Unit 1 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="4">Open PDF ↗</button>
+   </div>
+   <div class="rowitem chapter-pdf" data-search="morphology of flowering plants 5 class 11 · unit 2">
+    <div class="badgeicon">5</div>
+    <div class="itemtext"><b>Morphology of Flowering Plants</b><small>Class 11 · Unit 2 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="5">Open PDF ↗</button>
+   </div>
+   <div class="rowitem chapter-pdf" data-search="anatomy of flowering plants 6 class 11 · unit 2">
+    <div class="badgeicon">6</div>
+    <div class="itemtext"><b>Anatomy of Flowering Plants</b><small>Class 11 · Unit 2 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="6">Open PDF ↗</button>
+   </div>
+   <div class="rowitem chapter-pdf" data-search="structural organisation in animals 7 class 11 · unit 2">
+    <div class="badgeicon">7</div>
+    <div class="itemtext"><b>Structural Organisation in Animals</b><small>Class 11 · Unit 2 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="7">Open PDF ↗</button>
+   </div>
+   <div class="rowitem chapter-pdf" data-search="cell: the unit of life 8 class 11 · unit 3">
+    <div class="badgeicon">8</div>
+    <div class="itemtext"><b>Cell: The Unit of Life</b><small>Class 11 · Unit 3 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="8">Open PDF ↗</button>
+   </div>
+   <div class="rowitem chapter-pdf" data-search="biomolecules 9 class 11 · unit 3">
+    <div class="badgeicon">9</div>
+    <div class="itemtext"><b>Biomolecules</b><small>Class 11 · Unit 3 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="9">Open PDF ↗</button>
+   </div>
+   <div class="rowitem chapter-pdf" data-search="cell cycle and cell division 10 class 11 · unit 3">
+    <div class="badgeicon">10</div>
+    <div class="itemtext"><b>Cell Cycle and Cell Division</b><small>Class 11 · Unit 3 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="10">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="photosynthesis in higher plants 11 class 11 · unit 4">
+    <div class="badgeicon">11</div>
+    <div class="itemtext"><b>Photosynthesis in Higher Plants</b><small>Class 11 · Unit 4 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="11">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="respiration in plants 12 class 11 · unit 4">
+    <div class="badgeicon">12</div>
+    <div class="itemtext"><b>Respiration in Plants</b><small>Class 11 · Unit 4 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="12">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="plant growth and development 13 class 11 · unit 4">
+    <div class="badgeicon">13</div>
+    <div class="itemtext"><b>Plant Growth and Development</b><small>Class 11 · Unit 4 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="13">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="breathing and exchange of gases 14 class 11 · unit 5">
+    <div class="badgeicon">14</div>
+    <div class="itemtext"><b>Breathing and Exchange of Gases</b><small>Class 11 · Unit 5 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="14">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="body fluids and circulation 15 class 11 · unit 5">
+    <div class="badgeicon">15</div>
+    <div class="itemtext"><b>Body Fluids and Circulation</b><small>Class 11 · Unit 5 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="15">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="excretory products and their elimination 16 class 11 · unit 5">
+    <div class="badgeicon">16</div>
+    <div class="itemtext"><b>Excretory Products and Their Elimination</b><small>Class 11 · Unit 5 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="16">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="locomotion and movement 17 class 11 · unit 5">
+    <div class="badgeicon">17</div>
+    <div class="itemtext"><b>Locomotion and Movement</b><small>Class 11 · Unit 5 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="17">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="neural control and coordination 18 class 11 · unit 5">
+    <div class="badgeicon">18</div>
+    <div class="itemtext"><b>Neural Control and Coordination</b><small>Class 11 · Unit 5 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="18">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="chemical coordination and integration 19 class 11 · unit 5">
+    <div class="badgeicon">19</div>
+    <div class="itemtext"><b>Chemical Coordination and Integration</b><small>Class 11 · Unit 5 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="19">Open PDF ↗</button>
+   </div>
+
+   <div class="head" style="margin-top:18px"><h3>Class 12 · Biology</h3><span>11 chapters</span></div>
+
+   <div class="rowitem chapter-pdf" data-search="sexual reproduction in flowering plants 20 class 12 · unit 6 · chapter 1">
+    <div class="badgeicon">1</div>
+    <div class="itemtext"><b>Sexual Reproduction in Flowering Plants</b><small>Class 12 · Unit 6 · Chapter 1 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="20">Open PDF ↗</button>
+   </div>
+   <div class="rowitem chapter-pdf" data-search="human reproduction 2 class 12 unit 6">
+    <div class="badgeicon">2</div>
+    <div class="itemtext"><b>Human Reproduction</b><small>Class 12 · Unit 6 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="21">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="reproductive health 3 class 12 unit 6">
+    <div class="badgeicon">3</div>
+    <div class="itemtext"><b>Reproductive Health</b><small>Class 12 · Unit 6 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="22">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="principles of inheritance and variation 4 class 12 unit 7">
+    <div class="badgeicon">4</div>
+    <div class="itemtext"><b>Principles of Inheritance and Variation</b><small>Class 12 · Unit 7 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="23">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="molecular basis of inheritance 5 class 12 unit 7">
+    <div class="badgeicon">5</div>
+    <div class="itemtext"><b>Molecular Basis of Inheritance</b><small>Class 12 · Unit 7 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="24">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="evolution 6 class 12 unit 7">
+    <div class="badgeicon">6</div>
+    <div class="itemtext"><b>Evolution</b><small>Class 12 · Unit 7 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="25">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="human health and disease 7 class 12 unit 8">
+    <div class="badgeicon">7</div>
+    <div class="itemtext"><b>Human Health and Disease</b><small>Class 12 · Unit 8 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="26">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="microbes in human welfare 8 class 12 unit 8">
+    <div class="badgeicon">8</div>
+    <div class="itemtext"><b>Microbes in Human Welfare</b><small>Class 12 · Unit 8 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="27">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="biotechnology: principles and processes 9 class 12 unit 9">
+    <div class="badgeicon">9</div>
+    <div class="itemtext"><b>Biotechnology: Principles and Processes</b><small>Class 12 · Unit 9 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="28">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="biotechnology and its applications 10 class 12 unit 9">
+    <div class="badgeicon">10</div>
+    <div class="itemtext"><b>Biotechnology and Its Applications</b><small>Class 12 · Unit 9 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="29">Open PDF ↗</button>
+   </div>
+
+   <div class="rowitem chapter-pdf" data-search="organisms and populations 11 class 12 unit 10">
+    <div class="badgeicon">11</div>
+    <div class="itemtext"><b>Organisms and Populations</b><small>Class 12 · Unit 10 · PDF textbook</small></div>
+    <button class="tag open-pdf" data-pdf="30">Open PDF ↗</button>
+   </div>
+  </div>
+  <p class="note">PDFs are included in the biology-pdfs folder. Keep this folder beside the HTML file to open chapters offline.</p>
+ </div>
+</section>
+
+
+<section class="page" id="practice">
+ <h2 class="page-title">Practice / PYQ</h2><p class="sub">Biology MCQs with NEET marking and immediate review.</p>
+ <div class="grid cols">
+  <div class="card"><div class="head"><h3>Quick Biology practice</h3><span class="tag">Demo question</span></div>
+   <div class="question">In humans, fertilisation normally takes place at which part of the female reproductive system?</div>
+   <div id="opts"><button class="option" onclick="pick(this,false)">A. Uterus</button><button class="option" onclick="pick(this,true)">B. Ampullary-isthmic junction</button><button class="option" onclick="pick(this,false)">C. Cervix</button><button class="option" onclick="pick(this,false)">D. Vagina</button></div>
+   <div class="feedback" id="feedback">Choose one answer. Correct: +4 · Incorrect: −1.</div><button class="ghost" style="margin-top:8px" onclick="resetQ()">Try again</button>
+  </div>
+  <div class="card"><div class="head"><h3>Session settings</h3></div><div class="metric"><span>Subject</span><b>Biology only</b></div><div class="metric"><span>Question format</span><b>Single correct</b></div><div class="metric"><span>Marking scheme</span><b>+4 / −1</b></div><div class="metric"><span>Suggested session</span><b>30 questions</b></div><div class="metric"><span>Coverage</span><b>NCERT + PYQ</b></div></div>
+ </div>
+</section>
+
+<section class="page" id="mock">
+ <h2 class="page-title">Biology Mock Test</h2><p class="sub">Timed Biology-only tests to improve speed, accuracy and recall.</p>
+ <div class="grid cols">
+  <div class="card"><div class="head"><h3>Biology 360 section test</h3><span class="tag">Biology</span></div><div class="statvalue">90</div><div class="statfoot">Questions · 360 maximum marks</div><div class="metric" style="margin-top:15px"><span>Suggested duration</span><b>90 minutes</b></div><div class="metric"><span>Marking</span><b>+4 / −1</b></div><div class="metric"><span>Coverage</span><b>Botany + Zoology</b></div><button class="btn" style="margin-top:16px" onclick="alert('Biology mock test engine will be connected in the full application.')">Start Biology test</button></div>
+  <div class="card"><div class="head"><h3>Test history</h3><span>Recent</span></div><div class="empty">Your Biology mock scores, accuracy and time analysis will appear here after you complete a test.</div></div>
+ </div>
+</section>
+
+<section class="page" id="mistakes">
+ <h2 class="page-title">Mistake Bank</h2><p class="sub">A Biology-only record of questions and concepts you need to revisit.</p>
+ <div class="grid stats"><div class="card"><div class="stathead">Saved mistakes</div><div class="statvalue">18</div><div class="statfoot">Sample data</div></div><div class="card"><div class="stathead">NCERT recall</div><div class="statvalue">7</div><div class="statfoot">Missed textbook detail</div></div><div class="card"><div class="stathead">Concept gaps</div><div class="statvalue">6</div><div class="statfoot">Needs re-learning</div></div><div class="card"><div class="stathead">Silly errors</div><div class="statvalue">5</div><div class="statfoot">Careless mistakes</div></div></div>
+ <div class="card"><div class="head"><h3>Review priority</h3><span>Sample entries</span></div>
+  <div class="rowitem"><div class="badgeicon">Z</div><div class="itemtext"><b>Human Reproduction · Fertilisation</b><small>NCERT recall gap</small></div><span class="tag red">High</span></div>
+  <div class="rowitem"><div class="badgeicon">B</div><div class="itemtext"><b>Molecular Basis · Transcription</b><small>Concept weak</small></div><span class="tag red">High</span></div>
+  <div class="rowitem"><div class="badgeicon">P</div><div class="itemtext"><b>Plant Kingdom · Algae</b><small>Forgotten NCERT fact</small></div><span class="tag">Review</span></div>
+ </div>
+</section>
+
+<section class="page" id="performance">
+ <h2 class="page-title">Performance & Revision</h2><p class="sub">Biology progress, accuracy and the topics due for revision.</p>
+ <div class="grid stats"><div class="card"><div class="stathead">Biology accuracy</div><div class="statvalue">82%</div><div class="statfoot">Sample performance</div></div><div class="card"><div class="stathead">Questions attempted</div><div class="statvalue">960</div><div class="statfoot">Biology only</div></div><div class="card"><div class="stathead">Revision due</div><div class="statvalue">8</div><div class="statfoot">Topics</div></div><div class="card"><div class="stathead">Strongest area</div><div class="statvalue">Zoology</div><div class="statfoot">Sample performance</div></div></div>
+ <div class="grid cols">
+  <div class="card"><div class="head"><h3>Accuracy by unit</h3><span>Sample</span></div><div class="metric"><span>Human Physiology</span><b style="color:var(--green)">88%</b></div><div class="metric"><span>Genetics & Evolution</span><b>79%</b></div><div class="metric"><span>Plant Physiology</span><b>74%</b></div><div class="metric"><span>Ecology</span><b>85%</b></div></div>
+  <div class="card"><div class="head"><h3>Revision queue</h3><span>Due today</span></div><div class="task"><span class="dot"></span><div class="tasktext"><b>Principles of Inheritance</b><small>NCERT recall</small></div><span class="tag">Due</span></div><div class="task"><span class="dot"></span><div class="tasktext"><b>Plant Growth and Development</b><small>Concept revision</small></div><span class="tag">Due</span></div><div class="task"><span class="dot"></span><div class="tasktext"><b>Human Reproduction</b><small>PYQ reattempt</small></div><span class="tag">Due</span></div></div>
+ </div>
+</section>
+</main>
+</div>
+<nav class="mobilebar"><button class="active" data-page="dashboard"><b>▦</b>Home</button><button data-page="learning"><b>◈</b>Learn</button><button data-page="practice"><b>✎</b>Practice</button><button data-page="mock"><b>◷</b>Mock</button><button data-page="performance"><b>⌁</b>Progress</button></nav>
+<script>
+const labels={dashboard:'Dashboard',learning:'Learning Hub',ncert:'NCERT Library',practice:'Practice / PYQ',mock:'Biology Mock Test',mistakes:'Mistake Bank',performance:'Performance & Revision'};
+function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));document.getElementById('title').textContent=labels[id];window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-page]').forEach(x=>x.addEventListener('click',()=>go(x.dataset.page)));
+document.getElementById('menu').addEventListener('click',()=>{const ids=Object.keys(labels),cur=ids.find(x=>document.getElementById(x).classList.contains('active'));go(ids[(ids.indexOf(cur)+1)%ids.length]);});
+function pick(el,ok){document.querySelectorAll('.option').forEach(x=>x.disabled=true);el.classList.add('chosen');const f=document.getElementById('feedback');f.textContent=ok?'Correct answer. +4 marks. Revisit the NCERT concept once.':'Incorrect answer. −1 mark. Correct answer: B. Ampullary-isthmic junction.';f.style.color=ok?'#45ce98':'#f07885';}
+function resetQ(){document.querySelectorAll('.option').forEach(x=>{x.disabled=false;x.classList.remove('chosen')});const f=document.getElementById('feedback');f.textContent='Choose one answer. Correct: +4 · Incorrect: −1.';f.style.color='';}
+</script>
+
+<script id="embedded-biology-pdfs">
+const BIOLOGY_PDFS = {"1":"biology-pdfs/01-The-Living-World.pdf","2":"biology-pdfs/02-Biological-Classification.pdf","3":"biology-pdfs/03-Plant-Kingdom.pdf","4":"biology-pdfs/04-Animal-Kingdom.pdf","5":"biology-pdfs/05-Morphology-of-Flowering-Plants.pdf","6":"biology-pdfs/06-Anatomy-of-Flowering-Plants.pdf","7":"biology-pdfs/07-Structural-Organisation-in-Animals.pdf","8":"biology-pdfs/08-Cell-The-Unit-of-Life.pdf","9":"biology-pdfs/09-Biomolecules.pdf","10":"biology-pdfs/10-Cell-Cycle-and-Cell-Division.pdf","11":"biology-pdfs/11-Photosynthesis-in-Higher-Plants.pdf","12":"biology-pdfs/12-Respiration-in-Plants.pdf","13":"biology-pdfs/13-Plant-Growth-and-Development.pdf","14":"biology-pdfs/14-Breathing-and-Exchange-of-Gases.pdf","15":"biology-pdfs/15-Body-Fluids-and-Circulation.pdf","16":"biology-pdfs/16-Excretory-Products-and-Elimination.pdf","17":"biology-pdfs/17-Locomotion-and-Movement.pdf","18":"biology-pdfs/18-Neural-Control-and-Coordination.pdf","19":"biology-pdfs/19-Chemical-Coordination-and-Integration.pdf","20":"biology-pdfs/01-Sexual-Reproduction-in-Flowering-Plants.pdf","21":"biology-pdfs/02-Human-Reproduction.pdf","22":"biology-pdfs/03-Reproductive-Health.pdf","23":"biology-pdfs/04-Principles-of-Inheritance-and-Variation.pdf","24":"biology-pdfs/05-Molecular-Basis-of-Inheritance.pdf","25":"biology-pdfs/06-Evolution.pdf","26":"biology-pdfs/07-Human-Health-and-Disease.pdf","27":"biology-pdfs/08-Microbes-in-Human-Welfare.pdf","28":"biology-pdfs/09-Biotechnology-Principles-and-Processes.pdf","29":"biology-pdfs/10-Biotechnology-and-Its-Applications.pdf","30":"biology-pdfs/11-Organisms-and-Populations.pdf"};
+</script>
+
+</body>
+</html>
