@@ -1,7 +1,7 @@
 /** NEET EDGE Biology PYQ session controller. */
 export class PyqSession {
-  constructor({ apiBase = "http://127.0.0.1:8000/api", onChange = () => {} } = {}) {
-    this.apiBase = apiBase.replace(/\/$/, "");
+  constructor({ apiBase = (globalThis.NEET_EDGE_API_BASE || ((globalThis.location?.hostname === "localhost" || globalThis.location?.hostname === "127.0.0.1") ? "http://127.0.0.1:8000/api" : "")), onChange = () => {} } = {}) {
+    this.apiBase = String(apiBase || "").replace(/\/$/, "");
     this.onChange = onChange;
     this.questions = []; this.answers = new Map(); this.index = 0;
     this.result = null; this.submitting = false;
@@ -14,6 +14,7 @@ export class PyqSession {
       total: this.questions.length, result: this.result, submitting: this.submitting };
   }
   async load({ classLevel, chapter, year, limit = 30 } = {}) {
+    if (!this.apiBase) throw new Error("Live question API is not configured. The backend must be deployed and its URL added to NEET_EDGE_API_BASE.");
     const params = new URLSearchParams({ limit: String(Math.min(90, Math.max(1, limit))) });
     if (classLevel) params.set("class_level", String(classLevel));
     if (chapter) params.set("chapter", chapter);
@@ -42,6 +43,7 @@ export class PyqSession {
   next() { this.goTo(Math.min(this.index + 1, this.questions.length - 1)); }
   previous() { this.goTo(Math.max(this.index - 1, 0)); }
   async submit() {
+    if (!this.apiBase) throw new Error("Live question API is not configured.");
     if (this.submitting) throw new Error("Submission already in progress");
     if (!this.questions.length) throw new Error("No questions loaded");
     this.submitting = true; this.emit();
