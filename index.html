@@ -312,30 +312,36 @@
 </section>
 
 <section class="page" id="mock">
- <h2 class="page-title">Biology Mock Test</h2><p class="sub">Timed Biology-only tests to improve speed, accuracy and recall.</p>
+ <h2 class="page-title">Biology Mock Test</h2><p class="sub">Full 90-question Biology section · 90 minutes · +4 / −1 / 0 marking.</p>
  <div class="grid cols">
-  <div class="card"><div class="head"><h3>Biology 360 section test</h3><span class="tag">Biology</span></div><div class="statvalue">90</div><div class="statfoot">Questions · 360 maximum marks</div><div class="metric" style="margin-top:15px"><span>Suggested duration</span><b>90 minutes</b></div><div class="metric"><span>Marking</span><b>+4 / −1</b></div><div class="metric"><span>Coverage</span><b>Botany + Zoology</b></div><button class="btn" style="margin-top:16px" onclick="alert('Biology mock test engine will be connected in the full application.')">Start Biology test</button></div>
-  <div class="card"><div class="head"><h3>Test history</h3><span>Recent</span></div><div class="empty">Your Biology mock scores, accuracy and time analysis will appear here after you complete a test.</div></div>
+  <div class="card">
+   <div class="head"><h3 id="mockHeading">Biology 360 section test</h3><span class="tag" id="mockStatus">Ready</span></div>
+   <div class="statvalue">90</div><div class="statfoot">Questions · 360 maximum marks</div>
+   <div class="metric" style="margin-top:15px"><span>Duration</span><b>90 minutes</b></div>
+   <div class="metric"><span>Marking</span><b>+4 / −1 / 0</b></div>
+   <div class="pyq-progress" style="margin-top:14px"><div class="bar"><i id="mockProgress" style="width:0%"></i></div><span id="mockCount">0 / 90</span><span id="mockTimer">90:00</span></div>
+   <div class="question" id="mockQuestion">Start when you are ready. The test requires 90 verified questions in the bank.</div>
+   <div id="mockOptions"></div>
+   <div class="pyq-nav"><button class="ghost" id="mockPrev" disabled>← Previous</button><button class="ghost" id="mockClear" disabled>Clear answer</button><button class="ghost" id="mockNext" disabled>Next →</button></div>
+   <div class="feedback" id="mockFeedback" role="status">No mock has started.</div>
+   <button class="btn" id="mockStart" style="margin-top:12px">Start Biology test</button>
+   <button class="ghost" id="mockSubmit" style="margin:12px 0 0 8px" disabled>Submit test</button>
+   <div id="mockResult" class="pyq-result" hidden></div>
+  </div>
+  <div class="card"><div class="head"><h3>Test history</h3><span>Saved results</span></div><div id="mockHistory" class="note">Loading saved attempts...</div></div>
  </div>
 </section>
 
 <section class="page" id="mistakes">
- <h2 class="page-title">Mistake Bank</h2><p class="sub">A Biology-only record of questions and concepts you need to revisit.</p>
- <div class="grid stats"><div class="card"><div class="stathead">Saved mistakes</div><div class="statvalue">18</div><div class="statfoot">Sample data</div></div><div class="card"><div class="stathead">NCERT recall</div><div class="statvalue">7</div><div class="statfoot">Missed textbook detail</div></div><div class="card"><div class="stathead">Concept gaps</div><div class="statvalue">6</div><div class="statfoot">Needs re-learning</div></div><div class="card"><div class="stathead">Silly errors</div><div class="statvalue">5</div><div class="statfoot">Careless mistakes</div></div></div>
- <div class="card"><div class="head"><h3>Review priority</h3><span>Sample entries</span></div>
-  <div class="rowitem"><div class="badgeicon">Z</div><div class="itemtext"><b>Human Reproduction · Fertilisation</b><small>NCERT recall gap</small></div><span class="tag red">High</span></div>
-  <div class="rowitem"><div class="badgeicon">B</div><div class="itemtext"><b>Molecular Basis · Transcription</b><small>Concept weak</small></div><span class="tag red">High</span></div>
-  <div class="rowitem"><div class="badgeicon">P</div><div class="itemtext"><b>Plant Kingdom · Algae</b><small>Forgotten NCERT fact</small></div><span class="tag">Review</span></div>
- </div>
+ <h2 class="page-title">Mistake Bank</h2><p class="sub">Questions answered incorrectly or left unanswered in saved tests.</p>
+ <div class="grid stats"><div class="card"><div class="stathead">Saved mistakes</div><div class="statvalue" id="mistakeTotal">—</div><div class="statfoot">From submitted tests</div></div><div class="card"><div class="stathead">Incorrect</div><div class="statvalue" id="mistakeWrong">—</div><div class="statfoot">Wrong responses</div></div><div class="card"><div class="stathead">Unanswered</div><div class="statvalue" id="mistakeBlank">—</div><div class="statfoot">Skipped questions</div></div><div class="card"><div class="stathead">Source</div><div class="statvalue" style="font-size:15px">Verified bank</div><div class="statfoot">Question source metadata</div></div></div>
+ <div class="card"><div class="head"><h3>Review queue</h3><button class="ghost" id="mistakeRefresh">Refresh</button></div><div id="mistakeList" class="note">Loading saved mistakes...</div></div>
 </section>
 
 <section class="page" id="performance">
- <h2 class="page-title">Performance & Revision</h2><p class="sub">Biology progress, accuracy and the topics due for revision.</p>
- <div class="grid stats"><div class="card"><div class="stathead">Biology accuracy</div><div class="statvalue">82%</div><div class="statfoot">Sample performance</div></div><div class="card"><div class="stathead">Questions attempted</div><div class="statvalue">960</div><div class="statfoot">Biology only</div></div><div class="card"><div class="stathead">Revision due</div><div class="statvalue">8</div><div class="statfoot">Topics</div></div><div class="card"><div class="stathead">Strongest area</div><div class="statvalue">Zoology</div><div class="statfoot">Sample performance</div></div></div>
- <div class="grid cols">
-  <div class="card"><div class="head"><h3>Accuracy by unit</h3><span>Sample</span></div><div class="metric"><span>Human Physiology</span><b style="color:var(--green)">88%</b></div><div class="metric"><span>Genetics & Evolution</span><b>79%</b></div><div class="metric"><span>Plant Physiology</span><b>74%</b></div><div class="metric"><span>Ecology</span><b>85%</b></div></div>
-  <div class="card"><div class="head"><h3>Revision queue</h3><span>Due today</span></div><div class="task"><span class="dot"></span><div class="tasktext"><b>Principles of Inheritance</b><small>NCERT recall</small></div><span class="tag">Due</span></div><div class="task"><span class="dot"></span><div class="tasktext"><b>Plant Growth and Development</b><small>Concept revision</small></div><span class="tag">Due</span></div><div class="task"><span class="dot"></span><div class="tasktext"><b>Human Reproduction</b><small>PYQ reattempt</small></div><span class="tag">Due</span></div></div>
- </div>
+ <h2 class="page-title">Performance & Revision</h2><p class="sub">Metrics calculated from saved Biology attempts. No sample scores are shown.</p>
+ <div class="grid stats"><div class="card"><div class="stathead">Average accuracy</div><div class="statvalue" id="perfAccuracy">—</div><div class="statfoot">Across saved tests</div></div><div class="card"><div class="stathead">Questions attempted</div><div class="statvalue" id="perfQuestions">—</div><div class="statfoot">Saved answer records</div></div><div class="card"><div class="stathead">Tests completed</div><div class="statvalue" id="perfTests">—</div><div class="statfoot">Saved attempts</div></div><div class="card"><div class="stathead">Best score</div><div class="statvalue" id="perfBest">—</div><div class="statfoot">Out of 360 per test</div></div></div>
+ <div class="grid cols"><div class="card"><div class="head"><h3>Recent test scores</h3><span>Saved attempts</span></div><div id="performanceHistory" class="note">Loading performance...</div></div><div class="card"><div class="head"><h3>Revision queue</h3><span>From mistake bank</span></div><div id="revisionQueue" class="note">Loading missed questions...</div></div></div>
 </section>
 </main>
 </div>
