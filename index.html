@@ -362,6 +362,7 @@ const BIOLOGY_PDFS = {"1":"biology-pdfs/01-The-Living-World.pdf","2":"biology-pd
 
 <script type="module">
 import { PyqSession, startCountdown } from "./frontend/pyq-engine.js";
+import { fetchAttempts, fetchMistakes, summarizeAttempts } from "./frontend/dashboard-data.js";
 const $ = id => document.getElementById(id);
 const session = new PyqSession({ onChange: renderPyq });
 let stopTimer = null;
@@ -406,7 +407,157 @@ $("pyqPrev").addEventListener("click", () => session.previous());
 $("pyqNext").addEventListener("click", () => session.next());
 $("pyqClear").addEventListener("click", () => session.clearAnswer());
 $("pyqSubmit").addEventListener("click", async () => { if (stopTimer) stopTimer(); try { await session.submit(); } catch(e) { $("pyqFeedback").textContent = e.message; } });
+
 renderPyq(session.snapshot());
+
+const mockSession = new PyqSession({ onChange: renderMock });
+let stopMockTimer = null;
+function renderMock(state) {
+  $("mockHeading").textContent = state.result ? "Mock test submitted" : "Biology 360 section test";
+  $("mockStatus").textContent = state.result ? "Submitted" : state.total ? "In progress" : "Ready";
+  $("mockCount").textContent = state.total ? (state.index + 1) + " / " + state.total : "0 / 90";
+  $("mockProgress").style.width = state.total ? ((state.index + 1) / 90 * 100) + "%" : "0%";
+  $("mockPrev").disabled = !state.total || state.index === 0 || !!state.result;
+  $("mockNext").disabled = !state.total || state.index === state.total - 1 || !!state.result;
+  $("mockClear").disabled = !state.current || !state.answers[state.current.id] || !!state.result;
+  $("mockSubmit").disabled = !state.total || !!state.result || state.submitting;
+  $("mockStart").disabled = !!state.total && !state.result;
+  $("mockStart").textContent = state.total && !state.result ? "Test in progress" : "Start Biology test";
+  const q = state.current;
+  $("mockQuestion").textContent = q ? q.question : "Start when ready. The test requires 90 verified questions in the bank.";
+  $("mockOptions").replaceChildren();
+  if (q) for (const key of ["A","B","C","D"]) {
+    const button = document.createElement("button");
+    button.className = "pyq-option" + (state.answers[q.id] === key ? " selected" : "");
+    button.disabled = !!state.result;
+    const mark = document.createElement("b"); mark.textContent = key + ".";
+    const value = document.createElement("span"); value.textContent = q.options[key];
+    button.append(mark, value);
+    button.addEventListener("click", () => mockSession.select(key));
+    $("mockOptions").append(button);
+  }
+  $("mockFeedback").textContent = state.result
+    ? "Test saved. Review your score and mistakes in the other sections."
+    : state.total ? "Your answers are saved in this session. Submit when finished." : "No mock has started.";
+  if (state.result) {
+    $("mockResult").hidden = false;
+    $("mockResult").replaceChildren();
+    const score = document.createElement("strong");
+    score.textContent = state.result.score + " / " + state.result.maximum;
+    const detail = document.createElement("p");
+    detail.textContent = "Correct: " + state.result.correct + " · Incorrect: " + state.result.incorrect + " · Unanswered: " + state.result.unanswered;
+    const accuracy = document.createElement("p");
+    accuracy.textContent = "Accuracy: " + state.result.accuracy + "%";
+    $("mockResult").append(score, detail, accuracy);
+  }
+}
+async function submitMock() {
+  if (stopMockTimer) { stopMockTimer(); stopMockTimer = null; }
+  $("mockFeedback").textContent = "Submitting and saving your Biology mock...";
+  try {
+    await mockSession.submit();
+    await refreshDashboardData();
+  } catch (error) {
+    $("mockFeedback").textContent = error.message;
+  }
+}
+$("mockStart").addEventListener("click", async () => {
+  if (mockSession.questions.length && !mockSession.result) return;
+  const button = $("mockStart"); button.disabled = true;
+  $("mockFeedback").textContent = "Loading 90 verified Biology questions...";
+  $("mockResult").hidden = true;
+  try {
+    await mockSession.load({ limit: 90 });
+    if (mockSession.questions.length !== 90) {
+      mockSession.questions = []; mockSession.answers.clear(); mockSession.index = 0; mockSession.result = null;
+      mockSession.emit();
+      $("mockFeedback").textContent = "A full mock needs exactly 90 verified questions. Available now: " + mockSession.questions.length + ". Add and verify more source questions before starting.";
+      return;
+    }
+    stopMockTimer = startCountdown(90 * 60, seconds => {
+      $("mockTimer").textContent = String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+    }, submitMock);
+    $("mockFeedback").textContent = "Mock started. You have 90 minutes.";
+  } catch (error) {
+    $("mockFeedback").textContent = error.message + ". Check that the backend is running.";
+  } finally { button.disabled = false; }
+});
+$("mockPrev").addEventListener("click", () => mockSession.previous());
+$("mockNext").addEventListener("click", () => mockSession.next());
+$("mockClear").addEventListener("click", () => mockSession.clearAnswer());
+$("mockSubmit").addEventListener("click", submitMock);
+
+function addText(parent, tag, value, className) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+async function refreshDashboardData() {
+  try {
+    const [attempts, mistakes] = await Promise.all([fetchAttempts(50), fetchMistakes(100)]);
+    const summary = summarizeAttempts(attempts);
+    $("mockHistory").replaceChildren();
+    $("performanceHistory").replaceChildren();
+    if (!attempts.length) {
+      addText($("mockHistory"), "p", "No saved tests yet.");
+      addText($("performanceHistory"), "p", "Complete a test to see your performance.");
+    }
+    for (const attempt of attempts.slice(0, 8)) {
+      const line = document.createElement("div"); line.className = "metric";
+      const date = attempt.created_at ? new Date(attempt.created_at).toLocaleString() : "Saved test";
+      addText(line, "span", date);
+      addText(line, "b", attempt.score + " / " + attempt.maximum + " · " + attempt.accuracy + "%");
+      $("mockHistory").append(line);
+    }
+    for (const attempt of attempts.slice(0, 10)) {
+      const line = document.createElement("div"); line.className = "metric";
+      addText(line, "span", "Test #" + attempt.id + " · " + attempt.correct + " correct");
+      addText(line, "b", attempt.score + " / " + attempt.maximum);
+      $("performanceHistory").append(line);
+    }
+    $("perfAccuracy").textContent = summary.accuracy + "%";
+    $("perfQuestions").textContent = String(summary.questions);
+    $("perfTests").textContent = String(summary.tests);
+    $("perfBest").textContent = summary.tests ? String(summary.best) : "—";
+    $("mistakeTotal").textContent = String(mistakes.length);
+    $("mistakeWrong").textContent = String(mistakes.filter(x => !x.unanswered).length);
+    $("mistakeBlank").textContent = String(mistakes.filter(x => x.unanswered).length);
+    $("mistakeList").replaceChildren();
+    $("revisionQueue").replaceChildren();
+    if (!mistakes.length) {
+      addText($("mistakeList"), "p", "No saved mistakes yet. Incorrect and unanswered responses will appear here after a test.");
+      addText($("revisionQueue"), "p", "Your revision queue is empty.");
+    }
+    for (const mistake of mistakes) {
+      const card = document.createElement("div"); card.className = "rowitem";
+      const icon = document.createElement("div"); icon.className = "badgeicon"; icon.textContent = mistake.unanswered ? "?" : "!";
+      const body = document.createElement("div"); body.className = "itemtext";
+      addText(body, "b", mistake.chapter || "Biology question");
+      addText(body, "small", mistake.question || "Question text unavailable");
+      addText(body, "small", "Your answer: " + (mistake.selected_option || "Unanswered") + " · Correct: " + mistake.correct_option + (mistake.source_page ? " · Source page " + mistake.source_page : ""));
+      if (mistake.explanation) addText(body, "small", "Explanation: " + mistake.explanation);
+      const flag = document.createElement("span"); flag.className = "tag red"; flag.textContent = mistake.unanswered ? "Skipped" : "Review";
+      card.append(icon, body, flag); $("mistakeList").append(card);
+    }
+    for (const mistake of mistakes.slice(0, 5)) {
+      const line = document.createElement("div"); line.className = "task";
+      const dot = document.createElement("span"); dot.className = "dot";
+      const body = document.createElement("div"); body.className = "tasktext";
+      addText(body, "b", mistake.chapter || "Biology");
+      addText(body, "small", mistake.unanswered ? "Reattempt unanswered question" : "Review incorrect answer");
+      const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "Review";
+      line.append(dot, body, tag); $("revisionQueue").append(line);
+    }
+  } catch (error) {
+    for (const id of ["mockHistory", "performanceHistory", "mistakeList", "revisionQueue"]) $(id).textContent = "Could not load saved data: " + error.message;
+  }
+}
+$("mistakeRefresh").addEventListener("click", refreshDashboardData);
+refreshDashboardData();
+renderMock(mockSession.snapshot());
+
 </script>
 </body>
 </html>
