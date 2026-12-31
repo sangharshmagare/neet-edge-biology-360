@@ -1,8 +1,10 @@
-const DEFAULT_API_BASE = "http://127.0.0.1:8000/api";
+const DEFAULT_LOCAL_API = "http://127.0.0.1:8000/api";
 
 export function apiBase() {
-  const configured = globalThis.NEET_EDGE_API_BASE || DEFAULT_API_BASE;
-  return String(configured).replace(/\\/$/, "");
+  if (globalThis.NEET_EDGE_API_BASE) return String(globalThis.NEET_EDGE_API_BASE).replace(/\\/$/, "");
+  const host = globalThis.location?.hostname;
+  if (host === "localhost" || host === "127.0.0.1") return DEFAULT_LOCAL_API;
+  throw new Error("Live backend is not configured. Deploy the API and set NEET_EDGE_API_BASE.");
 }
 
 async function getJson(path, fetchImpl = globalThis.fetch) {
@@ -26,9 +28,7 @@ export async function fetchMistakes(limit = 100, fetchImpl = globalThis.fetch) {
 export function summarizeAttempts(rows) {
   const tests = rows.length;
   const questions = rows.reduce((sum, row) => sum + Number(row.correct || 0) + Number(row.incorrect || 0), 0);
-  const accuracy = questions
-    ? Math.round(rows.reduce((sum, row) => sum + Number(row.correct || 0), 0) / questions * 10000) / 100
-    : 0;
+  const accuracy = questions ? Math.round(rows.reduce((sum, row) => sum + Number(row.correct || 0), 0) / questions * 10000) / 100 : 0;
   const best = rows.reduce((value, row) => Math.max(value, Number(row.score || 0)), 0);
   return { tests, questions, accuracy, best };
 }
