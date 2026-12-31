@@ -69,16 +69,17 @@
 
 <section class="page" id="learning">
  <h2 class="page-title">Learning Hub</h2><p class="sub">Biology chapters organised for focused NEET preparation.</p>
- <div class="grid chapters">
-  <div class="card chapter"><h3>Botany · Class 11</h3><p>Diversity · Structural Organisation · Cell Biology · Plant Physiology</p><div class="bar"><i style="width:62%"></i></div><div class="chapterfoot"><span>Chapter progress</span><b>62%</b></div></div>
-  <div class="card chapter"><h3>Zoology · Class 11</h3><p>Animal Kingdom · Human Physiology</p><div class="bar"><i style="width:55%"></i></div><div class="chapterfoot"><span>Chapter progress</span><b>55%</b></div></div>
-  <div class="card chapter"><h3>Botany · Class 12</h3><p>Reproduction · Genetics · Biotechnology</p><div class="bar"><i style="width:48%"></i></div><div class="chapterfoot"><span>Chapter progress</span><b>48%</b></div></div>
-  <div class="card chapter"><h3>Zoology · Class 12</h3><p>Human Reproduction · Health · Evolution</p><div class="bar"><i style="width:71%"></i></div><div class="chapterfoot"><span>Chapter progress</span><b>71%</b></div></div>
+ <div class="card">
+  <div class="head"><h3>Chapter completion tracker</h3><span id="learningSummary">0 / 32 completed</span></div>
+  <p class="note" style="margin:0 0 12px">Mark a chapter complete after NCERT reading, active recall and question practice. Progress is saved on this device.</p>
+  <div class="grid stats" style="margin-bottom:0">
+   <div class="card"><div class="stathead">Class 11</div><div class="statvalue" id="class11Progress">0%</div><div class="statfoot" id="class11Count">0 / 19 chapters</div></div>
+   <div class="card"><div class="stathead">Class 12</div><div class="statvalue" id="class12Progress">0%</div><div class="statfoot" id="class12Count">0 / 13 chapters</div></div>
+   <div class="card"><div class="stathead">Completed</div><div class="statvalue" id="learningDone">0</div><div class="statfoot">Chapters marked complete</div></div>
+   <div class="card"><div class="stathead">Remaining</div><div class="statvalue" id="learningLeft">32</div><div class="statfoot">Chapters to finish</div></div>
+  </div>
  </div>
- <div class="card" style="margin-top:14px"><div class="head"><h3>Continue learning</h3><span>Recently opened</span></div>
-  <div class="rowitem"><div class="badgeicon">12</div><div class="itemtext"><b>Human Reproduction</b><small>Class 12 · Zoology</small></div><span class="tag">Continue</span></div>
-  <div class="rowitem"><div class="badgeicon">11</div><div class="itemtext"><b>Cell: The Unit of Life</b><small>Class 11 · Botany</small></div><span class="tag">Continue</span></div>
- </div>
+ <div class="card" style="margin-top:14px"><div class="head"><h3>Study actions</h3><span>Chapter-wise</span></div><div id="learningChapterList" class="chapter-library"><div class="empty-state">Loading chapter tracker...</div></div></div>
 </section>
 
 
@@ -564,6 +565,49 @@ async function refreshDashboardData() {
 $("mistakeRefresh").addEventListener("click", refreshDashboardData);
 refreshDashboardData();
 renderMock(mockSession.snapshot());
+
+
+// Device-local chapter completion tracker. It never pretends to be synced across devices.
+const LEARNING_KEY = "neet-edge-biology-chapter-progress-v1";
+function readLearningProgress() {
+  try { const value = JSON.parse(localStorage.getItem(LEARNING_KEY) || "{}"); return value && typeof value === "object" ? value : {}; }
+  catch { return {}; }
+}
+let learningProgress = readLearningProgress();
+function renderLearningTracker() {
+  const rows = [...document.querySelectorAll(".chapter-pdf")];
+  const container = $("learningChapterList");
+  if (!container) return;
+  container.replaceChildren();
+  let completed11 = 0, completed12 = 0;
+  rows.forEach((row, index) => {
+    const name = row.querySelector(".itemtext b")?.textContent?.trim() || "Biology chapter";
+    const is12 = index >= 19;
+    const id = (is12 ? "12-" : "11-") + name.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    const done = learningProgress[id] === true;
+    if (done) { if (is12) completed12++; else completed11++; }
+    const item = document.createElement("div"); item.className = "rowitem";
+    const icon = document.createElement("div"); icon.className = "badgeicon"; icon.textContent = is12 ? "12" : "11";
+    const body = document.createElement("div"); body.className = "itemtext";
+    addText(body,"b",name);
+    addText(body,"small",is12 ? "Class 12 · Biology" : "Class 11 · Biology");
+    const check = document.createElement("label"); check.style.cssText = "display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)";
+    const input = document.createElement("input"); input.type = "checkbox"; input.checked = done; input.setAttribute("aria-label","Mark "+name+" complete");
+    input.addEventListener("change",() => { learningProgress[id] = input.checked; try { localStorage.setItem(LEARNING_KEY,JSON.stringify(learningProgress)); } catch { $("learningSummary").textContent = "Storage unavailable"; } renderLearningTracker(); });
+    check.append(input,document.createTextNode("Done")); item.append(icon,body,check); container.append(item);
+  });
+  const done = completed11 + completed12;
+  $("learningSummary").textContent = done + " / " + rows.length + " completed";
+  $("class11Progress").textContent = Math.round(completed11 / 19 * 100) + "%";
+  $("class12Progress").textContent = Math.round(completed12 / 13 * 100) + "%";
+  $("class11Count").textContent = completed11 + " / 19 chapters";
+  $("class12Count").textContent = completed12 + " / 13 chapters";
+  $("learningDone").textContent = String(done);
+  $("learningLeft").textContent = String(rows.length - done);
+  const progress = document.querySelector("#dashboard .progress");
+  if (progress) progress.innerHTML = '<div class="metric"><span>Class 11 Biology</span><b>'+Math.round(completed11/19*100)+'%</b></div><div class="bar"><i style="width:'+completed11/19*100+'%"></i></div><div class="metric"><span>Class 12 Biology</span><b>'+Math.round(completed12/13*100)+'%</b></div><div class="bar"><i style="width:'+completed12/13*100+'%"></i></div><div class="note">'+done+' of '+rows.length+' chapters completed on this device.</div>';
+}
+renderLearningTracker();
 
 /* Navigation and NCERT library interactions */
 document.querySelectorAll(".chapter").forEach(card => {
