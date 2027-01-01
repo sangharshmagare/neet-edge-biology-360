@@ -34,6 +34,18 @@
   let currentUsername = loadRawStore(AUTH_KEYS.currentUser, null);
   if (currentUsername && !accountsMap[currentUsername]) currentUsername = null;
 
+  // Guest-mode safety: clear all temporary app data on every fresh page load.
+  // Keep registered accounts intact; authenticated users retain their saved progress.
+  if (!currentUsername) {
+    try {
+      localStorage.clear();
+      saveRawStore(AUTH_KEYS.accounts, accountsMap);
+      localStorage.removeItem(AUTH_KEYS.currentUser);
+    } catch (_) {
+      /* Storage may be unavailable in restricted mode */
+    }
+  }
+
   function scopedKey(baseKey) {
     return currentUsername ? `${baseKey}_u_${currentUsername}` : baseKey;
   }
