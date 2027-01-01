@@ -63,6 +63,8 @@
     }
     guestSessionStore.clear();
   }
+  // Guest mode must never restore legacy unscoped study data from older builds.
+  // Signed-in data is stored only under account-scoped keys and is left untouched.
   const KEYS = {
     progress: "neet_edge_progress_v2",
     attempts: "neet_edge_attempts_v2",
