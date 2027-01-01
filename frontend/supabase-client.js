@@ -29,7 +29,10 @@ export async function signUpStudent({ email, password, fullName, phone }) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName, phone } }
+    options: {
+      data: { full_name: fullName, phone },
+      emailRedirectTo: window.location.origin + window.location.pathname
+    }
   });
   if (error) throw error;
   return data;
