@@ -296,31 +296,8 @@ a{color:inherit;text-decoration:none}
 .chap-mini-stat small{display:block;font-size:10px;color:var(--muted)}
 .chap-mini-stat b{display:block;font-size:16px;margin-top:2px;color:#f3f4fb}
 
-/* Mobile Number Login & Account Modal */
-.account-btn{display:inline-flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 5px;color:var(--text);font-size:12px;transition:border-color .15s,background .15s}
-.account-btn:hover{border-color:var(--violet);background:#181b2a}
-.account-meta{text-align:left;line-height:1.2}
-.account-meta b{display:block;font-size:12px;color:#f3f4fb}
-.account-meta small{display:block;font-size:10px;color:var(--muted)}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;background:#0c0f19;padding:4px;border-radius:10px;border:1px solid var(--line)}
-.auth-tab{border:0;background:transparent;color:var(--muted);padding:8px;border-radius:8px;font-size:12px;font-weight:700}
-.auth-tab.active{background:#251d42;color:#e4dbff}
-.auth-field{display:grid;gap:5px;margin-bottom:11px}
-.auth-field label{font-size:11px;color:var(--muted);font-weight:600}
-.phone-row{display:flex;gap:8px;align-items:center}
-.phone-prefix{padding:9px 11px;border-radius:9px;background:#161928;border:1px solid var(--line);color:#d7dcf5;font-weight:700;font-size:13px;flex-shrink:0}
-.otp-banner{padding:10px 12px;border-radius:9px;background:#142820;border:1px solid #2b6e52;color:#9cf2cb;font-size:12px;margin:10px 0}
-.auth-error{color:var(--red);font-size:11px;min-height:16px;margin:4px 0 8px}
-
-.auth-field[hidden],.auth-link[hidden],.auth-tabs[hidden]{display:none!important}
-.auth-divider{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--muted);font-size:10px;font-weight:700}
-.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
-.auth-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7f7fa;color:#171923;font-weight:800}
-.auth-google:disabled{opacity:.6;cursor:wait}
-.google-mark{font:900 18px Arial,sans-serif;color:#4285f4}
-.auth-link{display:block;border:0;background:transparent;color:var(--violet2);padding:9px 0 0;font-size:11px;font-weight:700}
-
-@media(max-width:680px){.account-meta{display:none}.account-btn{padding:3px}}
+/* Authentication UI is intentionally hidden. Supabase session handling remains enabled. */
+.account-btn,#authBackdrop{display:none!important}
 
 /* NCERT Books Cards & Doubts Button */
 .books-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
