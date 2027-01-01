@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 describe("NEET EDGE chapter diagram coverage", () => {
   const source = readFileSync(new URL("./chapter-diagrams.js", import.meta.url), "utf8");
   const chapterKeys = [...source.matchAll(/^\[(11|12),(\d+),/gm)].map(m => `${m[1]}-${m[2]}`);
-  const detailedKeys = [...source.matchAll(/^\\s*"(11|12)-(\\d+)":\\{/gm)].map(m => `${m[1]}-${m[2]}`);
+  const detailedKeys = [...source.matchAll(/^\s*"(11|12)-(\d+)":\{/gm)].map(m => `${m[1]}-${m[2]}`);
 
   it("has a chapter-specific diagram definition for every listed Biology chapter", () => {
     expect(chapterKeys).toHaveLength(32);
