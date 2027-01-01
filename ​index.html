@@ -44,7 +44,7 @@
 
   <!-- DASHBOARD -->
   <section class="page active" id="dashboard">
-    <div class="card welcome" style="padding:28px 22px;text-align:center;border:1px solid rgba(139,92,246,0.28);background:radial-gradient(circle at 50% 0%,rgba(124,92,255,0.22),rgba(13,18,32,0.92) 72%)">
+    <div class="card welcome" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 24px;text-align:center;width:100%;border:1px solid rgba(139,92,246,0.28);background:radial-gradient(circle at 50% 0%,rgba(124,92,255,0.22),rgba(13,18,32,0.92) 72%)">
       <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(124,92,255,0.16);border:1px solid rgba(139,92,246,0.35);font-size:12px;font-weight:700;color:#ddd6fe;margin-bottom:16px">
         NEET 2027 · Biology 360
       </div>
@@ -194,6 +194,183 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <select id="ncertReaderChapterSelect" class="input-field" style="padding:6px 10px;font-size:12px" aria-label="Switch NCERT chapter"></select>
+            <button class="ghost sm-btn" id="ncertReaderCloseBtn">Close Reader</button>
+          </div>
+        </div>
+
+        <div class="ncert-tabs" id="ncertReaderTabs" role="tablist">
+          <button class="ncert-tab active" data-ntab="text">Highlighted NCERT</button>
+          <button class="ncert-tab" data-ntab="diagrams">Diagrams</button>
+          <button class="ncert-tab" data-ntab="analysis">Detailed Analysis</button>
+          <button class="ncert-tab" data-ntab="pyqs">PYQs Mentioned</button>
+          <button class="ncert-tab" data-ntab="notes">Revision Notes</button>
+        </div>
+
+        <div id="ncertReaderBody"></div>
+      </div>
+    </div>
+
+    <div id="chapterList" class="chapter-library"></div>
+      <p class="note">All 30 uploaded NCERT PDFs (Reprint 2026–27) are embedded directly in the app with automatic NEET PYQ &amp; key-term highlighting, detailed analysis, and revision notes. No external links required.</p>
+    </div>
+  </section>
+
+  <!-- PRACTICE / PYQ -->
+  <section class="page" id="practice">
+    <h2 class="page-title">Practice / PYQ</h2>
+    <p class="sub">2,293 verified real NEET &amp; AIPMT Biology PYQs (2005–2026) (zero hints while attempting · +4 / −1 / 0 marking). Chapter tag, year &amp; NCERT proof appear after submit.</p>
+    <div class="card pyq-toolbar">
+      <label>Class
+        <select id="pyqClass">
+          <option value="all">All Classes</option>
+          <option value="11">Class 11</option>
+          <option value="12">Class 12</option>
+        </select>
+      </label>
+      <label class="grow">Chapter
+        <select id="pyqChapter">
+          <option value="">All Chapters</option>
+        </select>
+      </label>
+      <label>Type
+        <select id="pyqType">
+          <option value="">All Types</option>
+          <option value="Direct MCQ">Direct MCQ</option>
+          <option value="Statement I &amp; II">Statement I &amp; II</option>
+          <option value="Assertion-Reason">Assertion-Reason</option>
+          <option value="Match List">Match List</option>
+          <option value="Multi-Statement">Multi-Statement</option>
+          <option value="Sequence">Sequence</option>
+          <option value="Diagram Based">Diagram Based (2D Print)</option>
+        </select>
+      </label>
+      <label>Year
+        <select id="pyqYear">
+          <option value="">Any Year</option>
+        </select>
+      </label>
+      <label>Questions
+        <select id="pyqLimit">
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="50">50</option>
+          <option value="90">90</option>
+        </select>
+      </label>
+      <button class="btn" id="pyqLoad">Load PYQs</button>
+    </div>
+    <div class="grid cols" style="margin-top:14px">
+      <div class="card">
+        <div class="head">
+          <h3 id="pyqHeading">Your practice session</h3>
+          <div style="display:flex;gap:6px;align-items:center"><span class="q-timer-badge" id="pyqQTimer">Time on Q: 00:00</span><span class="tag" id="pyqStatus">Not started</span></div>
+        </div>
+        <div class="pyq-progress">
+          <div class="bar"><i id="pyqProgress" style="width:0%"></i></div>
+          <span id="pyqCount">0 / 0</span>
+          <span id="pyqTimer">--:--</span>
+        </div>
+        <div class="q-meta" id="pyqMeta"></div>
+        <div class="question" id="pyqQuestion">Choose filters above and click Load PYQs to begin.</div>
+        <div id="pyqOptions"></div>
+        <div id="pyqExplanation"></div>
+        <div class="pyq-nav">
+          <button class="ghost" id="pyqPrev" disabled>← Previous</button>
+          <button class="ghost" id="pyqClear" disabled>Clear answer</button>
+          <button class="ghost" id="pyqNext" disabled>Next →</button>
+        </div>
+        <div class="feedback" id="pyqFeedback" role="status">Answer keys stay hidden until submission.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn" id="pyqSubmit" disabled>Submit session</button>
+        </div>
+        <div id="pyqResult" class="pyq-result" hidden></div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>Question navigator</h3><span id="pyqAnsweredCount">0 answered</span></div>
+        <div class="palette" id="pyqPalette"><div class="empty-state" style="grid-column:1/-1">Load a session to jump between questions.</div></div>
+        <div class="head" style="margin-top:16px"><h3>NEET pattern</h3><span>Biology 360</span></div>
+        <div class="metric"><span>Correct</span><b style="color:var(--green)">+4 marks</b></div>
+        <div class="metric"><span>Incorrect</span><b style="color:var(--red)">−1 mark</b></div>
+        <div class="metric"><span>Unanswered</span><b>0 marks</b></div>
+        <div class="metric"><span>Question bank</span><b id="bankSizeLabel">90 questions</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOCK TEST (NTA CBT: NEET / JEE / MHT-CET STYLE) -->
+  <section class="page" id="mock">
+    <h2 class="page-title">NEET 2027 Biology CBT Mock Test</h2>
+    <p class="sub">Real CBT exam interface with Save &amp; Next, Mark for Review, 5-status Question Palette, per-question time tracking, and post-test NCERT line + page proof for wrong answers.</p>
+    <div class="card" style="margin-bottom:16px">
+      <div class="head" style="margin-bottom:10px">
+        <h3>NEET EDGE SERIES</h3>
+        <span class="tag" id="mockSeriesProgress">8-Week Plan · 2,293 Unique PYQs</span>
+      </div>
+      <div class="pills" id="mockWeekPills" style="margin-bottom:10px"></div>
+      <div id="mockWeekChapters" class="mock-week-chs"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 12px">
+        <select id="mockSeriesSelect" aria-label="Select NEET EDGE SERIES Test" style="flex:1;min-width:210px;min-height:42px;border-radius:10px;border:1px solid rgba(139,92,246,.35);background:rgba(15,23,42,.85);color:#f8fafc;padding:8px 12px;font-size:13.5px;font-weight:600"></select>
+        <button class="btn sm-btn" id="mockStart" style="min-height:42px;padding:0 18px;font-weight:700">Start CBT Test</button>
+      </div>
+      <div class="mock-series-grid" id="mockSeriesGrid"></div>
+    </div>
+
+    <div class="cbt-bar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="tag" id="mockActiveSpec" style="font-size:13px;padding:7px 14px;font-weight:700">Test 1 · 90 Qs · 90 min · +4 / −1</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="q-timer-badge" id="mockQTimer">Time on Q: 00:00</span>
+        <span class="tag" id="mockStatus">Ready</span>
+      </div>
+    </div>
+
+    <div class="grid cols">
+      <div class="card">
+        <div class="head">
+          <h3 id="mockHeading">Biology 360 CBT Test</h3>
+          <div class="pills" id="mockReviewFilters" style="display:none">
+            <button class="pill active" data-rfilt="all">All</button>
+            <button class="pill" data-rfilt="wrong">Wrong Only</button>
+            <button class="pill" data-rfilt="blank">Skipped</button>
+            <button class="pill" data-rfilt="slow">Slow &gt;60s</button>
+          </div>
+        </div>
+        <div class="pyq-progress">
+          <div class="bar"><i id="mockProgress" style="width:0%"></i></div>
+          <span id="mockCount">0 / 90</span>
+          <span id="mockTimer" style="font-weight:700;color:#d6c8ff">90:00</span>
+        </div>
+        <div class="q-meta" id="mockMeta"></div>
+        <div class="question" id="mockQuestion">Choose a week and test from the NEET EDGE SERIES above (Weeks 1–4: Chapter-wise, 8 chapters/week · Weeks 5–8: Full Syllabus tests) and click Start CBT Test.</div>
+        <div id="mockOptions"></div>
+        <div id="mockExplanation"></div>
+        <div class="cbt-actions">
+          <button class="ghost sm-btn" id="mockPrev" disabled>← Previous</button>
+          <button class="btn-save-next" id="mockSaveNext" disabled>Save &amp; Next →</button>
+          <button class="btn-review" id="mockSaveReview" disabled>Save &amp; Mark Review</button>
+          <button class="ghost sm-btn" id="mockMarkNext" disabled>Mark Review &amp; Next</button>
+          <button class="ghost sm-btn" id="mockClear" disabled>Clear Response</button>
+          <button class="ghost sm-btn" id="mockNext" disabled>Next →</button>
+        </div>
+        <div class="feedback" id="mockFeedback" role="status">No mock test in progress.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn" id="mockSubmit" disabled>Submit CBT Test</button>
+        </div>
+        <div id="mockResult" class="pyq-result" hidden></div>
+      </div>
+
+      <div class="card">
+        <div class="head"><h3>NTA Question Palette</h3><span id="mockAnsweredCount">0 / 90 answered</span></div>
+        <div class="cbt-legend" id="mockLegend">
+          <div class="cbt-leg-item"><span class="cbt-swatch ans" id="legAns">0</span>Answered</div>
+          <div class="cbt-leg-item"><span class="cbt-swatch na" id="legNA">0</span>Not Answered</div>
+          <div class="cbt-leg-item"><span class="cbt-swatch nv" id="legNV">0</span>Not Visited</div>
+          <div class="cbt-leg-item"><span class="cbt-swatch mr" id="legMR">0</span>Marked Review</div>
+          <div class="cbt-leg-item" style="grid-column:1/-1"><span class="cbt-swatch amr" id="legAMR">0</span>Answered &amp; Marked for Review (Evaluated)</div>
+        </div>
+        <div class="palette" id="mockPalette"><div class="empty-state" style="grid-column:1/-1">Start the CBT test to view the interactive             <select id="ncertReaderChapterSelect" class="input-field" style="padding:6px 10px;font-size:12px" aria-label="Switch NCERT chapter"></select>
             <button class="ghost sm-btn" id="ncertReaderCloseBtn">Close Reader</button>
           </div>
         </div>
