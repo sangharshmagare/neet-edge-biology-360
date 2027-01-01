@@ -27,6 +27,7 @@ const loginTab = $("authLoginTab");
 const signupTab = $("authSignupTab");
 const forgotButton = $("authForgot");
 const backLoginButton = $("authBackLogin");
+const googleButton = $("authGoogle");
 
 let mode = "login";
 let busy = false;
@@ -63,6 +64,7 @@ function setMode(nextMode) {
   submitButton.textContent = recovery ? "Update password" : signup ? "Create account" : "Login";
   forgotButton.hidden = signup || recovery;
   backLoginButton.hidden = !recovery;
+  googleButton.hidden = recovery;
   setMessage("");
 }
 
@@ -120,6 +122,27 @@ async function initialise() {
 }
 
 loginTab.addEventListener("click", () => setMode("login"));
+
+googleButton.addEventListener("click", async () => {
+  if (!isSupabaseConfigured || !supabase) {
+    setMessage("Supabase setup is incomplete. Check the project URL and publishable key.", "error");
+    return;
+  }
+  googleButton.disabled = true;
+  googleButton.textContent = "Connecting to Google...";
+  try {
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo, queryParams: { access_type: "offline", prompt: "select_account" } }
+    });
+    if (error) throw error;
+  } catch (error) {
+    setMessage(error.message || "Google sign-in could not start.", "error");
+    googleButton.disabled = false;
+    googleButton.textContent = "Continue with Google";
+  }
+});
 signupTab.addEventListener("click", () => setMode("signup"));
 
 form.addEventListener("submit", async (event) => {
