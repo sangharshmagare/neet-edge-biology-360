@@ -171,9 +171,9 @@ form.addEventListener("submit", async (event) => {
 
   try {
     if (mode === "phone") {
-      const digits = phoneInput.value.replace(/\\D/g, "");
+      const digits = phoneInput.value.replace(/\D/g, "");
       const indianDigits = digits.startsWith("91") && digits.length === 12 ? digits.slice(2) : digits;
-      if (!/^[6-9]\\d{9}$/.test(indianDigits)) throw new Error("Enter a valid 10-digit Indian mobile number.");
+      if (!/^[6-9]\d{9}$/.test(indianDigits)) throw new Error("Enter a valid 10-digit Indian mobile number.");
       const phone = "+91" + indianDigits;
       const { data, error } = await supabase.auth.updateUser({ data: { phone } });
       if (error) throw error;
