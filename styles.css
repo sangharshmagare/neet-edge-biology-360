@@ -900,3 +900,9 @@ body.zen-focus .main{padding-top:16px}
 .ai-image-preview img{width:44px;height:44px;object-fit:cover;border-radius:8px}
 .ai-image-preview span{min-width:0;overflow-wrap:anywhere;font-size:12px}
 .ai-image-attach{grid-template-columns:auto minmax(0,1fr);align-items:center}
+
+
+.ai-key-panel input{box-sizing:border-box;max-width:100%}
+.ai-image-attach{min-width:0}
+.ai-image-preview{overflow:hidden}
+.ai-image-preview img{flex:0 0 44px}
