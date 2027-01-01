@@ -58,6 +58,29 @@
   // Guest workspace is intentionally memory-only. It must never survive a refresh.
   // Authenticated accounts continue using account-scoped localStorage.
   const guestDataStore = new Map();
+
+  // Remove data written by older guest-mode builds. Guest data is never stored
+  // in localStorage; only account-scoped keys and authentication records survive.
+  function clearLegacyGuestLocalStorage() {
+    try {
+      const keep = new Set([AUTH_KEYS.accounts, AUTH_KEYS.currentUser]);
+      const remove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || keep.has(key)) continue;
+        if (key.startsWith("neet_edge_") && !/_u_[a-z0-9._]+$/i.test(key)) {
+          remove.push(key);
+        }
+      }
+      remove.forEach(key => localStorage.removeItem(key));
+    } catch {
+      // Private browsing or restricted storage: guest data remains memory-only.
+    }
+  }
+
+  // Clear legacy guest keys immediately when the app opens without an account.
+  if (!currentUsername) clearLegacyGuestLocalStorage();
+
   function appStorageKey(key) {
     return currentUsername ? `${key}_u_${currentUsername}` : key;
   }
@@ -2940,6 +2963,7 @@ function renderLearning() {
     guestDataStore.clear();
     currentUsername = null;
     saveRawStore(AUTH_KEYS.currentUser, null);
+    clearLegacyGuestLocalStorage();
     closeAuthModal();
     reloadAllAccountViews();
     showToast("Logged out. Switched to Guest workspace.");
