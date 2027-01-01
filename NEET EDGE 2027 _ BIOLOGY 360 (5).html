@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEET EDGE 2027 | BIOLOGY 360</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="shell-top-row">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div class="brand">
+        <div class="logo">NE</div>
+        <div><strong>NEET EDGE</strong><small>BIOLOGY 360 • 2027</small></div>
+      </div>
+    </div>
+    <div class="profile">
+      <button class="timer-pill" id="studyTimerBtn" title="Start or pause study timer">
+        <span class="timer-dot"></span>
+        <span id="studyTimerLabel">00:00 · Start timer</span>
+      </button>
+      <button class="account-btn" id="accountBtn" title="Login or manage student account">
+        <div class="avatar" id="accountAvatar">S</div>
+        <div class="account-meta">
+          <b id="accountNameLabel">Log In / Sign Up</b>
+          <small id="accountHandleLabel">@username</small>
+        </div>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="top">
+    <div class="top-left">
+      <h1 id="title">Dashboard</h1>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <section class="page active" id="dashboard">
+    <div class="welcome">
+      <div>
+        <h2>Biology 360. One focused mission.</h2>
+        <p>Master NCERT, practise 90-question tests, and close every learning gap.</p>
+
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="dashStartPractice">Start Biology practice →</button>
+        <button class="ghost" id="dashStartMock">90-Q Mock Test</button>
+      </div>
+    </div>
+    <div class="grid stats">
+      <div class="card">
+        <div class="stathead">Study time <span class="symbol">◷</span></div>
+        <div class="statvalue" id="homeStudyTime">0m</div>
+        <div class="statfoot">Tracked with study timer</div>
+      </div>
+      <div class="card kpi-link" id="kpiCardPractice" role="button" tabindex="0" title="Open Practice / PYQ">
+        <div class="stathead">Questions solved <span class="symbol">✎</span></div>
+        <div class="statvalue" id="homeQuestions">0</div>
+        <div class="statfoot">Open Practice / PYQ →</div>
+      </div>
+      <div class="card kpi-link" id="kpiCardPerf" role="button" tabindex="0" title="Open 32-Chapter Graphic Analysis">
+        <div class="stathead">Accuracy <span class="symbol">◎</span></div>
+        <div class="statvalue" id="homeAccuracy">—</div>
+        <div class="statfoot">32-Chapter Analysis →</div>
+      </div>
+      <div class="card kpi-link" id="kpiCardMistakes" role="button" tabindex="0" title="Open Mistake Bank">
+        <div class="stathead">Revision due <span class="symbol">↻</span></div>
+        <div class="statvalue" id="homeMistakes">0</div>
+        <div class="statfoot">Open Mistake Bank →</div>
+      </div>
+    </div>
+    <div class="card daily-task-card" id="daily30TaskCard">
+      <div class="head">
+        <div>
+          <h3>Daily Task · 30 MCQs (3 Chapters / Day)</h3>
+          <small id="dailyTaskSub" style="color:var(--muted)">10 NCERT MCQs per chapter · +4 / −1 NEET pattern (Max 120 marks)</small>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <select id="dailyDaySelect" class="input-field" style="padding:5px 8px;font-size:12px" aria-label="Select Daily Cycle Day"></select>
+          <span class="tag" id="dailyTaskBadge">0 / 30 Solved</span>
+        </div>
+      </div>
+
+      <div class="daily-ch-chips" id="dailyChapterChips"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#cbd5e1">
+        <span id="dailyScoreText">Score: 0 / 120 · Accuracy: —</span>
+        <span id="dailyStreakText" style="color:#38bdf8;font-weight:600">🔥 0-Day Streak</span>
+      </div>
+      <div class="daily-prog-bar"><div class="daily-prog-fill" id="dailyProgFill"></div></div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" id="dailyStartBtn">Start Today's 30 MCQs →</button>
+        <button type="button" class="ghost sm-btn" id="dailyResetBtn">Reset Day</button>
+      </div>
+
+      <div class="daily-runner" id="dailyRunner">
+        <div class="daily-q-dots" id="dailyQDots"></div>
+        <div class="daily-q-box">
+          <div class="daily-q-meta">
+            <span id="dailyQChapter">Chapter</span>
+            <span id="dailyQNum">Question 1 / 30</span>
+          </div>
+          <div class="daily-q-text" id="dailyQText"></div>
+          <div class="daily-opts" id="dailyQOpts"></div>
+          <div class="daily-exp" id="dailyQExp"></div>
+        </div>
+        <div class="daily-nav">
+          <button type="button" class="ghost sm-btn" id="dailyPrevQBtn">← Prev</button>
+          <button type="button" class="ghost sm-btn" id="dailyAskAiBtn">Ask AI Mentor</button>
+          <button type="button" class="btn sm-btn" id="dailyNextQBtn" style="padding:6px 13px;font-size:12px">Next Q →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid cols">
+      <div class="card">
+        <div class="head">
+          <h3>Biology syllabus progress</h3>
+          <button class="ghost sm-btn" id="dashOpenLearning">Update chapters</button>
+        </div>
+        <div class="progress" id="dashboardProgress"></div>
+      </div>
+      <div class="card">
+        <div class="head">
+          <h3>Today's Biology plan</h3>
+          <span class="tag">Daily Checklist</span>
+        </div>
+        <div id="dashboardPlanList"></div>
+      </div>
+    </div>
+    <div class="card focus">
+      <div class="head" style="margin:0">
+        <div>
+          <h3>Next best action</h3>
+          <p id="nextActionText">Complete your first NCERT chapter or solve a 10-question Biology PYQ set.</p>
+        </div>
+        <button class="ghost" id="nextActionBtn">Open Learning Hub →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARNING HUB -->
+  <section class="page" id="learning">
+    <h2 class="page-title">Learning Hub</h2>
+    <p class="sub">Track all 32 NCERT Class 11 & 12 Biology chapters. Mark chapters complete after NCERT reading, active recall, and PYQs.</p>
+    <div class="card">
+      <div class="head">
+        <h3>Chapter completion tracker</h3>
+        <span id="learningSummary">0 / 32 completed</span>
+      </div>
+      <div class="grid stats" style="margin-bottom:0">
+        <div class="card"><div class="stathead">Class 11</div><div class="statvalue" id="class11Progress">0%</div><div class="statfoot" id="class11Count">0 / 19 chapters</div></div>
+        <div class="card"><div class="stathead">Class 12</div><div class="statvalue" id="class12Progress">0%</div><div class="statfoot" id="class12Count">0 / 13 chapters</div></div>
+        <div class="card"><div class="stathead">Completed</div><div class="statvalue" id="learningDone">0</div><div class="statfoot">Chapters marked complete</div></div>
+        <div class="card"><div class="stathead">Remaining</div><div class="statvalue" id="learningLeft">32</div><div class="statfoot">Chapters to finish</div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="head">
+        <h3>Chapter-wise checklist</h3>
+        <div class="pills" id="learningFilterPills">
+          <button class="pill active" data-lfilter="all">All (32)</button>
+          <button class="pill" data-lfilter="11">Class 11</button>
+          <button class="pill" data-lfilter="12">Class 12</button>
+          <button class="pill" data-lfilter="pending">Pending</button>
+          <button class="pill" data-lfilter="done">Completed</button>
+        </div>
+      </div>
+      <div class="library-tools" style="margin-top:0">
+        <select id="learningChapterSelect" class="input-field" style="flex:1;min-width:210px" aria-label="Select Biology chapter"></select>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <button class="ghost sm-btn" id="learningPrevBtn">← Prev</button>
+          <span class="tag" id="learningPosTag">1 / 32</span>
+          <button class="ghost sm-btn" id="learningNextBtn">Next →</button>
+        </div>
+      </div>
+      <div id="learningChapterList" class="chapter-library"></div>
+    </div>
+
+    <div class="card" id="aiPptHubCard" style="margin-top:14px">
+      <div class="head">
+        <div>
+          <h3>AI Chapter DPP Decks (All 32 Chapters)</h3>
+          <small style="color:var(--muted)">Ready-made 7-slide NCERT revision DPPs generated by NCERT AI Mentor — view slides live or download</small>
+        </div>
+        <span class="tag" id="aiPptCountTag">32 / 32 DPPs Ready</span>
+      </div>
+
+      <div class="library-tools" style="margin-top:8px">
+        <input type="text" id="aiPptSearch" class="input-field" style="flex:1;min-width:180px" placeholder="Search chapter DPP (e.g. HHD, MBI, Ecosystem, Cell)..." />
+        <div class="pills" id="aiPptFilterPills">
+          <button class="pill active" data-pfilter="all">All (32)</button>
+          <button class="pill" data-pfilter="11">Class 11 (19)</button>
+          <button class="pill" data-pfilter="12">Class 12 (13)</button>
+        </div>
+      </div>
+
+      <div class="ppt-viewer" id="aiPptViewer">
+        <div class="ppt-viewer-head">
+          <div>
+            <b id="aiPptViewerTitle" style="color:#fff;font-size:15px">Chapter DPP</b>
+            <small id="aiPptViewerSub" style="display:block;color:#94a3b8;font-size:11.5px">Slide 1 of 7 · Built by NCERT AI Mentor</small>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <button class="ghost sm-btn" type="button" id="aiPptAskAiBtn">Ask AI about Slide</button>
+            <button class="btn sm-btn" type="button" id="aiPptDownloadBtn" style="padding:6px 11px;font-size:12px">⬇ Download DPP</button>
+            <button class="ghost sm-btn" type="button" id="aiPptCloseBtn" aria-label="Close DPP Viewer">✕</button>
+          </div>
+        </div>
+        <div class="ppt-stage" id="aiPptStage"></div>
+        <div class="ppt-nav-bar">
+          <button class="ghost sm-btn" type="button" id="aiPptPrevBtn">← Prev Slide</button>
+          <div class="ppt-dots" id="aiPptDots"></div>
+          <button class="btn sm-btn" type="button" id="aiPptNextBtn" style="padding:6px 12px;font-size:12px">Next Slide →</button>
+        </div>
+      </div>
+
+      <div class="ppt-grid" id="aiPptGrid"></div>
+    </div>
+  </section>
+
+  <!-- NCERT BOOKS & CHAPTER LIBRARY -->
+  <section class="page" id="ncert">
+    <h2 class="page-title">NCERT Biology — Embedded Highlighted Reader</h2>
+    <p class="sub">Official Reprint 2026–27 NCERT Biology built right inside the app (30/32 full chapters embedded, 32/32 detailed analysis, NEET PYQ highlights &amp; revision notes) — zero external links.</p>
+
+    <div class="books-grid">
+      <div class="book-card">
+        <div class="book-cover c11"><small>NCERT</small><b>BIO<br>XI</b><small>19/19 Full</small></div>
+        <div class="book-info">
+          <h3>Class 11 Biology — Full Highlighted NCERT</h3>
+          <p>Units 1 to 5 · All 19 chapters embedded with line-by-line NEET PYQ highlights, detailed chapter analysis &amp; revision notes.</p>
+          <div class="item-actions">
+            <button class="btn sm-btn" id="readBook11Btn">Open Highlighted NCERT</button>
+            <button class="ghost sm-btn" id="filterBook11Btn">Show 19 Chapters</button>
+          </div>
+        </div>
+      </div>
+      <div class="book-card">
+        <div class="book-cover c12"><small>NCERT</small><b>BIO<br>XII</b><small>11/13 Full</small></div>
+        <div class="book-info">
+          <h3>Class 12 Biology — Full Highlighted NCERT</h3>
+          <p>Units 6 to 10 · 11 full NCERT chapters embedded + all 13 chapters with detailed analysis, PYQ highlights &amp; revision notes.</p>
+          <div class="item-actions">
+            <button class="btn sm-btn" id="readBook12Btn">Open Highlighted NCERT</button>
+            <button class="ghost sm-btn" id="filterBook12Btn">Show 13 Chapters</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="ncertInlineReaderCard" hidden style="margin-bottom:16px">
+      <div class="ncert-reader-shell">
+        <div class="head" style="margin-bottom:0">
+          <div>
+            <h3 id="ncertReaderTitle" style="margin:0 0 4px">NCERT Highlighted Reader</h3>
+            <span id="ncertReaderBadge" class="ncert-status-pill">Embedded NCERT</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="ncertReaderChapterSelect" class="input-field" style="padding:6px 10px;font-size:12px" aria-label="Switch NCERT chapter"></select>
+            <button class="ghost sm-btn" id="ncertReaderCloseBtn">Close Reader</button>
+          </div>
+        </div>
+
+        <div class="ncert-tabs" id="ncertReaderTabs" role="tablist">
+          <button class="ncert-tab active" data-ntab="text">Highlighted NCERT</button>
+          <button class="ncert-tab" data-ntab="diagrams">Diagrams</button>
+          <button class="ncert-tab" data-ntab="analysis">Detailed Analysis</button>
+          <button class="ncert-tab" data-ntab="pyqs">PYQs Mentioned</button>
+          <button class="ncert-tab" data-ntab="notes">Revision Notes</button>
+        </div>
+
+        <div id="ncertReaderBody"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="library-tools">
+        <input id="chapterSearch" type="search" placeholder="Search chapter, unit, or topic..." aria-label="Search Biology chapter">
+        <div class="pills" id="ncertFilterPills">
+          <button class="pill active" data-nfilter="all">All (32)</button>
+          <button class="pill" data-nfilter="11">Class 11 (19)</button>
+          <button class="pill" data-nfilter="12">Class 12 (13)</button>
+        </div>
+      </div>
+      <div id="chapterList" class="chapter-library"></div>
+      <p class="note">All 30 uploaded NCERT PDFs (Reprint 2026–27) are embedded directly in the app with automatic NEET PYQ &amp; key-term highlighting, detailed analysis, and revision notes. No external links required.</p>
+    </div>
+  </section>
+
+  <!-- PRACTICE / PYQ -->
+  <section class="page" id="practice">
+    <h2 class="page-title">Practice / PYQ</h2>
+    <p class="sub">120 built-in NCERT-aligned NEET Biology PYQs (including 2024–2026 Statement I/II, Assertion–Reason, Match List, Multi-Statement &amp; Sequence formats) with +4 / −1 / 0 marking.</p>
+    <div class="card pyq-toolbar">
+      <label>Class
+        <select id="pyqClass">
+          <option value="all">All Classes</option>
+          <option value="11">Class 11</option>
+          <option value="12">Class 12</option>
+        </select>
+      </label>
+      <label class="grow">Chapter
+        <select id="pyqChapter">
+          <option value="">All Chapters</option>
+        </select>
+      </label>
+      <label>Type
+        <select id="pyqType">
+          <option value="">All Types</option>
+          <option value="Direct MCQ">Direct MCQ</option>
+          <option value="Statement I &amp; II">Statement I &amp; II</option>
+          <option value="Assertion-Reason">Assertion-Reason</option>
+          <option value="Match List">Match List</option>
+          <option value="Multi-Statement">Multi-Statement</option>
+          <option value="Sequence">Sequence</option>
+        </select>
+      </label>
+      <label>Year
+        <select id="pyqYear">
+          <option value="">Any Year</option>
+        </select>
+      </label>
+      <label>Questions
+        <select id="pyqLimit">
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="50">50</option>
+          <option value="90">90</option>
+        </select>
+      </label>
+      <button class="btn" id="pyqLoad">Load PYQs</button>
+    </div>
+    <div class="grid cols" style="margin-top:14px">
+      <div class="card">
+        <div class="head">
+          <h3 id="pyqHeading">Your practice session</h3>
+          <div style="display:flex;gap:6px;align-items:center"><span class="q-timer-badge" id="pyqQTimer">Time on Q: 00:00</span><span class="tag" id="pyqStatus">Not started</span></div>
+        </div>
+        <div class="pyq-progress">
+          <div class="bar"><i id="pyqProgress" style="width:0%"></i></div>
+          <span id="pyqCount">0 / 0</span>
+          <span id="pyqTimer">--:--</span>
+        </div>
+        <div class="q-meta" id="pyqMeta"></div>
+        <div class="question" id="pyqQuestion">Choose filters above and click Load PYQs to begin.</div>
+        <div id="pyqOptions"></div>
+        <div id="pyqExplanation"></div>
+        <div class="pyq-nav">
+          <button class="ghost" id="pyqPrev" disabled>← Previous</button>
+          <button class="ghost" id="pyqClear" disabled>Clear answer</button>
+          <button class="ghost" id="pyqNext" disabled>Next →</button>
+        </div>
+        <div class="feedback" id="pyqFeedback" role="status">Answer keys stay hidden until submission.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn" id="pyqSubmit" disabled>Submit session</button>
+        </div>
+        <div id="pyqResult" class="pyq-result" hidden></div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>Question navigator</h3><span id="pyqAnsweredCount">0 answered</span></div>
+        <div class="palette" id="pyqPalette"><div class="empty-state" style="grid-column:1/-1">Load a session to jump between questions.</div></div>
+        <div class="head" style="margin-top:16px"><h3>NEET pattern</h3><span>Biology 360</span></div>
+        <div class="metric"><span>Correct</span><b style="color:var(--green)">+4 marks</b></div>
+        <div class="metric"><span>Incorrect</span><b style="color:var(--red)">−1 mark</b></div>
+        <div class="metric"><span>Unanswered</span><b>0 marks</b></div>
+        <div class="metric"><span>Question bank</span><b id="bankSizeLabel">90 questions</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOCK TEST (NTA CBT: NEET / JEE / MHT-CET STYLE) -->
+  <section class="page" id="mock">
+    <h2 class="page-title">NTA CBT Mock Test (NEET · JEE · CET Style)</h2>
+    <p class="sub">Real CBT exam interface with Save &amp; Next, Mark for Review, 5-status Question Palette, per-question time tracking, and post-test NCERT line + page proof for wrong answers.</p>
+    <div class="cbt-bar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label style="font-size:11px;color:var(--muted)">Exam Format
+          <select id="mockExamMode" class="cbt-mode-select" style="margin-left:6px">
+            <option value="neet">NEET UG Biology (90 Qs · 90 min · +4 / −1)</option>
+            <option value="jee">JEE-Style CBT Sprint (45 Qs · 45 min · +4 / −1)</option>
+            <option value="cet">MHT-CET Biology (100 Qs · 90 min · +1 / 0)</option>
+          </select>
+        </label>
+        <button class="btn sm-btn" id="mockStart">Start CBT Test</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="q-timer-badge" id="mockQTimer">Time on Q: 00:00</span>
+        <span class="tag" id="mockStatus">Ready</span>
+      </div>
+    </div>
+
+    <div class="grid cols">
+      <div class="card">
+        <div class="head">
+          <h3 id="mockHeading">Biology 360 CBT Test</h3>
+          <div class="pills" id="mockReviewFilters" style="display:none">
+            <button class="pill active" data-rfilt="all">All</button>
+            <button class="pill" data-rfilt="wrong">Wrong Only</button>
+            <button class="pill" data-rfilt="blank">Skipped</button>
+            <button class="pill" data-rfilt="slow">Slow &gt;60s</button>
+          </div>
+        </div>
+        <div class="pyq-progress">
+          <div class="bar"><i id="mockProgress" style="width:0%"></i></div>
+          <span id="mockCount">0 / 90</span>
+          <span id="mockTimer" style="font-weight:700;color:#d6c8ff">90:00</span>
+        </div>
+        <div class="q-meta" id="mockMeta"></div>
+        <div class="question" id="mockQuestion">Select your exam format above (NEET, JEE CBT Sprint, or MHT-CET) and click Start CBT Test.</div>
+        <div id="mockOptions"></div>
+        <div id="mockExplanation"></div>
+        <div class="cbt-actions">
+          <button class="ghost sm-btn" id="mockPrev" disabled>← Previous</button>
+          <button class="btn-save-next" id="mockSaveNext" disabled>Save &amp; Next →</button>
+          <button class="btn-review" id="mockSaveReview" disabled>Save &amp; Mark Review</button>
+          <button class="ghost sm-btn" id="mockMarkNext" disabled>Mark Review &amp; Next</button>
+          <button class="ghost sm-btn" id="mockClear" disabled>Clear Response</button>
+          <button class="ghost sm-btn" id="mockNext" disabled>Next →</button>
+        </div>
+        <div class="feedback" id="mockFeedback" role="status">No mock test in progress.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn" id="mockSubmit" disabled>Submit CBT Test</button>
+        </div>
+        <div id="mockResult" class="pyq-result" hidden></div>
+      </div>
+
+      <div class="card">
+        <div class="head"><h3>NTA Question Palette</h3><span id="mockAnsweredCount">0 / 90 answered</span></div>
+        <div class="cbt-legend" id="mockLegend">
+          <div class="cbt-leg-item"><span class="cbt-swatch ans" id="legAns">0</span>Answered</div>
+          <div class="cbt-leg-item"><span class="cbt-swatch na" id="legNA">0</span>Not Answered</div>
+          <div class="cbt-leg-item"><span class="cbt-swatch nv" id="legNV">0</span>Not Visited</div>
+          <div class="cbt-leg-item"><span class="cbt-swatch mr" id="legMR">0</span>Marked Review</div>
+          <div class="cbt-leg-item" style="grid-column:1/-1"><span class="cbt-swatch amr" id="legAMR">0</span>Answered &amp; Marked for Review (Evaluated)</div>
+        </div>
+        <div class="palette" id="mockPalette"><div class="empty-state" style="grid-column:1/-1">Start the CBT test to view the interactive question palette.</div></div>
+        <div class="head" style="margin-top:18px"><h3>Saved test history</h3><span>Recent attempts</span></div>
+        <div id="mockHistory"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISTAKE BANK -->
+  <section class="page" id="mistakes">
+    <h2 class="page-title">Mistake Bank</h2>
+    <p class="sub">Every incorrect or unanswered question from your Practice and Mock tests is saved here for targeted revision.</p>
+    <div class="grid stats">
+      <div class="card"><div class="stathead">Saved mistakes</div><div class="statvalue" id="mistakeTotal">0</div><div class="statfoot">Active review queue</div></div>
+      <div class="card"><div class="stathead">Incorrect</div><div class="statvalue" id="mistakeWrong">0</div><div class="statfoot">Wrong responses (−1)</div></div>
+      <div class="card"><div class="stathead">Unanswered</div><div class="statvalue" id="mistakeBlank">0</div><div class="statfoot">Skipped questions (0)</div></div>
+      <div class="card"><div class="stathead">Action</div><div style="margin-top:8px"><button class="btn sm-btn" id="reattemptMistakesBtn" disabled>Reattempt all →</button></div><div class="statfoot" style="margin-top:6px">Practice missed Qs</div></div>
+    </div>
+    <div class="card">
+      <div class="head">
+        <h3>Review queue</h3>
+        <div class="pills" id="mistakeFilterPills">
+          <button class="pill active" data-mfilter="all">All</button>
+          <button class="pill" data-mfilter="wrong">Incorrect</button>
+          <button class="pill" data-mfilter="blank">Unanswered</button>
+        </div>
+      </div>
+      <div id="mistakeList"></div>
+    </div>
+  </section>
+
+  <!-- PERFORMANCE & REVISION -->
+  <section class="page" id="performance">
+    <h2 class="page-title">Performance & Revision</h2>
+    <p class="sub">Real-time analytics calculated strictly from your completed Practice and Mock test attempts.</p>
+    <div class="grid stats">
+      <div class="card"><div class="stathead">Average accuracy</div><div class="statvalue" id="perfAccuracy">—</div><div class="statfoot">Across saved tests</div></div>
+      <div class="card"><div class="stathead">Questions attempted</div><div class="statvalue" id="perfQuestions">0</div><div class="statfoot">Total solved</div></div>
+      <div class="card"><div class="stathead">Tests completed</div><div class="statvalue" id="perfTests">0</div><div class="statfoot">Practice + Mock</div></div>
+      <div class="card"><div class="stathead">Best score</div><div class="statvalue" id="perfBest">—</div><div class="statfoot">Highest single score</div></div>
+    </div>
+    <div class="grid cols">
+      <div class="card">
+        <div class="head"><h3>Accuracy trend (%)</h3><span>Last 8 tests</span></div>
+        <div class="chart" id="perfChart"></div>
+        <div class="head" style="margin-top:16px"><h3>Recent test scores</h3><button class="ghost sm-btn danger" id="resetDataBtn">Reset saved data</button></div>
+        <div id="performanceHistory"></div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>Weakest chapters</h3><span>Needs revision</span></div>
+        <div id="chapterAccuracyList"></div>
+        <div class="head" style="margin-top:18px"><h3>Top revision queue</h3><span>From Mistake Bank</span></div>
+        <div id="revisionQueue"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="head">
+        <h3>Detailed Analysis of All 32 NCERT Biology Chapters</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div class="pills" id="chapViewToggle">
+            <button class="pill active" data-cview="graphic">Graphic View</button>
+            <button class="pill" data-cview="table">Table View</button>
+          </div>
+          <div class="pills" id="chapAnalysisPills">
+            <button class="pill active" data-cfilter="all">All 32</button>
+            <button class="pill" data-cfilter="11">Class 11 (19)</button>
+            <button class="pill" data-cfilter="12">Class 12 (13)</button>
+            <button class="pill" data-cfilter="attempted">Attempted Only</button>
+            <button class="pill" data-cfilter="weak">Weakest First</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="chapGraphicWrap">
+        <div class="graphic-grid">
+          <div class="chart-panel">
+            <div class="chart-panel-head">
+              <h4>Chapter-Wise Mastery %, NCERT Progress % &amp; Accuracy %</h4>
+              <span>Click any chapter bar to practice its PYQs</span>
+            </div>
+            <div class="chart-box-tall" id="chapBarContainer"><canvas id="chapMasteryChart"></canvas></div>
+          </div>
+          <div class="chart-panel">
+            <div class="chart-panel-head">
+              <h4>Unit-Wise Biology Mastery (Units 1–10)</h4>
+              <span>Class 11 &amp; 12 NCERT Units</span>
+            </div>
+            <div class="chart-box-unit"><canvas id="unitRadarChart"></canvas></div>
+            <div class="chap-mini-pills">
+              <div class="chap-mini-stat"><small>Avg Mastery</small><b id="gfxAvgMastery">0%</b></div>
+              <div class="chap-mini-stat"><small>Chapters Tested</small><b id="gfxTestedCount">0 / 32</b></div>
+              <div class="chap-mini-stat"><small>NCERT Done</small><b id="gfxNcertDone">0 / 32</b></div>
+            </div>
+            <p class="note" style="margin-top:10px">Hover over any bar or unit point to view exact solved count, accuracy %, and average time per question.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="chap-analysis-wrap" id="chapTableWrap" hidden>
+        <table class="chap-table">
+          <thead>
+            <tr>
+              <th>Chapter</th>
+              <th>NCERT Progress %</th>
+              <th>Solved</th>
+              <th>Accuracy %</th>
+              <th>Avg Time / Q</th>
+              <th>Overall Mastery %</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="chapterDetailedBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SCORE SIMULATOR & TRACKER -->
+  <section class="page" id="simulator">
+    <h2 class="page-title">NEET Biology 360 Score Simulator &amp; Tracker (+4 / −1)</h2>
+    <p class="sub">Enter your Botany &amp; Zoology test numbers, tag mistake causes, track score trends against your target line, export to CSV, and map your exact gap to 360.</p>
+
+    <div class="sim-tabs" id="simSubTabs" role="tablist">
+      <button type="button" class="sim-tab-btn active" data-simtab="entry">1. Enter Numbers &amp; Simulate</button>
+      <button type="button" class="sim-tab-btn" data-simtab="tracker">2. My Score Tracker (<span id="simTabCount">0</span>)</button>
+      <button type="button" class="sim-tab-btn" data-simtab="target">3. Target 360 Gap Planner</button>
+      <button type="button" class="sim-tab-btn" id="simOpenPerfBtn">32-Chapter Graphic Analysis ↗</button>
+    </div>
+
+    <!-- SUB-TAB 1: MANUAL NUMBER ENTRY & SIMULATOR -->
+    <div id="simPaneEntry" class="card">
+      <div class="head">
+        <h3 id="simEntryHeading">Fill Your Test Numbers (90 Compulsory Biology Qs · 360 Marks)</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="ghost sm-btn" id="simLoadLatestBtn">Load My Latest Mock</button>
+          <button class="ghost sm-btn" id="simResetTargetBtn">Target 340+</button>
+        </div>
+      </div>
+
+      <div class="sim-meta-bar">
+        <div class="sim-num-field" style="flex:2;min-width:180px">
+          <label for="simTestName">Test / Mock Name</label>
+          <input type="text" id="simTestName" placeholder="e.g. Allen Major Test 4 / AIATS 2 / NCERT Mock">
+        </div>
+        <div class="sim-num-field" style="min-width:140px">
+          <label for="simTestType">Test Type</label>
+          <select id="simTestType">
+            <option value="Full Syllabus">Full Syllabus</option>
+            <option value="Part Syllabus">Part Syllabus</option>
+            <option value="NCERT Unit Test">NCERT Unit Test</option>
+            <option value="PYQ Paper">PYQ Paper</option>
+          </select>
+        </div>
+        <div class="sim-num-field" style="min-width:130px">
+          <label for="simTestDate">Test Date</label>
+          <input type="date" id="simTestDate">
+        </div>
+        <div class="sim-num-field" style="max-width:110px;min-width:95px">
+          <label for="simTimeMins">Time (min)</label>
+          <input type="number" id="simTimeMins" min="1" max="180" value="50">
+        </div>
+        <button class="btn" id="simSaveEntryBtn" type="button">Save to Score Tracker ✓</button>
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-box">
+          <b style="font-size:13px;color:#6ee7b7">Botany Section (45 Qs · 180 Marks)</b>
+          <div class="sim-num-row">
+            <div class="sim-num-field">
+              <label for="simBotCorNum">Botany Correct (+4)</label>
+              <input type="number" id="simBotCorNum" min="0" max="45" value="40">
+            </div>
+            <div class="sim-num-field">
+              <label for="simBotWrgNum">Botany Wrong (−1)</label>
+              <input type="number" id="simBotWrgNum" min="0" max="45" value="3">
+            </div>
+          </div>
+          <div class="sim-sub-foot">
+            <span>Unattempted: <b id="simBotSkipVal" style="color:#fff">2</b> · Acc: <b id="simBotAccVal" style="color:#6ee7b7">93%</b></span>
+            <span>Botany Score: <b id="simBotScoreVal" style="color:#6ee7b7">157 / 180</b></span>
+          </div>
+        </div>
+
+        <div class="sim-box">
+          <b style="font-size:13px;color:#7dd3fc">Zoology Section (45 Qs · 180 Marks)</b>
+          <div class="sim-num-row">
+            <div class="sim-num-field">
+              <label for="simZooCorNum">Zoology Correct (+4)</label>
+              <input type="number" id="simZooCorNum" min="0" max="45" value="41">
+            </div>
+            <div class="sim-num-field">
+              <label for="simZooWrgNum">Zoology Wrong (−1)</label>
+              <input type="number" id="simZooWrgNum" min="0" max="45" value="2">
+            </div>
+          </div>
+          <div class="sim-sub-foot">
+            <span>Unattempted: <b id="simZooSkipVal" style="color:#fff">2</b> · Acc: <b id="simZooAccVal" style="color:#7dd3fc">95%</b></span>
+            <span>Zoology Score: <b id="simZooScoreVal" style="color:#7dd3fc">162 / 180</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-root-row">
+        <div class="sim-num-field">
+          <label for="simErrSilly">Silly / Reading Errors</label>
+          <input type="number" id="simErrSilly" min="0" max="90" value="2">
+        </div>
+        <div class="sim-num-field">
+          <label for="simErrNcert">NCERT Line Missed</label>
+          <input type="number" id="simErrNcert" min="0" max="90" value="2">
+        </div>
+        <div class="sim-num-field">
+          <label for="simErrConcept">Concept Gaps</label>
+          <input type="number" id="simErrConcept" min="0" max="90" value="1">
+        </div>
+        <div class="sim-num-field">
+          <label for="simWeakNote">Weak Chapters / Test Takeaway (Optional)</label>
+          <input type="text" id="simWeakNote" placeholder="e.g. Revise Plant Kingdom examples &amp; ECG waves">
+        </div>
+      </div>
+
+      <div class="sim-kpis-5">
+        <div class="sim-kpi"><small>Simulated Score</small><b id="simTotalScore" style="color:#6ee7b7">319 / 360</b></div>
+        <div class="sim-kpi"><small>Botany / Zoology</small><b id="simSplitScore">157 / 162</b></div>
+        <div class="sim-kpi"><small>Accuracy</small><b id="simAccVal">94%</b></div>
+        <div class="sim-kpi"><small>Negative Marks Lost</small><b id="simNegLost" style="color:var(--red)">−5</b></div>
+        <div class="sim-kpi"><small>Avg Speed</small><b id="simSpeedVal" style="color:#7dd3fc">35s / Q</b></div>
+      </div>
+      <div class="sim-insight" id="simInsightText"></div>
+    </div>
+
+    <!-- SUB-TAB 2: SAVED SCORE TRACKER -->
+    <div id="simPaneTracker" class="card" hidden>
+      <div class="head">
+        <h3>Advanced Student Score Tracker</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <select id="trkTypeFilter" class="input-field" style="padding:6px 10px;font-size:12px" aria-label="Filter by test type">
+            <option value="all">All Test Types</option>
+            <option value="Full Syllabus">Full Syllabus</option>
+            <option value="Part Syllabus">Part Syllabus</option>
+            <option value="NCERT Unit Test">NCERT Unit Test</option>
+            <option value="PYQ Paper">PYQ Paper</option>
+          </select>
+          <button class="ghost sm-btn" id="simExportCsvBtn">Export CSV ↓</button>
+          <button class="btn sm-btn" id="simAddAnotherBtn">+ Log New Score</button>
+        </div>
+      </div>
+
+      <div class="sim-kpis-6">
+        <div class="sim-kpi"><small>Tests Logged</small><b id="trkTotalTests">0</b></div>
+        <div class="sim-kpi"><small>Best Biology Score</small><b id="trkBestScore" style="color:#6ee7b7">—</b></div>
+        <div class="sim-kpi"><small>Average Score</small><b id="trkAvgScore" style="color:#7dd3fc">—</b></div>
+        <div class="sim-kpi"><small>Latest Trend</small><b id="trkLatestDelta">—</b></div>
+        <div class="sim-kpi"><small>Avg Accuracy · Speed</small><b id="trkAvgAccSpeed">—</b></div>
+        <div class="sim-kpi"><small>Botany vs Zoology Avg</small><b id="trkSectionBalance">—</b></div>
+      </div>
+
+      <div class="sim-charts-grid">
+        <div class="chart-panel">
+          <div class="chart-panel-head">
+            <h4>Score Progression (/360) vs Target Line</h4>
+            <span>Total, Botany &amp; Zoology across logged tests</span>
+          </div>
+          <div style="position:relative;height:245px"><canvas id="simTrackerChart"></canvas></div>
+        </div>
+        <div class="chart-panel">
+          <div class="chart-panel-head">
+            <h4>Mistake Root-Cause Breakdown</h4>
+            <span>Where your Biology marks are leaking</span>
+          </div>
+          <div style="position:relative;height:245px"><canvas id="simMistakePieChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="sim-table-wrap">
+        <table class="chap-table">
+          <thead>
+            <tr>
+              <th>Test Name &amp; Type</th>
+              <th>Date · Speed</th>
+              <th>Botany (/180)</th>
+              <th>Zoology (/180)</th>
+              <th>Total (/360)</th>
+              <th>Accuracy</th>
+              <th>Mistake Causes &amp; Notes</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="simTrackerBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 3: TARGET 360 GAP PLANNER -->
+    <div id="simPaneTarget" class="card" hidden>
+      <div class="head">
+        <h3>Target Biology 360 Gap &amp; Recovery Blueprint</h3>
+        <span class="tag green">NEET UG +4 / −1 Strategy</span>
+      </div>
+      <div class="sim-meta-bar">
+        <div class="sim-num-field">
+          <label for="simGoalScoreInput">Your Target Score (out of 360)</label>
+          <input type="number" id="simGoalScoreInput" min="100" max="360" value="345">
+        </div>
+        <div class="sim-num-field">
+          <label for="simGoalMaxWrongInput">Max Wrong Answers Allowed</label>
+          <input type="number" id="simGoalMaxWrongInput" min="0" max="30" value="3">
+        </div>
+        <div class="sim-num-field">
+          <label for="simCurrentBaselineInput">Your Current Biology Score</label>
+          <input type="number" id="simCurrentBaselineInput" min="0" max="360" value="319">
+        </div>
+        <div class="sim-num-field">
+          <label for="simTestsLeftInput">Mock Tests Left Before NEET</label>
+          <input type="number" id="simTestsLeftInput" min="1" max="100" value="12">
+        </div>
+      </div>
+      <div class="sim-kpis">
+        <div class="sim-kpi"><small>Marks Gap to Close</small><b id="gapMarksNeeded" style="color:#fcd34d">+26</b></div>
+        <div class="sim-kpi"><small>Gain Needed / Test</small><b id="gapPerTest" style="color:#38bdf8">+2.2 / test</b></div>
+        <div class="sim-kpi"><small>Min Correct Qs Needed</small><b id="gapMinCorrect" style="color:#6ee7b7">87 / 90</b></div>
+        <div class="sim-kpi"><small>Target Split (Bot / Zoo)</small><b id="gapPerSection" style="color:#7dd3fc">173 / 172</b></div>
+      </div>
+      <div class="gap-steps" id="gapStepsGrid"></div>
+      <div class="sim-insight" id="gapPlanSummary"></div>
+    </div>
+  </section>
+
+  <!-- DOUBTS SLIDE-OVER DRAWER -->
+  <div class="doubts-backdrop" id="doubtsSlideBackdrop"></div>
+  <aside class="doubts-slide" id="doubts" role="dialog" aria-modal="false" aria-label="NCERT AI Mentor">
+    <div class="doubts-slide-head">
+      <div>
+        <h2><span class="ai-live-dot"></span>NCERT AI Mentor</h2>
+        <small id="aiEngineStatus">Class 11 &amp; 12 NCERT Biology</small>
+      </div>
+      <div class="ai-head-actions">
+        <button class="ghost sm-btn" type="button" id="aiChatClearBtn" title="Clear Chat">Clear</button>
+        <button class="ghost sm-btn" id="doubtsSlideCloseBtn" type="button" aria-label="Close AI Mentor">✕</button>
+      </div>
+    </div>
+    <div id="aiChatPane" class="ai-chat-pane">
+      <div class="ai-chat-messages" id="aiChatMessages" aria-live="polite"></div>
+      <div class="ai-composer-wrap">
+        <div class="ai-attach-bar" id="aiAttachBar">
+          <img id="aiAttachThumb" alt="Preview" />
+          <div class="ai-attach-ico" id="aiAttachIco">📄</div>
+          <div class="ai-attach-meta">
+            <b id="aiAttachName">document.pdf</b>
+            <span id="aiAttachStatus">Ready</span>
+          </div>
+          <button type="button" class="ghost sm-btn" id="aiAttachClearBtn" aria-label="Remove attachment" style="padding:3px 8px;font-size:11px">✕</button>
+        </div>
+        <div class="ai-upload-menu" id="aiUploadMenu" role="menu">
+          <button type="button" class="ai-upload-opt" id="aiOptUploadDoc" role="menuitem">
+            <span>📄</span>
+            <div>Upload Document<small>PDF, DOCX, TXT, MD, CSV</small></div>
+          </button>
+          <button type="button" class="ai-upload-opt" id="aiOptUploadImg" role="menuitem">
+            <span>🖼️</span>
+            <div>Upload Image<small>Question photo, notes, diagram</small></div>
+          </button>
+          <button type="button" class="ai-upload-opt" id="aiOptTakePhoto" role="menuitem">
+            <span>📷</span>
+            <div>Take Photo<small>Scan textbook or MCQ directly</small></div>
+          </button>
+        </div>
+        <input type="file" id="aiDocFileInput" accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.py,.js,application/pdf,text/plain" style="display:none" />
+        <input type="file" id="aiImgUploadInput" accept="image/*" style="display:none" />
+        <input type="file" id="aiCamUploadInput" accept="image/*" capture="environment" style="display:none" />
+        <form class="ai-chat-composer" id="aiChatForm">
+          <button type="button" class="ai-plus-btn" id="aiUploadMenuBtn" title="Upload document or photo" aria-label="Upload options">+</button>
+          <input id="aiChatInput" type="text" placeholder="Ask NCERT doubt or tap + to upload..." autocomplete="off" />
+          <button class="btn" type="submit" style="padding:9px 14px;white-space:nowrap">Send ➤</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+</main>
+</div>
+
+<button class="floating-doubts-btn" id="floatingDoubtsBtn" title="Open NCERT AI Mentor" aria-label="Open NCERT AI Mentor">
+  <span class="fd-ico">✦</span>
+  <span>AI Mentor</span>
+</button>
+
+
+
+<nav class="bottom-dock" aria-label="Main navigation">
+      <button class="active" data-page="dashboard"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>Home</button>
+      <button data-page="learning"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>Learning Hub<span class="nav-badge" id="navLearningBadge">0/32</span></button>
+      <button data-page="ncert"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg></span>NCERT</button>
+      <button data-page="mock"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg></span>Mock Test</button>
+      <button data-page="simulator"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>Score Tracker<span class="nav-badge" id="navSimBadge">0</span></button>
+    </nav>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="modalTitle">Details</h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div class="modal" style="max-width:420px">
+    <div class="head" style="margin-bottom:14px">
+      <h3 id="authModalTitle">Student Account</h3>
+      <button class="ghost sm-btn" id="authCloseBtn" aria-label="Close">✕</button>
+    </div>
+
+    <div id="authGuestView">
+      <div class="auth-tabs" id="authTabs">
+        <button class="auth-tab active" data-amode="login" type="button">Log In</button>
+        <button class="auth-tab" data-amode="signup" type="button">Sign Up</button>
+      </div>
+
+      <form id="authForm">
+        <div class="auth-field" id="authNameWrap" hidden>
+          <label for="authNameInput">Full Name</label>
+          <input type="text" id="authNameInput" class="input-field" placeholder="e.g. Aarav Sharma" autocomplete="name">
+        </div>
+        <div class="auth-field">
+          <label for="authUsernameInput">Username</label>
+          <div class="phone-row">
+            <span class="phone-prefix">@</span>
+            <input type="text" id="authUsernameInput" class="input-field" style="flex:1" maxlength="20" placeholder="username" autocomplete="username" required>
+          </div>
+          <small id="authUsernameHint" style="font-size:10px;color:var(--muted)">Letters, numbers, periods (.) and underscores (_) only.</small>
+        </div>
+        <div class="auth-field">
+          <label for="authPasswordInput">Password</label>
+          <div class="phone-row">
+            <input type="password" id="authPasswordInput" class="input-field" style="flex:1" placeholder="Password (min 6 chars)" autocomplete="current-password" required>
+            <button class="ghost sm-btn" id="authTogglePwBtn" type="button" style="white-space:nowrap">Show</button>
+          </div>
+        </div>
+        <div class="auth-field" id="authConfirmWrap" hidden>
+          <label for="authConfirmInput">Confirm Password</label>
+          <input type="password" id="authConfirmInput" class="input-field" placeholder="Re-enter password" autocomplete="new-password">
+        </div>
+        <div class="auth-error" id="authError"></div>
+        <button class="btn" id="authSubmitBtn" type="submit" style="width:100%">Log In</button>
+      </form>
+    </div>
+
+    <div id="authLoggedInView" hidden>
+      <div class="rowitem" style="margin-top:0;margin-bottom:12px">
+        <div class="avatar" id="profileModalAvatar" style="width:44px;height:44px;font-size:16px">S</div>
+        <div class="itemtext">
+          <b id="profileModalName">Student</b>
+          <small id="profileModalHandle" style="color:var(--violet2)">@username</small>
+          <small id="profileModalTarget">NEET UG 2027</small>
+        </div>
+      </div>
+      <div class="auth-field">
+        <label for="profileEditName">Update Display Name</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="profileEditName" class="input-field" style="flex:1">
+          <button class="ghost sm-btn" id="profileSaveNameBtn" type="button">Save</button>
+        </div>
+      </div>
+      <div class="auth-field" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+        <label>Study Data Portability</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="ghost sm-btn" id="exportBackupBtn" type="button">Export JSON Backup</button>
+          <button class="ghost sm-btn" id="importBackupBtn" type="button">Restore Backup</button>
+          <input type="file" id="importBackupFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div class="modal-actions" style="justify-content:space-between">
+        <button class="ghost danger" id="authLogoutBtn" type="button">Log Out</button>
+        <button class="btn" id="authDoneBtn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="ncert-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
