@@ -24,12 +24,12 @@ export const supabase = isSupabaseConfigured
     })
   : null;
 
-export async function signUpStudent({ email, password, fullName }) {
+export async function signUpStudent({ email, password, fullName, phone }) {
   if (!supabase) throw new Error("Supabase is not configured. Add the Project URL and Publishable Key in frontend/config.js.");
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName } }
+    options: { data: { full_name: fullName, phone } }
   });
   if (error) throw error;
   return data;
@@ -61,7 +61,8 @@ export async function saveStudentProfile(user, profile = {}) {
     id: user.id,
     full_name: profile.fullName || user.user_metadata?.full_name || "",
     target_year: 2027,
-    class_level: profile.classLevel || "12"
+    class_level: profile.classLevel || "12",
+    phone: profile.phone || user.user_metadata?.phone || null
   }).select().single();
   if (error) throw error;
   return data;
