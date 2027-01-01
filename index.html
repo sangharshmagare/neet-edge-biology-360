@@ -1068,6 +1068,7 @@ body {
         <div class="hero-bottom-bar">
           <div class="hero-actions">
             <button class="btn hero-btn-primary" id="dashStartPractice">Start Practice →</button>
+            <button class="ghost" id="dashLoginBtn" type="button">Student Login / Sign Up</button>
             <button class="ghost" id="dashStartMock">90-Q CBT Mock</button>
           </div>
           <div class="hero-micro-stats">
@@ -4525,6 +4526,8 @@ function renderLearning() {
       $("accountNameLabel").textContent = "Log In / Sign Up";
       $("accountHandleLabel").textContent = "@username";
     }
+    const loginCta = $("dashLoginBtn");
+    if (loginCta) loginCta.hidden = !!acct;
   }
 
   function setAuthMode(mode) {
@@ -4598,6 +4601,7 @@ function renderLearning() {
   }
 
   $("accountBtn").addEventListener("click", openAuthModal);
+  if ($("dashLoginBtn")) $("dashLoginBtn").addEventListener("click", openAuthModal);
   $("authCloseBtn").addEventListener("click", closeAuthModal);
   $("authDoneBtn").addEventListener("click", closeAuthModal);
   $("authBackdrop").addEventListener("click", e => {
