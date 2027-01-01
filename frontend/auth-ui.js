@@ -131,9 +131,9 @@ form.addEventListener("submit", async (event) => {
       const fullName = nameInput.value.trim();
       const phone = phoneInput.value.trim();
       if (!fullName) throw new Error("Enter your full name.");
-      const digits = phone.replace(/\\D/g, "");
+      const digits = phone.replace(/\D/g, "");
       const indianDigits = digits.startsWith("91") && digits.length === 12 ? digits.slice(2) : digits;
-      if (!/^[6-9]\\d{9}$/.test(indianDigits)) throw new Error("Enter a valid 10-digit Indian mobile number.");
+      if (!/^[6-9]\d{9}$/.test(indianDigits)) throw new Error("Enter a valid 10-digit Indian mobile number.");
       if (password !== confirmPasswordInput.value) throw new Error("Passwords do not match.");
       if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
       const data = await signUpStudent({ email, password, fullName, phone });
