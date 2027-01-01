@@ -33,58 +33,63 @@ const chapters = [
 [12,13,"Biodiversity and Conservation","Species-area relationship and conservation","In-situ: national parks / sanctuaries; Ex-situ: zoos / botanical gardens","Species richness generally increases with area; conservation protects biodiversity."]
 ];
 
+
 const root = document.getElementById("chapterDiagramLab");
 if (root) {
   root.innerHTML = `
   <style>
-  .cd-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-  .cd-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .cd-shell{display:grid;gap:12px}.cd-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .cd-toolbar select{flex:1;min-width:210px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}
-  .cd-stage{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#111827,#101323);padding:16px;overflow:hidden}
-  .cd-flow{display:flex;align-items:stretch;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0}
-  .cd-node{flex:1 1 120px;min-width:105px;max-width:220px;padding:13px 10px;text-align:center;border:1px solid #526080;border-radius:11px;background:#19243a;color:#e5edff;font-weight:750;font-size:13px;display:flex;align-items:center;justify-content:center;min-height:64px}
-  .cd-arrow{align-self:center;color:#93a4c8;font-size:20px;font-weight:900}
-  .cd-node.active{border-color:#60a5fa;background:#1e3a5f;box-shadow:0 0 0 2px #60a5fa22}
+  .cd-stage{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#111827,#101323);padding:14px;overflow:hidden}
+  .cd-svg-wrap{width:100%;overflow-x:auto;border-radius:12px;background:#0c1322;margin:12px 0}
+  .cd-svg-wrap svg{display:block;width:100%;min-width:620px;height:auto}
   .cd-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
   .cd-note{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:10px;font-size:13px;color:var(--muted)}
-  .cd-note b{display:block;color:var(--text);margin-bottom:5px}
-  .cd-foot{font-size:11px;color:var(--muted);margin-top:10px}
-  @media(max-width:520px){.cd-stage{padding:11px}.cd-node{flex-basis:42%;font-size:12px}.cd-arrow{display:none}}
+  .cd-note b{display:block;color:var(--text);margin-bottom:5px}.cd-foot{font-size:11px;color:var(--muted);margin-top:10px}
+  .cd-node{cursor:pointer}.cd-node rect{fill:#172a43;stroke:#6385b6;stroke-width:2}.cd-node text{fill:#f1f5ff;font-size:15px;font-weight:700;text-anchor:middle}
+  .cd-node .num{fill:#7dd3fc;font-size:11px}.cd-node.active rect{fill:#17436a;stroke:#67e8f9;stroke-width:3}
+  .cd-line{stroke:#8aa6d6;stroke-width:3;fill:none;marker-end:url(#cdArrow)}
+  @media(max-width:520px){.cd-stage{padding:9px}}
   </style>
   <div class="cd-shell">
-    <div class="cd-toolbar">
-      <select id="cdClass" aria-label="Filter diagrams by class"><option value="all">Class 11 + 12</option><option value="11">Class 11</option><option value="12">Class 12</option></select>
-      <select id="cdChapter" aria-label="Select chapter diagram"></select>
-    </div>
+    <div class="cd-toolbar"><select id="cdClass" aria-label="Filter diagrams by class"><option value="all">Class 11 + 12</option><option value="11">Class 11</option><option value="12">Class 12</option></select><select id="cdChapter" aria-label="Select chapter diagram"></select></div>
     <div class="cd-stage">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b id="cdTitle">Chapter diagram</b><span class="tag" id="cdCount">1 / 32</span></div>
-      <div id="cdDiagram" class="cd-flow"></div>
-      <div class="cd-notes">
-        <div class="cd-note"><b>Diagram focus</b><span id="cdFocus"></span></div>
-        <div class="cd-note"><b>NEET checkpoint</b><span id="cdFact"></span></div>
-      </div>
-      <div class="cd-foot">Schematic revision diagrams based on core NCERT concepts. Use the NCERT textbook figure for exact anatomical proportions and fine labels.</div>
+      <div class="cd-svg-wrap" id="cdDiagram"></div>
+      <div class="cd-notes"><div class="cd-note"><b>Selected structure / step</b><span id="cdFocus"></span></div><div class="cd-note"><b>NEET checkpoint</b><span id="cdFact"></span></div></div>
+      <div class="cd-foot">Vector-based 2D schematic for concept revision. Tap a labelled block to inspect it. For exact textbook-scale anatomy, cross-check the official NCERT figure.</div>
     </div>
     <div class="cd-toolbar"><button class="ghost sm-btn" id="cdPrev">← Previous</button><button class="ghost sm-btn" id="cdNext">Next diagram →</button></div>
   </div>`;
   const $ = id => root.querySelector("#"+id);
-  let current = 0;
-  const filtered = () => chapters.map((c,i)=>({c,i})).filter(x=>$("cdClass").value==="all"||String(x.c[0])===$("cdClass").value);
+  let current=0;
+  const filtered=()=>chapters.map(c=>({c})).filter(x=>$("cdClass").value==="all"||String(x.c[0])===$("cdClass").value);
+  const esc=s=>String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
   function render(){
-    const list=filtered(); if(current>=list.length) current=0;
-    const {c,i}=list[current]; $("cdCount").textContent=`${current+1} / ${list.length}`;
+    const list=filtered(); if(current>=list.length)current=0;
+    const c=list[current].c,parts=c[4].split(/\\s*(?:→|·|\\|)\\s*/).filter(Boolean).slice(0,8);
+    $("cdCount").textContent=`${current+1} / ${list.length}`;
     $("cdTitle").textContent=`Class ${c[0]} · Chapter ${c[1]}: ${c[2]} — ${c[3]}`;
-    $("cdFocus").textContent=c[5]; $("cdFact").textContent=c[4];
-    const parts=c[4].split(/\s*(?:→|·|\|)\s*/).filter(Boolean);
-    $("cdDiagram").replaceChildren();
-    parts.forEach((part,n)=>{
-      const node=document.createElement("div"); node.className="cd-node"; node.textContent=part; node.title=c[5];
-      node.addEventListener("click",()=>{root.querySelectorAll(".cd-node").forEach(x=>x.classList.remove("active"));node.classList.add("active");$("cdFocus").textContent=part+" — "+c[5];});
-      $("cdDiagram").append(node);
-      if(n<parts.length-1){const arrow=document.createElement("span");arrow.className="cd-arrow";arrow.textContent="→";$("cdDiagram").append(arrow);}
+    $("cdFact").textContent=c[5];
+    const W=900,H=280,n=parts.length,boxW=Math.min(178,Math.floor(790/Math.max(n,1))-12),gap=n>1?(790-n*boxW)/(n-1):0,start=(W-(n*boxW+(n-1)*gap))/2;
+    let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c[3])} 2D labelled diagram"><defs><marker id="cdArrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8" fill="#8aa6d6"/></marker><linearGradient id="cdBg" x2="0" y2="1"><stop stop-color="#15243b"/><stop offset="1" stop-color="#0d1728"/></linearGradient></defs><rect x="8" y="8" width="884" height="264" rx="16" fill="url(#cdBg)" stroke="#2e4568"/><text x="450" y="36" fill="#a9c7f4" font-size="13" text-anchor="middle" letter-spacing="2">NEET EDGE · 2D CONCEPT MAP</text>`;
+    parts.forEach((p,i)=>{
+      const x=start+i*(boxW+gap),y=92;
+      if(i<n-1)svg+=`<path class="cd-line" d="M${x+boxW+3} 146 H${x+boxW+gap-8}"/>`;
+      const words=p.split(/\\s+/),lines=[];let line="";
+      words.forEach(w=>{if((line+" "+w).trim().length>17&&line){lines.push(line);line=w;}else line=(line+" "+w).trim();});if(line)lines.push(line);
+      svg+=`<g class="cd-node" data-index="${i}" tabindex="0" role="button"><rect x="${x}" y="${y}" width="${boxW}" height="108" rx="13"/><circle cx="${x+19}" cy="${y+19}" r="12" fill="#254b70"/><text class="num" x="${x+19}" y="${y+23}">${i+1}</text>`;
+      const lineH=18,sy=y+54-(lines.length-1)*lineH/2;
+      lines.slice(0,4).forEach((ln,k)=>svg+=`<text x="${x+boxW/2}" y="${sy+k*lineH}">${esc(ln)}</text>`);
+      svg+=`</g>`;
     });
-    $("cdChapter").replaceChildren(...list.map((x,n)=>{const o=document.createElement("option");o.value=n;o.textContent=`Class ${x.c[0]} · Ch ${x.c[1]} · ${x.c[2]}`;return o;}));
-    $("cdChapter").value=String(current);
+    svg+=`<text x="450" y="236" fill="#7f9bc4" font-size="12" text-anchor="middle">Select any labelled block to reveal its role · Follow arrows in sequence</text></svg>`;
+    $("cdDiagram").innerHTML=svg;
+    const nodes=$("cdDiagram").querySelectorAll(".cd-node");
+    const selectNode=i=>{nodes.forEach(x=>x.classList.toggle("active",Number(x.dataset.index)===i));$("cdFocus").textContent=parts[i]+": "+c[5];};
+    nodes.forEach((node,i)=>{node.addEventListener("click",()=>selectNode(i));node.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectNode(i);}});});
+    if(parts.length)selectNode(0);
+    $("cdChapter").replaceChildren(...list.map((x,i)=>{const o=document.createElement("option");o.value=i;o.textContent=`Class ${x.c[0]} · Ch ${x.c[1]} · ${x.c[2]}`;return o;}));$("cdChapter").value=String(current);
   }
   $("cdClass").addEventListener("change",()=>{current=0;render();});
   $("cdChapter").addEventListener("change",()=>{current=Number($("cdChapter").value);render();});
