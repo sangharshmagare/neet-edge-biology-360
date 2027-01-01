@@ -619,6 +619,17 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Public student registration */
+.registration-card{margin:0 0 16px;border:1px solid rgba(52,211,153,.3);background:linear-gradient(135deg,rgba(16,185,129,.09),rgba(13,20,32,.98))}
+.registration-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.registration-form label{display:grid;gap:5px;color:var(--muted);font-size:11px;font-weight:700}
+.registration-form input{width:100%;min-width:0;background:#090f19;border:1px solid var(--line);border-radius:9px;padding:11px 12px;color:var(--text);outline:none}
+.registration-form input:focus{border-color:var(--green)}
+.registration-status{min-height:18px;margin-top:9px;font-size:12px;color:var(--muted)}
+.registration-status.success{color:#6ee7b7}.registration-status.error{color:#fda4af}
+.registration-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+@media(max-width:680px){.registration-form{grid-template-columns:1fr}.registration-form .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -677,6 +688,19 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
         <button class="ghost" id="dashStartMock">90-Q Mock Test</button>
       </div>
     </div>
+    <section class="card registration-card" aria-labelledby="studentRegistrationTitle">
+      <div class="head">
+        <div><h3 id="studentRegistrationTitle">Student Registration</h3><span>Register for NEET EDGE 2027 updates and platform access.</span></div>
+        <span class="tag green">No email verification</span>
+      </div>
+      <form id="studentRegistrationForm" class="registration-form" novalidate>
+        <label>Full Name<input id="studentRegName" name="full_name" type="text" autocomplete="name" minlength="2" maxlength="100" placeholder="Enter your full name" required></label>
+        <label>Email Address<input id="studentRegEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="student@example.com" required></label>
+        <label class="registration-honeypot" aria-hidden="true">Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+        <button class="btn" id="studentRegSubmit" type="submit">Register →</button>
+      </form>
+      <p id="studentRegStatus" class="registration-status" role="status" aria-live="polite">Your name and email will be saved without an OTP or confirmation email.</p>
+    </section>
     <div class="grid stats">
       <div class="card">
         <div class="stathead">Study time <span class="symbol">◷</span></div>
@@ -4418,6 +4442,53 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
   updateAccountHeaderUI();
     renderDoubts();
     })();
+</script>
+
+<script type="module">
+  const registrationForm = document.getElementById("studentRegistrationForm");
+  if (registrationForm) {
+    const status = document.getElementById("studentRegStatus");
+    const submit = document.getElementById("studentRegSubmit");
+    registrationForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = document.getElementById("studentRegName").value.trim().replace(/\\s+/g, " ");
+      const email = document.getElementById("studentRegEmail").value.trim().toLowerCase();
+      const trap = registrationForm.elements.website.value;
+      if (trap) return;
+      if (name.length < 2 || name.length > 100) {
+        status.textContent = "Enter a name between 2 and 100 characters.";
+        status.className = "registration-status error";
+        return;
+      }
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        status.textContent = "Enter a valid email address.";
+        status.className = "registration-status error";
+        return;
+      }
+      submit.disabled = true;
+      submit.textContent = "Saving...";
+      status.textContent = "Saving your registration...";
+      status.className = "registration-status";
+      try {
+        const { supabase, isSupabaseConfigured } = await import("./frontend/supabase-client.js");
+        if (!isSupabaseConfigured || !supabase) throw new Error("Registration service is not configured. Please try again later.");
+        const { error } = await supabase.from("student_registrations").insert({ full_name: name, email });
+        if (error) {
+          if (error.code === "23505") throw new Error("This email address is already registered.");
+          throw error;
+        }
+        status.textContent = "Registration saved successfully. Welcome to NEET EDGE 2027!";
+        status.className = "registration-status success";
+        registrationForm.reset();
+      } catch (error) {
+        status.textContent = error.message || "Could not save registration. Please try again.";
+        status.className = "registration-status error";
+      } finally {
+        submit.disabled = false;
+        submit.textContent = "Register →";
+      }
+    });
+  }
 </script>
 </body>
 </html>
