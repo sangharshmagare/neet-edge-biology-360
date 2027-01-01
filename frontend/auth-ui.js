@@ -15,6 +15,10 @@ const form = $("authForm");
 const message = $("authMessage");
 const nameWrap = $("authNameWrap");
 const nameInput = $("authName");
+const phoneWrap = $("authPhoneWrap");
+const phoneInput = $("authPhone");
+const confirmPasswordWrap = $("authConfirmPasswordWrap");
+const confirmPasswordInput = $("authConfirmPassword");
 const emailInput = $("authEmail");
 const passwordInput = $("authPassword");
 const submitButton = $("authSubmit");
@@ -36,6 +40,10 @@ function setMode(nextMode) {
   const signup = mode === "signup";
   nameWrap.hidden = !signup;
   nameInput.required = signup;
+  phoneWrap.hidden = !signup;
+  phoneInput.required = signup;
+  confirmPasswordWrap.hidden = !signup;
+  confirmPasswordInput.required = signup;
   passwordInput.autocomplete = signup ? "new-password" : "current-password";
   loginTab.classList.toggle("active", mode === "login");
   signupTab.classList.toggle("active", signup);
@@ -121,10 +129,16 @@ form.addEventListener("submit", async (event) => {
   try {
     if (mode === "signup") {
       const fullName = nameInput.value.trim();
+      const phone = phoneInput.value.trim();
       if (!fullName) throw new Error("Enter your full name.");
-      const data = await signUpStudent({ email, password, fullName });
+      const digits = phone.replace(/\\D/g, "");
+      const indianDigits = digits.startsWith("91") && digits.length === 12 ? digits.slice(2) : digits;
+      if (!/^[6-9]\\d{9}$/.test(indianDigits)) throw new Error("Enter a valid 10-digit Indian mobile number.");
+      if (password !== confirmPasswordInput.value) throw new Error("Passwords do not match.");
+      if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
+      const data = await signUpStudent({ email, password, fullName, phone });
       if (data.user && data.session) {
-        try { await saveStudentProfile(data.user, { fullName, classLevel: "12" }); }
+        try { await saveStudentProfile(data.user, { fullName, phone, classLevel: "12" }); }
         catch (profileError) { console.error("Profile save failed:", profileError); }
         lockWorkspace(data.user);
         setMessage("Account created successfully.", "success");
@@ -139,6 +153,7 @@ form.addEventListener("submit", async (event) => {
         try {
           await saveStudentProfile(data.user, {
             fullName: data.user.user_metadata?.full_name || "",
+            phone: data.user.user_metadata?.phone || "",
             classLevel: "12"
           });
         } catch (profileError) {
