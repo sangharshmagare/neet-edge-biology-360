@@ -33,7 +33,28 @@
   let currentUsername = loadRawStore(AUTH_KEYS.currentUser, null);
   if (currentUsername && !accountsMap[currentUsername]) currentUsername = null;
 
-  
+  // Guest mode must start with a completely clean workspace on every page load.
+  // Keep only account credentials/session metadata and per-account records.
+  // This also clears legacy guest keys written directly by older inline modules.
+  function clearGuestPersistentData() {
+    if (currentUsername) return;
+    try {
+      const keepKeys = new Set([AUTH_KEYS.accounts, AUTH_KEYS.currentUser]);
+      const removeKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        const isAccountScoped = /_u_[a-z0-9._-]+$/i.test(key);
+        if (!keepKeys.has(key) && !isAccountScoped) removeKeys.push(key);
+      }
+      removeKeys.forEach(key => localStorage.removeItem(key));
+    } catch (error) {
+      console.warn("Guest storage cleanup was partially blocked by the browser.", error);
+    }
+    try { sessionStorage.clear(); } catch {}
+  }
+  clearGuestPersistentData();
+
   // Guest workspace is intentionally memory-only. It must never survive a refresh.
   // Authenticated accounts continue using account-scoped localStorage.
   const guestDataStore = new Map();
