@@ -1,3 +1,4 @@
+```javascript
 // NEET EDGE 2027 | BIOLOGY 360 — Application Logic, 5,000-MCQ Engine & NCERT AI Mentor
 (() => {
 /* ==================== PERSISTENT STORAGE HELPERS ==================== */
@@ -233,6 +234,234 @@
       }
       if (uniq.length < 4) return false;
       const shuf = shuffle4(uniq);
+      const options = {};
+      let correct = "A";
+      for (let i = 0; i < 4; i++) {
+        options[LETTERS[i]] = shuf[i];
+        if (shuf[i] === correctText.replace(/\s+/g, " ").trim()) correct = LETTERS[i];
+      }
+      const id = "QB" + String(seqId++).padStart(4, "0");
+      bank.push({
+        id,
+        cls: ch.cls,
+        chapter: ch.name,
+        year: yearTag || "NCERT 2027",
+        type,
+        question,
+        options,
+        correct,
+        explanation
+      });
+      return true;
+    }
+
+    // Build per-chapter NCERT sentence pools & global biological term pool
+    const STOP_TERMS = new Set([
+      "these","those","their","there","which","where","while","about","after","before","under","above","between",
+      "through","during","within","without","because","however","although","therefore","example","chapter","figure",
+      "section","table","called","known","found","present","occurs","different","similar","various","several",
+      "certain","another","process","system","number","large","small","other","first","second","third","using",
+      "forms","given","shown","below","higher","lower","major","minor","single","double","total","common","general"
+    ]);
+    const chSentences = {};
+    const chTerms = {};
+    const globalTerms = [];
+    const globalTermSet = new Set();
+
+    CHAPTERS.forEach(ch => {
+      const key = String(ch.id);
+      const sents = [];
+      const terms = [];
+      const tSet = new Set();
+
+      // From chapter notes & analysis
+      (ch.notes || []).forEach(n => sents.push(n));
+      const an = (typeof NCERT_ANALYSIS_DB !== "undefined" && NCERT_ANALYSIS_DB[key]) || {};
+      (an.focus || []).forEach(f => sents.push(`${f} is a high-yield NCERT topic in ${ch.name}.`));
+      (an.traps || []).forEach(t => sents.push(t));
+      (an.tables || []).forEach(tb => sents.push(`NCERT Reference Table in ${ch.name}: ${tb}.`));
+
+      // From embedded full NCERT textbook pages
+      if (typeof NCERT_FULL_TEXT !== "undefined" && NCERT_FULL_TEXT[key] && NCERT_FULL_TEXT[key].pages) {
+        const pages = NCERT_FULL_TEXT[key].pages;
+        for (let pi = 0; pi < pages.length && sents.length < 95; pi++) {
+          const raw = String(pages[pi].t || "");
+          const parts = raw.split(/(?<=[.!?])\s+/);
+          for (let si = 0; si < parts.length && sents.length < 95; si++) {
+            const s = parts[si].replace(/\s+/g, " ").trim();
+            if (s.length >= 48 && s.length <= 210 && !/^(\d+\.\d+|\d+\s+|UNIT \d|Chapter \d|Figure \d|Table \d|SUMMARY|EXERCISES|Reprint)/i.test(s) && !/\?$/.test(s)) {
+              sents.push(s);
+            }
+          }
+        }
+      }
+
+      // Extract domain terms (>=6 alpha chars) from chapter sentences
+      for (let i = 0; i < sents.length; i++) {
+        const matches = sents[i].match(/\b[A-Za-z][a-z]{5,18}\b/g) || [];
+        for (let j = 0; j < matches.length; j++) {
+          const w = matches[j];
+          const wl = w.toLowerCase();
+          if (!STOP_TERMS.has(wl) && !tSet.has(wl)) {
+            tSet.add(wl);
+            terms.push(w);
+            if (!globalTermSet.has(wl)) {
+              globalTermSet.add(wl);
+              globalTerms.push(w);
+            }
+          }
+        }
+      }
+
+      chSentences[ch.id] = sents;
+      chTerms[ch.id] = terms;
+    });
+
+    function pick3DistractorTerms(excludeWord, chId) {
+      const exLow = excludeWord.toLowerCase();
+      const pool = globalTerms.length > 20 ? globalTerms : ["Mitosis", "Ribosome", "Chloroplast", "Homeostasis", "Meiosis", "Cytoplasm"];
+      const out = [];
+      let tries = 0;
+      while (out.length < 3 && tries < 40) {
+        tries++;
+        const cand = pool[Math.floor(nextRand() * pool.length)];
+        if (cand && cand.toLowerCase() !== exLow && !out.includes(cand)) out.push(cand);
+      }
+      return out;
+    }
+
+    // 2. Diagram & Labelled-Part MCQs across all 76 Official NCERT Diagrams
+    if (typeof NCERT_DIAGRAMS_DB !== "undefined") {
+      const allParts = [];
+      CHAPTERS.forEach(ch => {
+        const ds = NCERT_DIAGRAMS_DB[String(ch.id)] || [];
+        ds.forEach(d => {
+          (d.parts || []).forEach(p => {
+            if (p && p[0] && p[1]) allParts.push({ ch, fig: d.fig, label: p[0], desc: p[1] });
+          });
+        });
+      });
+      allParts.forEach((item, idx) => {
+        const distLabels = [];
+        for (let k = 1; distLabels.length < 3 && k < allParts.length; k++) {
+          const cand = allParts[(idx + k * 7) % allParts.length].label;
+          if (cand !== item.label && !distLabels.includes(cand)) distLabels.push(cand);
+        }
+        addMcq(
+          item.ch,
+          "Diagram Based",
+          `In NCERT ${item.fig}, which labelled structure matches: "${item.desc}"?`,
+          [item.label, ...distLabels],
+          item.label,
+          `${item.label}: ${item.desc} (${item.fig} · ${item.ch.name}).`,
+          "NCERT Diagram"
+        );
+      });
+    }
+
+    // 3. Round-Robin Fill to EXACTLY 5,000 MCQs across ALL 32 chapters (~156 MCQs/chapter!)
+    const STM_OPTS = [
+      "Both Statement I and Statement II are correct",
+      "Both Statement I and Statement II are incorrect",
+      "Statement I is correct, but Statement II is incorrect",
+      "Statement I is incorrect, but Statement II is correct"
+    ];
+    const AR_OPTS = [
+      "Both Assertion (A) and Reason (R) are true and R is the correct explanation of A",
+      "Both Assertion (A) and Reason (R) are true, but R is NOT the correct explanation of A",
+      "Assertion (A) is true, but Reason (R) is false",
+      "Assertion (A) is false, but Reason (R) is true"
+    ];
+
+    const perChCursor = {};
+    CHAPTERS.forEach(c => { perChCursor[c.id] = 0; });
+
+    let round = 0;
+    while (bank.length < TARGET && round < 220) {
+      round++;
+      for (let ci = 0; ci < CHAPTERS.length && bank.length < TARGET; ci++) {
+        const ch = CHAPTERS[ci];
+        const sents = chSentences[ch.id] || [];
+        if (!sents.length) continue;
+        const idx = perChCursor[ch.id]++;
+        const s1 = sents[idx % sents.length];
+        const s2 = sents[(idx + 3) % sents.length];
+        const otherCh = CHAPTERS[(ci + 5 + (round % 11)) % CHAPTERS.length];
+        const otherSents = chSentences[otherCh.id] || [];
+        const otherS = otherSents[idx % Math.max(1, otherSents.length)] || `${otherCh.name} belongs to ${otherCh.unit}.`;
+
+        const mode = idx % 4;
+        if (mode === 0) {
+          // Archetype A: NCERT Line Fill-in-the-Blank MCQ
+          const words = (s1.match(/\b[A-Za-z][a-z]{5,18}\b/g) || []).filter(w => !STOP_TERMS.has(w.toLowerCase()));
+          if (words.length) {
+            const targetWord = words[idx % words.length];
+            const blanked = s1.replace(new RegExp("\\b" + targetWord + "\\b"), "________");
+            if (blanked !== s1) {
+              const dists = pick3DistractorTerms(targetWord, ch.id);
+              addMcq(
+                ch,
+                "NCERT Fill-in-Blank",
+                `Complete this NCERT line (${ch.name}): "${blanked}"`,
+                [targetWord, ...dists],
+                targetWord,
+                `Exact NCERT line (${ch.name}): "${s1}"`,
+                "NCERT Line"
+              );
+              continue;
+            }
+          }
+        }
+        if (mode === 1) {
+          // Archetype B: NTA Statement I & Statement II MCQ
+          const variant = idx % 3;
+          let st1 = s1, st2 = s2, ans = STM_OPTS[0], exp = `Both statements are directly supported by NCERT Class ${ch.cls} · ${ch.name}.`;
+          if (variant === 1) {
+            st2 = `In ${ch.name}, ${otherS.charAt(0).toLowerCase() + otherS.slice(1)}`;
+            ans = STM_OPTS[2];
+            exp = `Statement I is a verified NCERT fact from ${ch.name}; Statement II actually belongs to ${otherCh.name}.`;
+          } else if (variant === 2) {
+            st1 = `In ${ch.name}, ${otherS.charAt(0).toLowerCase() + otherS.slice(1)}`;
+            st2 = s1;
+            ans = STM_OPTS[3];
+            exp = `Statement I belongs to ${otherCh.name}, while Statement II is directly from NCERT ${ch.name}.`;
+          }
+          addMcq(
+            ch,
+            "Statement I & II",
+            `Given below are two statements regarding ${ch.name}:\nStatement I: ${st1}\nStatement II: ${st2}\nChoose the correct option:`,
+            STM_OPTS,
+            ans,
+            exp,
+            "NTA Pattern"
+          );
+          continue;
+        }
+        if (mode === 2) {
+          // Archetype C: Assertion (A) & Reason (R) MCQ
+          const isTruePair = (idx % 2 === 0);
+          const qTxt = isTruePair
+            ? `Assertion (A): ${s1}\nReason (R): ${s2}\nSelect the most appropriate option:`
+            : `Assertion (A): ${s1}\nReason (R): This process occurs exclusively in ${otherCh.name} (${otherCh.unit}).\nSelect the most appropriate option:`;
+          const ans = isTruePair ? AR_OPTS[0] : AR_OPTS[2];
+          const exp = isTruePair
+            ? `Both Assertion and Reason are authentic NCERT Class ${ch.cls} concepts from ${ch.name}.`
+            : `Assertion (A) is a verified NCERT statement from ${ch.name}, whereas Reason (R) incorrectly attributes it to ${otherCh.name}.`;
+          addMcq(ch, "Assertion–Reason", qTxt, AR_OPTS, ans, exp, "NTA A&R");
+          continue;
+        }
+        // Archetype D: NCERT Direct Concept Identification MCQ
+        const distSents = [];
+        for (let k = 1; distSents.length < 3 && k < CHAPTERS.length; k++) {
+          const dc = CHAPTERS[(ci + k * 3) % CHAPTERS.length];
+          const ds = (chSentences[dc.id] || [])[(idx + k) % Math.max(1, (chSentences[dc.id] || []).length)];
+          if (ds && ds !== s1 && !distSents.includes(ds)) distSents.push(ds.slice(0, 140));
+        }
+        const correctShort = s1.slice(0, 140);
+        addMcq(
+          ch,
+          "Direct MCQ",
+          `Which of the following NCERT statements accurately applies to Class ${ch.cls} Ch ${const shuf = shuffle4(uniq);
       const options = {};
       let correct = "A";
       for (let i = 0; i < 4; i++) {
