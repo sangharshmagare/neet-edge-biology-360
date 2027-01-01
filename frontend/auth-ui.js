@@ -19,6 +19,7 @@ const phoneWrap = $("authPhoneWrap");
 const phoneInput = $("authPhone");
 const confirmPasswordWrap = $("authConfirmPasswordWrap");
 const confirmPasswordInput = $("authConfirmPassword");
+const emailWrap = $("authEmailWrap");
 const emailInput = $("authEmail");
 const passwordInput = $("authPassword");
 const submitButton = $("authSubmit");
@@ -29,6 +30,7 @@ const backLoginButton = $("authBackLogin");
 
 let mode = "login";
 let busy = false;
+let resetCooldownUntil = 0;
 
 function setMessage(text, type = "") {
   message.textContent = text;
@@ -38,22 +40,29 @@ function setMessage(text, type = "") {
 function setMode(nextMode) {
   mode = nextMode;
   const signup = mode === "signup";
+  const recovery = mode === "recovery";
   nameWrap.hidden = !signup;
+  emailWrap.hidden = recovery;
+  emailInput.required = !recovery;
   nameInput.required = signup;
   phoneWrap.hidden = !signup;
   phoneInput.required = signup;
-  confirmPasswordWrap.hidden = !signup;
-  confirmPasswordInput.required = signup;
-  passwordInput.autocomplete = signup ? "new-password" : "current-password";
+  confirmPasswordWrap.hidden = !(signup || recovery);
+  confirmPasswordInput.required = signup || recovery;
+  confirmPasswordWrap.firstChild.textContent = recovery ? "Confirm new password" : "Confirm password";
+  passwordInput.autocomplete = signup || recovery ? "new-password" : "current-password";
+  passwordInput.placeholder = recovery ? "New password (at least 8 characters)" : "At least 8 characters";
+  loginTab.hidden = recovery;
+  signupTab.hidden = recovery;
   loginTab.classList.toggle("active", mode === "login");
   signupTab.classList.toggle("active", signup);
-  $("authHeading").textContent = signup ? "Create your student account" : "Welcome back";
-  $("authIntro").textContent = signup
-    ? "Use your email to create a secure NEET EDGE account."
+  $("authHeading").textContent = recovery ? "Set a new password" : signup ? "Create your student account" : "Welcome back";
+  $("authIntro").textContent = recovery ? "Choose a new password for your NEET EDGE account." : signup
+    ? "Use your email and mobile number to create a secure NEET EDGE account."
     : "Sign in to open your Biology workspace.";
-  submitButton.textContent = signup ? "Create account" : "Login";
-  forgotButton.hidden = signup;
-  backLoginButton.hidden = true;
+  submitButton.textContent = recovery ? "Update password" : signup ? "Create account" : "Login";
+  forgotButton.hidden = signup || recovery;
+  backLoginButton.hidden = !recovery;
   setMessage("");
 }
 
@@ -88,7 +97,7 @@ function lockWorkspace(user) {
 function setBusy(value) {
   busy = value;
   submitButton.disabled = value;
-  submitButton.textContent = value ? "Please wait..." : mode === "signup" ? "Create account" : "Login";
+  submitButton.textContent = value ? "Please wait..." : mode === "recovery" ? "Update password" : mode === "signup" ? "Create account" : "Login";
 }
 
 async function initialise() {
@@ -127,7 +136,16 @@ form.addEventListener("submit", async (event) => {
   setMessage("");
 
   try {
-    if (mode === "signup") {
+    if (mode === "recovery") {
+      if (password.length < 8) throw new Error("Use at least 8 characters for the new password.");
+      if (password !== confirmPasswordInput.value) throw new Error("Passwords do not match.");
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      passwordInput.value = "";
+      confirmPasswordInput.value = "";
+      setMode("login");
+      setMessage("Password updated successfully. Log in with your new password.", "success");
+    } else if (mode === "signup") {
       const fullName = nameInput.value.trim();
       const phone = phoneInput.value.trim();
       if (!fullName) throw new Error("Enter your full name.");
@@ -137,6 +155,9 @@ form.addEventListener("submit", async (event) => {
       if (password !== confirmPasswordInput.value) throw new Error("Passwords do not match.");
       if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
       const data = await signUpStudent({ email, password, fullName, phone });
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        throw new Error("An account with this email already exists. Switch to Login and use Forgot password if needed.");
+      }
       if (data.user && data.session) {
         try { await saveStudentProfile(data.user, { fullName, phone, classLevel: "12" }); }
         catch (profileError) { console.error("Profile save failed:", profileError); }
@@ -164,7 +185,11 @@ form.addEventListener("submit", async (event) => {
       }
     }
   } catch (error) {
-    setMessage(error.message || "Authentication failed. Please try again.", "error");
+    const raw = error.message || "Authentication failed. Please try again.";
+    const lower = raw.toLowerCase();
+    if (lower.includes("invalid login credentials")) setMessage("Email or password is incorrect. If you have forgotten the password, use Forgot password once.", "error");
+    else if (lower.includes("email rate limit") || lower.includes("over_email_send_rate_limit")) setMessage("Supabase has temporarily limited password-reset emails. Stop retrying and wait before requesting one again.", "error");
+    else setMessage(raw, "error");
   } finally {
     setBusy(false);
   }
@@ -173,6 +198,11 @@ form.addEventListener("submit", async (event) => {
 forgotButton.addEventListener("click", async () => {
   if (!isSupabaseConfigured || !supabase) {
     setMessage("Supabase is not configured.", "error");
+    return;
+  }
+  const now = Date.now();
+  if (now < resetCooldownUntil) {
+    setMessage("Please wait before requesting another reset email. Repeated requests trigger Supabase email limits.", "error");
     return;
   }
   const email = emailInput.value.trim();
@@ -186,7 +216,8 @@ forgotButton.addEventListener("click", async () => {
     const redirectTo = window.location.origin + window.location.pathname;
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
     if (error) throw error;
-    setMessage("Password reset link sent. Check your email inbox.", "success");
+    resetCooldownUntil = Date.now() + 60000;
+    setMessage("Password reset link requested. Check Inbox and Spam. Do not request another link immediately.", "success");
   } catch (error) {
     setMessage(error.message || "Could not send the reset link.", "error");
   } finally {
@@ -196,5 +227,11 @@ forgotButton.addEventListener("click", async () => {
 
 backLoginButton.addEventListener("click", () => setMode("login"));
 
-setMode("login");
+// Supabase redirects password-recovery links back with type=recovery in the URL hash.
+if (window.location.hash.includes("type=recovery")) {
+  setMode("recovery");
+  setMessage("Recovery link detected. Enter and confirm your new password.", "success");
+}
+
+if (!window.location.hash.includes("type=recovery")) setMode("login");
 initialise();
