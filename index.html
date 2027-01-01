@@ -1453,6 +1453,7 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
           <b id="profileModalName">Student</b>
           <small id="profileModalHandle" style="color:var(--violet2)">@username</small>
           <small id="profileModalTarget">NEET UG 2027</small>
+          <small id="profileModalStudentId" style="color:#6ee7b7;font-weight:800">Student ID: Assigning...</small>
           <small id="profileModalPhone"></small>
         </div>
       </div>
@@ -3421,6 +3422,7 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
       name: meta.full_name || meta.name || emailName,
       email: user.email || "",
       phone: meta.phone || "",
+      studentId: "",
       targetYear: "NEET UG 2027",
       createdAt: user.created_at || new Date().toISOString()
     };
@@ -3436,8 +3438,10 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
       $("authModalTitle").textContent = "Your Profile";
       $("profileModalAvatar").textContent = getInitials(acct.name);
       $("profileModalName").textContent = acct.name;
+      $("profileModalStudentId").textContent = acct.studentId ? `Student ID: ${acct.studentId}` : "Student ID: Loading...";
       $("profileModalHandle").textContent = acct.email || `@${acct.username}`;
       $("profileModalTarget").textContent = acct.targetYear || "NEET UG 2027";
+      $("profileModalStudentId").textContent = acct.studentId ? `Student ID: ${acct.studentId}` : "Student ID: Loading...";
       $("profileModalPhone").textContent = acct.phone ? `+91 ${acct.phone.replace(/^\+91/, "")}` : "";
       $("profileEditName").value = acct.name;
     } else {
@@ -3469,8 +3473,9 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
       class_level: "12",
       phone: patch.phone || meta.phone || null
     };
-    const { error } = await supabaseApi.supabase.from("profiles").upsert(row, { onConflict: "id" });
+    const { data, error } = await supabaseApi.supabase.from("profiles").upsert(row, { onConflict: "id" }).select("student_id").single();
     if (error) throw error;
+    return data;
   }
   async function completeSignIn(user) {
     if (!user) return;
@@ -3485,8 +3490,12 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
       showAuthError("Add your mobile number to continue to Biology 360.");
       return;
     }
-    await saveSupabaseProfile(user, { phone });
+    const profile = await saveSupabaseProfile(user, { phone });
     setAuthenticatedUser(user);
+    if (currentUsername && accountsMap[currentUsername]) {
+      accountsMap[currentUsername].studentId = profile.student_id;
+      saveRawStore(AUTH_KEYS.accounts, accountsMap);
+    }
     closeAuthModal();
     showToast(`Welcome to NEET EDGE, ${user.user_metadata?.full_name || user.user_metadata?.name || "Student"}!`);
   }
