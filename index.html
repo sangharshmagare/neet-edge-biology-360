@@ -794,6 +794,15 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
     </div>
   </section>
 
+  <!-- INTERACTIVE CELL LAB -->
+  <section class="page" id="cell3d">
+    <h2 class="page-title">Interactive 3D Cell Lab</h2>
+    <p class="sub">Explore an animal cell. Select an organelle to view its structure, function and NEET-focused facts.</p>
+    <div id="cell3dApp" class="card">
+      <p>Loading Cell Lab…</p>
+    </div>
+  </section>
+
   <!-- NCERT BOOKS & CHAPTER LIBRARY -->
   <section class="page" id="ncert">
     <h2 class="page-title">NCERT Biology Books</h2>
@@ -1387,6 +1396,7 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
 <nav class="bottom-dock" aria-label="Main navigation">
       <button class="active" data-page="dashboard"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>Home</button>
       <button data-page="learning"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>Learning Hub<span class="nav-badge" id="navLearningBadge">0/32</span></button>
+      <button data-page="cell3d"><span class="ico">🧬</span>3D Cell Lab</button>
       <button data-page="ncert"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg></span>NCERT</button>
       <button data-page="mock"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg></span>Mock Test</button>
       <button data-page="simulator"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>Score Tracker<span class="nav-badge" id="navSimBadge">0</span></button>
@@ -4504,5 +4514,6 @@ button,.btn,.ghost,.pill,.nav button,.bottom-dock button{min-height:38px}
     });
   }
 </script>
+<script type="module" src="./frontend/cell3d.js"></script>
 </body>
 </html>
