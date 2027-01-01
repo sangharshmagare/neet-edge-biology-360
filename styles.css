@@ -2561,3 +2561,216 @@ pre, code { overflow-wrap: anywhere; }
   .main { padding-top: 22px; }
   .modal { max-height: 90dvh; }
 }
+
+
+/* =====================================================================
+   NEET EDGE DESKTOP PRO UI · READABILITY / VISUAL HIERARCHY / DENSITY
+   Applies only to desktop-sized viewports. Phone and tablet styling is untouched.
+   ===================================================================== */
+@media (min-width: 1101px) {
+  html { font-size: 16px; }
+  body {
+    font-size: 15.5px;
+    line-height: 1.65;
+    letter-spacing: .005em;
+  }
+
+  .layout {
+    width: min(100% - 48px, 1680px);
+    padding-left: clamp(30px, 3.1vw, 56px);
+    padding-right: clamp(30px, 3.1vw, 56px);
+    padding-bottom: 108px;
+  }
+  .sidebar {
+    margin-left: calc(-1 * clamp(30px, 3.1vw, 56px));
+    margin-right: calc(-1 * clamp(30px, 3.1vw, 56px));
+    padding: 17px clamp(30px, 3.1vw, 56px);
+    box-shadow: 0 12px 35px rgba(0,0,0,.18);
+  }
+  .shell-top-row { max-width: 1568px; min-height: 64px; }
+  .main { padding-top: 38px; }
+  .top { min-height: 48px; margin-bottom: 27px; }
+  .top h1 { font-size: clamp(30px, 2.15vw, 38px); letter-spacing: -.9px; }
+  .page-title { font-size: clamp(29px, 2vw, 36px); margin-bottom: 9px; }
+  .sub { max-width: 1120px; font-size: 15.5px; line-height: 1.75; margin-bottom: 26px; }
+
+  h2 { line-height: 1.28; }
+  h3 { font-size: 18px; line-height: 1.4; }
+  h4 { font-size: 16px; line-height: 1.45; }
+  p { font-size: 15px; line-height: 1.7; }
+  small { font-size: 13px; line-height: 1.55; }
+  label, .label, .muted, .subtle { font-size: 13.5px; }
+
+  .brand strong { font-size: 16px; }
+  .brand small { font-size: 10.5px; }
+  .timer-pill { min-height: 49px; padding: 0 17px; font-size: 13px; }
+  .account-btn { min-height: 49px; padding: 5px 15px 5px 7px; }
+  .avatar { width: 38px; height: 38px; font-size: 15px; }
+  .account-meta b { max-width: 210px; font-size: 13px; }
+  .account-meta small { font-size: 11.5px; }
+
+  .grid { gap: 21px; }
+  .grid.stats { gap: 19px; margin-bottom: 20px; }
+  .grid.cols { gap: 21px; }
+  .card {
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.018);
+  }
+  .stats > .card { min-height: 142px; padding: 22px; }
+  .stathead { font-size: 13px; }
+  .statvalue { font-size: 34px; line-height: 1.12; }
+  .statfoot { font-size: 12px; }
+  .head { margin-bottom: 21px; gap: 18px; }
+  .head h3, .card > h3 { font-size: 18px; }
+  .head p { font-size: 14px; }
+  .tag, .ncert-status-pill { min-height: 27px; padding: 5px 11px; font-size: 12px; }
+
+  .btn, .ghost, .btn-save-next, .btn-review, .sm-btn,
+  .ppt-view-btn, .ppt-dl-btn, .nav-btn {
+    min-height: 46px;
+    padding: 11px 17px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.3;
+  }
+  button { font-size: inherit; }
+  input, select, textarea, .input-field {
+    min-height: 48px;
+    padding: 10px 14px;
+    font-size: 15px !important;
+    line-height: 1.45;
+  }
+  textarea { min-height: 120px; }
+  input::placeholder, textarea::placeholder { font-size: 14px; }
+
+  .welcome {
+    min-height: 250px;
+    padding: 40px clamp(38px, 4vw, 64px);
+    gap: 34px;
+    border-radius: 26px;
+  }
+  .welcome h2 { font-size: clamp(38px, 3.2vw, 52px); line-height: 1.12; }
+  .welcome p { max-width: 720px; font-size: 16.5px; line-height: 1.8; }
+  .motivation-card { padding: 30px 36px; border-radius: 24px; }
+  .motivation-tag { font-size: 12px; letter-spacing: 2px; }
+  .motivation-header h3 { font-size: 21px; }
+  .motivation-content h2 { font-size: clamp(28px, 2.2vw, 36px); line-height: 1.42; }
+  .motivation-content p { font-size: 15px; }
+  .motivation-footer { font-size: 11.5px; }
+
+  /* Learning Hub and NCERT reading surfaces */
+  #learning .ncert-tab, .ncert-tab {
+    min-height: 48px;
+    padding: 10px 17px;
+    font-size: 13.5px;
+  }
+  #learning .ncert-note-block,
+  .ncert-note-block, .ncert-info-card, .ncert-pyq-card,
+  .ncert-ref-card, .analysis-mini {
+    padding: 21px 23px !important;
+    margin-bottom: 15px !important;
+    border-radius: 16px !important;
+  }
+  .ncert-note-block h4, .ncert-info-card h4,
+  .analysis-mini h4 { font-size: 17px !important; margin-bottom: 11px; }
+  .ncert-note-block p, .ncert-note-block li,
+  .ncert-info-card p, .ncert-info-card li,
+  .ncert-pyq-card p, .ncert-ref-card p {
+    font-size: 15.5px !important;
+    line-height: 1.8 !important;
+  }
+  .ncert-note-block li { margin-bottom: 8px !important; }
+  .ncert-excerpt, .ncert-inline-excerpt,
+  #ncertReaderBody, #chapterList, #learningChapterList {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  #ncertReaderBody { padding: 24px; }
+  #ncertReaderBody th, #ncertReaderBody td { padding: 12px 14px; font-size: 14px; }
+  .ncert-ref-head { font-size: 13px; }
+  .pyq-badge-inline { font-size: 10px; padding: 3px 8px; }
+  .book-card { gap: 20px; padding: 20px; border-radius: 18px; }
+  .book-cover { width: 112px; min-width: 112px; min-height: 154px; }
+  .book-info h3 { font-size: 17px; }
+  .book-info p { font-size: 14px; line-height: 1.7; }
+  .chapter-library, .ppt-grid, .books-grid, .graphic-grid {
+    gap: 19px;
+  }
+  .ppt-card, .ppt-item { border-radius: 16px; }
+
+  /* NEET mock test: readable test controls and question area */
+  .mock-week-chs { padding: 13px 16px; font-size: 14px; line-height: 1.7; }
+  .mock-series-grid { gap: 10px; }
+  .ms-btn { min-height: 58px; padding: 9px 7px; border-radius: 12px; font-size: 14px; }
+  .ms-sub { font-size: 11.5px; }
+  .cbt-bar { padding: 17px 19px; margin-bottom: 18px; }
+  .cbt-mode-select { min-height: 43px; font-size: 14px !important; }
+  .cbt-actions { gap: 10px; margin-top: 20px; }
+  .cbt-legend { gap: 11px; }
+  .cbt-leg-item { font-size: 13px; }
+  #pyqOptions, #mockOptions { gap: 11px; margin-top: 16px; }
+  #pyqOptions label, #mockOptions label, .option, .answer-option {
+    padding: 16px 18px;
+    border-radius: 13px;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  #pyqOptions input, #mockOptions input { width: 18px; min-width: 18px; height: 18px; }
+  .question, .q-lead, .question-text { font-size: 17px; line-height: 1.75; }
+  .feedback { font-size: 14px; padding: 14px 16px; }
+
+  /* Score Tracker and analytics */
+  .chart-panel { padding: 21px; border-radius: 17px; }
+  .chart-panel-head { margin-bottom: 17px; }
+  .chart-panel-head b { font-size: 15px; }
+  .chart, .chart-box-unit { min-height: 280px; }
+  .chart-box-tall { min-height: 340px; }
+  .chap-table { font-size: 13.5px; }
+  .chap-table th, .chap-table td { padding: 13px 12px; }
+  .trk-test-list { gap: 13px; }
+  .trk-test-row { padding: 16px 18px; border-radius: 15px; }
+  .trk-row-title { font-size: 15px; }
+  .trk-row-date { font-size: 12.5px; }
+  .trk-row-score { font-size: 18px; }
+  .trk-row-meta { font-size: 13px; gap: 9px 15px; }
+
+  /* Navigation should be easy to read and target with a mouse */
+  .bottom-dock {
+    bottom: 22px;
+    gap: 7px;
+    padding: 9px;
+    border-radius: 19px;
+    max-width: calc(100vw - 64px);
+  }
+  .bottom-dock button {
+    min-height: 50px;
+    padding: 0 19px;
+    border-radius: 13px;
+    font-size: 13px;
+  }
+  .bottom-dock button .count,
+  .bottom-dock button .badge { font-size: 11px; }
+
+  .table-wrap, .match-table-wrap, .chart-wrap, .ncert-table-wrap {
+    border-radius: 15px;
+  }
+  .table-wrap th, .table-wrap td,
+  .match-table-wrap th, .match-table-wrap td {
+    padding: 12px 14px;
+    font-size: 13.5px;
+  }
+  .modal-backdrop { padding: 36px; }
+  .modal { width: min(820px, calc(100vw - 72px)); padding: 30px; }
+}
+
+/* Larger desktop / 2K displays: keep the interface spacious, not stretched. */
+@media (min-width: 1500px) {
+  .main { max-width: 1560px; margin: 0 auto; }
+  .page-title { font-size: 36px; }
+  .sub { font-size: 16px; }
+  .grid.stats { gap: 22px; }
+  .card { padding: 27px; }
+  .ncert-note-block p, .ncert-note-block li { font-size: 16px !important; }
+  .bottom-dock button { padding-left: 22px; padding-right: 22px; }
+}
