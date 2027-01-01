@@ -791,7 +791,7 @@
 
         <div class="ai-mentor-tools">
           <div class="ai-key-toolbar">
-            <button class="ghost sm-btn" type="button" id="aiKeyToggleBtn" aria-expanded="false">⚙ API key</button>
+            <button class="ghost sm-btn" type="button" id="aiKeyToggleBtn" aria-controls="aiKeyPanel" aria-expanded="false">⚙ API key</button>
             <span class="ai-key-hint">Optional Gemini API key for live AI responses</span>
           </div>
           <section class="ai-key-panel" id="aiKeyPanel" aria-label="Gemini API key settings">
@@ -800,6 +800,7 @@
             <div class="ai-key-actions">
               <button class="btn sm-btn" type="button" id="aiGeminiKeySaveBtn">Save key</button>
               <button class="ghost sm-btn" type="button" id="aiGeminiKeyClearBtn">Remove key</button>
+              <button class="ghost sm-btn" type="button" id="aiCloseKeyPanelBtn">Close</button>
             </div>
             <small>Stored only in this browser. Do not share this key.</small>
           </section>
