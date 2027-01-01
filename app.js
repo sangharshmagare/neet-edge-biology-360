@@ -33,6 +33,27 @@
   let currentUsername = loadRawStore(AUTH_KEYS.currentUser, null);
   if (currentUsername && !accountsMap[currentUsername]) currentUsername = null;
 
+  
+  // Guest workspace is intentionally memory-only. It must never survive a refresh.
+  // Authenticated accounts continue using account-scoped localStorage.
+  const guestDataStore = new Map();
+  function appStorageKey(key) {
+    return currentUsername ? `${key}_u_${currentUsername}` : key;
+  }
+  function appStorageGetItem(key) {
+    if (!currentUsername) return guestDataStore.has(key) ? guestDataStore.get(key) : null;
+    try { return appStorageGetItem(appStorageKey(key)); } catch { return null; }
+  }
+  function appStorageSetItem(key, value) {
+    const serialized = String(value);
+    if (!currentUsername) { guestDataStore.set(key, serialized); return; }
+    try { appStorageSetItem(appStorageKey(key), serialized); } catch {}
+  }
+  function appStorageRemoveItem(key) {
+    if (!currentUsername) { guestDataStore.delete(key); return; }
+    try { appStorageRemoveItem(appStorageKey(key)); } catch {}
+  }
+
   function scopedKey(baseKey) {
     return currentUsername ? `${baseKey}_u_${currentUsername}` : baseKey;
   }
@@ -48,10 +69,15 @@
   };
 
   function loadStore(key, fallback) {
-    return loadRawStore(scopedKey(key), fallback);
+    try {
+      const raw = appStorageGetItem(key);
+      if (raw == null || raw === "") return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed ?? fallback;
+    } catch { return fallback; }
   }
   function saveStore(key, value) {
-    saveRawStore(scopedKey(key), value);
+    try { appStorageSetItem(key, JSON.stringify(value)); } catch {}
   }
 
   let chapterProgress = {};
@@ -1469,9 +1495,9 @@ function renderLearning() {
           const m2 = entry.name.match(/Week\s+(\d+)\s+Full Syllabus\s+#(\d+)/i);
           if (m1 || m2) {
             const key = m1 ? `W${m1[1]}·T${m1[2]}` : `W${m2[1]}·FS${m2[2]}`;
-            const doneMap = JSON.parse(localStorage.getItem("neet_edge_mock_series_done") || "{}");
+            const doneMap = JSON.parse(appStorageGetItem("neet_edge_mock_series_done") || "{}");
             doneMap[key] = { score, maxScore: maximum };
-            localStorage.setItem("neet_edge_mock_series_done", JSON.stringify(doneMap));
+            appStorageSetItem("neet_edge_mock_series_done", JSON.stringify(doneMap));
             if (typeof renderMockSeriesUI === "function") renderMockSeriesUI();
           }
           if (typeof renderScoreTracker === "function") renderScoreTracker();
@@ -2070,7 +2096,7 @@ function renderLearning() {
       });
     } catch (_) {}
     try {
-      const saved = JSON.parse(localStorage.getItem("neet_edge_mock_series_done") || "{}");
+      const saved = JSON.parse(appStorageGetItem("neet_edge_mock_series_done") || "{}");
       Object.assign(map, saved);
     } catch (_) {}
     return map;
@@ -2602,7 +2628,7 @@ function renderLearning() {
           recallMastered = {};
           savedDoubts = [];
           studyPlans = DEFAULT_PLANS.map(p => ({...p}));
-          [...Object.values(KEYS), SIM_TRACKER_KEY].forEach(k => { try { localStorage.removeItem(scopedKey(k)); } catch {} });
+          [...Object.values(KEYS), SIM_TRACKER_KEY].forEach(k => { try { appStorageRemoveItem(scopedKey(k)); } catch {} });
           closeModal();
           renderLearning();
           renderPlans();
@@ -2850,6 +2876,8 @@ function renderLearning() {
         createdAt: new Date().toISOString()
       };
       saveRawStore(AUTH_KEYS.accounts, accountsMap);
+      guestDataStore.clear();
+      guestDataStore.clear();
       currentUsername = username;
       saveRawStore(AUTH_KEYS.currentUser, currentUsername);
       closeAuthModal();
@@ -2889,6 +2917,7 @@ function renderLearning() {
   });
 
   $("authLogoutBtn").addEventListener("click", () => {
+    guestDataStore.clear();
     currentUsername = null;
     saveRawStore(AUTH_KEYS.currentUser, null);
     closeAuthModal();
@@ -6960,7 +6989,7 @@ function renderLearning() {
     let chatQuizStreak = 0;
 
     try {
-      const raw = localStorage.getItem(AI_CHAT_KEY);
+      const raw = appStorageGetItem(AI_CHAT_KEY);
       if (raw) aiChatHistory = JSON.parse(raw);
     } catch (_) { aiChatHistory = []; }
 
@@ -10846,9 +10875,9 @@ function renderLearning() {
         const fact = rawTrim.replace(/^(remember|save note|note down|learn this)\s*[:\-]?\s+/i, "").trim();
         if (fact.length >= 3) {
           let notes = [];
-          try { notes = JSON.parse(localStorage.getItem(MEM_KEY) || "[]"); } catch (_) {}
+          try { notes = JSON.parse(appStorageGetItem(MEM_KEY) || "[]"); } catch (_) {}
           notes.push({ text: fact, ts: Date.now() });
-          try { localStorage.setItem(MEM_KEY, JSON.stringify(notes.slice(-30))); } catch (_) {}
+          try { appStorageSetItem(MEM_KEY, JSON.stringify(notes.slice(-30))); } catch (_) {}
           return {
             title: "AI Bio Mentor",
             answer: `Got it! I have saved that to your personal Biology memory:\n- **${fact}**\nYou can ask *"show my notes"* anytime to review everything you've saved.`,
@@ -10858,7 +10887,7 @@ function renderLearning() {
       }
       if (/^(show my notes|my notes|what did i save|recall notes|my saved notes)$/i.test(normChat)) {
         let notes = [];
-        try { notes = JSON.parse(localStorage.getItem(MEM_KEY) || "[]"); } catch (_) {}
+        try { notes = JSON.parse(appStorageGetItem(MEM_KEY) || "[]"); } catch (_) {}
         return {
           title: "Your Saved Biology Notes",
           answer: notes.length
@@ -11242,7 +11271,7 @@ function renderLearning() {
 
     const GEMINI_KEY_STORAGE = "neet_edge_gemini_api_key_v1";
     function getSavedGeminiKey() {
-      try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(); } catch (_) { return ""; }
+      try { return (appStorageGetItem(GEMINI_KEY_STORAGE) || "").trim(); } catch (_) { return ""; }
     }
     function updateEngineStatusLabel() {
       const el = document.getElementById("aiEngineStatus");
@@ -11267,7 +11296,7 @@ function renderLearning() {
         saveBtn.addEventListener("click", () => {
           const k = keyInp.value.trim();
           if (!k) { showToast("Please paste a valid Gemini API key."); return; }
-          try { localStorage.setItem(GEMINI_KEY_STORAGE, k); } catch (_) {}
+          try { appStorageSetItem(GEMINI_KEY_STORAGE, k); } catch (_) {}
           panel.classList.remove("open");
           updateEngineStatusLabel();
           showToast("Live Gemini 2.5 Flash AI connected!");
@@ -11276,7 +11305,7 @@ function renderLearning() {
       if (rmBtn && keyInp) {
         rmBtn.addEventListener("click", () => {
           keyInp.value = "";
-          try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (_) {}
+          try { appStorageRemoveItem(GEMINI_KEY_STORAGE); } catch (_) {}
           panel.classList.remove("open");
           updateEngineStatusLabel();
           showToast("API key removed. Using built-in Smart NCERT AI.");
@@ -11291,7 +11320,7 @@ function renderLearning() {
     // -----------------------------------------------------------------------
     const ONLINE_CACHE_KEY = "neet_edge_online_learned_kb_v1";
     function loadOnlineLearnedCache() {
-      try { return JSON.parse(localStorage.getItem(ONLINE_CACHE_KEY) || "{}"); } catch (_) { return {}; }
+      try { return JSON.parse(appStorageGetItem(ONLINE_CACHE_KEY) || "{}"); } catch (_) { return {}; }
     }
     function saveOnlineLearnedFact(rawQuery, title, answer) {
       try {
@@ -11304,7 +11333,7 @@ function renderLearning() {
           keys.sort((a, b) => (cache[a].ts || 0) - (cache[b].ts || 0));
           keys.slice(0, keys.length - 150).forEach(k => delete cache[k]);
         }
-        localStorage.setItem(ONLINE_CACHE_KEY, JSON.stringify(cache));
+        appStorageSetItem(ONLINE_CACHE_KEY, JSON.stringify(cache));
       } catch (_) {}
     }
     function getOnlineLearnedFact(rawQuery) {
@@ -12031,7 +12060,7 @@ function renderLearning() {
         lastBotReply = { title, answer, chId: null, page: 1 };
         aiChatHistory.push({ role: "bot", title, answer, formula: formula || "", table: table || null, ts: Date.now() });
         if (aiChatHistory.length > 40) aiChatHistory = aiChatHistory.slice(-40);
-        try { localStorage.setItem(AI_CHAT_KEY, JSON.stringify(aiChatHistory)); } catch (_) {}
+        try { appStorageSetItem(AI_CHAT_KEY, JSON.stringify(aiChatHistory)); } catch (_) {}
         renderAiChatMessages(true);
       };
 
@@ -12353,7 +12382,7 @@ function renderLearning() {
         lastDiscussedTopic = "";
         activeUploadedDoc = null;
         if (typeof window.__clearPendingUpload === "function") window.__clearPendingUpload();
-        try { localStorage.removeItem(AI_CHAT_KEY); } catch (_) {}
+        try { appStorageRemoveItem(AI_CHAT_KEY); } catch (_) {}
         renderAiChatMessages(false);
       });
     }
@@ -12889,12 +12918,12 @@ function renderLearning() {
       // Load saved state
       let store = { days: {}, streak: 0, completedDates: [] };
       try {
-        const raw = localStorage.getItem(DAILY_KEY);
+        const raw = appStorageGetItem(DAILY_KEY);
         if (raw) store = Object.assign(store, JSON.parse(raw));
       } catch (_) {}
 
       function saveDaily() {
-        try { localStorage.setItem(DAILY_KEY, JSON.stringify(store)); } catch (_) {}
+        try { appStorageSetItem(DAILY_KEY, JSON.stringify(store)); } catch (_) {}
       }
 
       let activeDayIdx = getTodayDayIndex();
