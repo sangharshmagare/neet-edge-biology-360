@@ -38,7 +38,7 @@ body.auth-locked .layout,body.auth-locked .mobilebar{visibility:hidden}
 .auth-tabs button{flex:1;border:1px solid #272b3d;background:#171a29;color:#aeb3c5;padding:10px;border-radius:9px}
 .auth-tabs button.active{background:#2a2048;border-color:#8b5cf6;color:#fff}
 .auth-field{display:grid;gap:6px;margin:12px 0;color:#c7c9d6;font-size:11px}
-.auth-field[hidden],.auth-message[hidden],.auth-links button[hidden]{display:none!important}
+.auth-field[hidden],.auth-message[hidden],.auth-links button[hidden],.auth-tabs button[hidden]{display:none!important}
 .auth-field input{width:100%;background:#0c0f19;border:1px solid #30354a;border-radius:9px;padding:12px;color:#f3f4fb;outline:none}
 .auth-field input:focus{border-color:#8b5cf6}
 .auth-submit{width:100%;margin-top:12px;padding:12px}
@@ -62,7 +62,7 @@ body.auth-locked .layout,body.auth-locked .mobilebar{visibility:hidden}
   <form id="authForm">
    <label class="auth-field" id="authNameWrap" hidden>Full name<input id="authName" type="text" autocomplete="name" maxlength="80" placeholder="Your full name"></label>
    <label class="auth-field" id="authPhoneWrap" hidden>Mobile number (+91)<input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="+91 9876543210"></label>
-   <label class="auth-field">Email address<input id="authEmail" type="email" autocomplete="email" required placeholder="student@example.com"></label>
+   <label class="auth-field" id="authEmailWrap">Email address<input id="authEmail" type="email" autocomplete="email" required placeholder="student@example.com"></label>
    <label class="auth-field">Password<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
    <label class="auth-field" id="authConfirmPasswordWrap" hidden>Confirm password<input id="authConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter your password"></label>
    <button class="btn auth-submit" id="authSubmit" type="submit">Login</button>
