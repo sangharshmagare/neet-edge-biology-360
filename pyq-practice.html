@@ -1,5 +1,28 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090f"><title>PYQ Practice | NEET EDGE 2027</title><style>
 :root{--bg:#08090f;--panel:#11131e;--line:#272b3d;--text:#f3f4fb;--muted:#969cb0;--violet:#8b5cf6;--green:#45ce98}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif}.wrap{max-width:1040px;margin:auto;padding:22px 16px 55px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{font-weight:850}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}.back,.ghost,.btn{border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:#191c2a;color:var(--text);text-decoration:none;cursor:pointer;font:inherit}.btn{background:var(--violet);border-color:var(--violet);font-weight:750}.btn:disabled,.ghost:disabled{opacity:.45;cursor:not-allowed}.hero h1{font-size:25px;margin:4px 0}.hero p,.muted{color:var(--muted);font-size:12px}.eyebrow{font-size:10px;letter-spacing:1.7px;color:#b39aff;font-weight:800}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:13px 0}.filters{display:grid;grid-template-columns:1fr 2fr 1fr 1fr auto;gap:9px;align-items:end}.field{display:grid;gap:5px;color:var(--muted);font-size:10px}.field input,.field select{width:100%;background:#0c0f19;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px;font:inherit}.status{padding:10px 12px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:12px;margin-top:12px}.status.error{border-color:#63303a;color:#ffadb6;background:#24151a}.status.ok{border-color:#285b47;color:#9ce8c3;background:#13231c}.bar{height:6px;background:#292d40;border-radius:20px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--violet);width:0}.progress{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px}.q{font-size:15px;line-height:1.7;margin:22px 0}.opt{display:flex;gap:10px;width:100%;text-align:left;background:#141725;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:9px;margin:8px 0;cursor:pointer}.opt.selected{border-color:var(--violet);background:#261d42}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.result{border:1px solid #3b3158;background:#171426;border-radius:10px;padding:14px;margin-top:14px}.result strong{font-size:24px}.hide{display:none}@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}.hero h1{font-size:22px}}
+
+/* Responsive exam workspace */
+button,a,input,select{min-height:40px}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.filters{grid-template-columns:repeat(5,minmax(0,1fr))}
+.card{min-width:0}
+@media(max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .wide{grid-column:1/-1}}
+@media(max-width:700px){
+ .wrap{padding:15px 12px 42px}
+ .top{gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+ .hero h1{font-size:clamp(21px,6vw,24px)}
+ .card{padding:12px}
+ .filters{grid-template-columns:1fr}
+ .filters .wide{grid-column:auto}
+ .field input,.field select{font-size:16px}
+ .q{font-size:14px;line-height:1.65;margin:16px 0}
+ .opt{padding:11px;line-height:1.5}
+ .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nav button{width:100%}
+ .progress{flex-wrap:wrap}
+ .result strong{font-size:21px}
+}
+
 </style></head><body><main class="wrap"><header class="top"><div class="brand">NEET EDGE<small>BIOLOGY 360 · 2027</small></div><a class="back" href="./index.html">← Dashboard</a></header><section class="hero"><div class="eyebrow">VERIFIED QUESTION BANK</div><h1>Biology PYQ Practice</h1><p>Chapter-wise previous-year questions with NEET marking. Answer keys remain hidden until submission.</p></section><section class="card"><div class="filters"><label class="field">Class<select id="class"><option value="11">Class 11</option><option value="12">Class 12</option></select></label><label class="field wide">Chapter<select id="chapter"><option value="">All chapters</option></select></label><label class="field">Year<input id="year" type="number" min="1988" max="2100" placeholder="Any"></label><label class="field">Questions<select id="limit"><option>10</option><option selected>30</option><option>50</option><option>90</option></select></label><button class="btn" id="load">Load questions</button></div><div class="status" id="status" role="status">Checking backend connection…</div></section><section class="card"><div class="progress"><div class="bar"><i id="progress"></i></div><span id="count">0 / 0</span><span id="timer">--:--</span></div><div class="q" id="question">Connect to the question bank and load verified PYQs.</div><div id="options"></div><div class="nav"><button class="ghost" id="prev" disabled>← Previous</button><button class="ghost" id="clear" disabled>Clear answer</button><button class="ghost" id="next" disabled>Next →</button><button class="btn" id="submit" disabled>Submit session</button></div><div class="result hide" id="result"></div></section><p class="muted">Scoring: +4 correct · −1 incorrect · 0 unanswered. Questions are served only when marked verified in the backend database. An empty bank is reported honestly, never replaced with demo questions.</p></main><script src="./frontend/config.js"></script><script type="module">
 import {PyqSession,startCountdown} from "./frontend/pyq-engine.js";
 const $=id=>document.getElementById(id);const session=new PyqSession({onChange:render});let stopTimer=null;
