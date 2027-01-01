@@ -42,6 +42,11 @@ body.auth-locked .layout,body.auth-locked .mobilebar{visibility:hidden}
 .auth-field input{width:100%;background:#0c0f19;border:1px solid #30354a;border-radius:9px;padding:12px;color:#f3f4fb;outline:none}
 .auth-field input:focus{border-color:#8b5cf6}
 .auth-submit{width:100%;margin-top:12px;padding:12px}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:15px 0;color:#777f96;font-size:10px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#272b3d}
+.auth-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px;border:1px solid #34394d;border-radius:9px;background:#f7f7fa;color:#171923;font-weight:700}
+.auth-google:disabled{opacity:.65;cursor:wait}
+.google-mark{font-size:18px;font-weight:900;color:#4285f4;font-family:Arial,sans-serif}
 .auth-message{min-height:20px;margin-top:12px!important;font-size:11px!important}
 .auth-message.error{color:#f07885!important}.auth-message.success{color:#45ce98!important}
 .auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
@@ -66,6 +71,8 @@ body.auth-locked .layout,body.auth-locked .mobilebar{visibility:hidden}
    <label class="auth-field">Password<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
    <label class="auth-field" id="authConfirmPasswordWrap" hidden>Confirm password<input id="authConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter your password"></label>
    <button class="btn auth-submit" id="authSubmit" type="submit">Login</button>
+  <div class="auth-divider"><span>OR</span></div>
+  <button class="auth-google" id="authGoogle" type="button"><span class="google-mark">G</span> Continue with Google</button>
   </form>
   <div class="auth-links"><button type="button" id="authForgot">Forgot password?</button><button type="button" id="authBackLogin" hidden>Back to login</button></div>
   <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
