@@ -73,9 +73,9 @@
     const d = diagrams["Class " + key[1] + " · Ch " + key[2]];
     if (!d) return;
     const palette = '<defs><marker id="advArrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L9 4 L0 8" fill="#8aa6d6"/></marker></defs>';
-    let svg = '<svg viewBox="0 0 900 340" role="img" aria-label="' + d.title + '" style="display:block;width:100%;min-width:620px;height:auto"><rect x="8" y="8" width="884" height="324" rx="16" fill="#0d1728" stroke="#2e4568"/>' + palette + '<text x="450" y="25" fill="#a9c7f4" font-size="13" text-anchor="middle">NEET EDGE · ' + d.title + '</text>' + d.svg;
+    let svg = '<svg viewBox="0 0 900 430" role="img" aria-label="' + d.title + '" style="display:block;width:100%;min-width:620px;height:auto"><rect x="8" y="8" width="884" height="414" rx="16" fill="#0d1728" stroke="#2e4568"/>' + palette + '<text x="450" y="25" fill="#a9c7f4" font-size="13" text-anchor="middle">NEET EDGE · ' + d.title + '</text>' + d.svg;
     d.labels.forEach((label, i) => {
-      const x = 18 + (i % 4) * 220, y = 42 + Math.floor(i / 4) * 132;
+      const x = 18 + (i % 4) * 220, y = 330 + Math.floor(i / 4) * 44;
       svg += '<g class="cd-node" data-adv-index="' + i + '" tabindex="0" role="button" style="cursor:pointer"><rect x="' + x + '" y="' + y + '" width="202" height="34" rx="8" fill="#172a43" fill-opacity=".96" stroke="#6385b6"/><text x="' + (x + 101) + '" y="' + (y + 22) + '" fill="#f1f5ff" font-size="12" text-anchor="middle">' + label + '</text></g>';
     });
     svg += '</svg>';
