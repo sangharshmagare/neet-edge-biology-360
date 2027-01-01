@@ -53,6 +53,16 @@
       else guestSessionStore.delete(key);
     }
   };
+
+  function persistGuestSessionToAccount() {
+    if (!currentUsername) return;
+    for (const [key, value] of guestSessionStore.entries()) {
+      const accountKey = scopedKey(key);
+      // Never overwrite data already saved in this student's account.
+      if (localStorage.getItem(accountKey) === null) localStorage.setItem(accountKey, value);
+    }
+    guestSessionStore.clear();
+  }
   const KEYS = {
     progress: "neet_edge_progress_v2",
     attempts: "neet_edge_attempts_v2",
@@ -2625,7 +2635,7 @@ function renderLearning() {
           recallMastered = {};
           savedDoubts = [];
           studyPlans = DEFAULT_PLANS.map(p => ({...p}));
-          [...Object.values(KEYS), SIM_TRACKER_KEY].forEach(k => { try { userStorage.removeItem(scopedKey(k)); } catch {} });
+          [...Object.values(KEYS), SIM_TRACKER_KEY].forEach(k => { try { userStorage.removeItem(k); } catch {} });
           closeModal();
           renderLearning();
           renderPlans();
@@ -2874,6 +2884,7 @@ function renderLearning() {
       };
       saveRawStore(AUTH_KEYS.accounts, accountsMap);
       currentUsername = username;
+      persistGuestSessionToAccount();
       saveRawStore(AUTH_KEYS.currentUser, currentUsername);
       closeAuthModal();
       reloadAllAccountViews();
@@ -2889,6 +2900,7 @@ function renderLearning() {
         return;
       }
       currentUsername = username;
+      persistGuestSessionToAccount();
       saveRawStore(AUTH_KEYS.currentUser, currentUsername);
       closeAuthModal();
       reloadAllAccountViews();
@@ -2913,6 +2925,7 @@ function renderLearning() {
 
   $("authLogoutBtn").addEventListener("click", () => {
     currentUsername = null;
+    guestSessionStore.clear();
     saveRawStore(AUTH_KEYS.currentUser, null);
     closeAuthModal();
     reloadAllAccountViews();
