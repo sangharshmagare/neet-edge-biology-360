@@ -41,3 +41,15 @@ After successful signup, Supabase creates the auth user. The app can call `saveS
 - Never put database passwords, `sb_secret_` keys, or service-role keys in browser code or GitHub.
 - The publishable key is not a password. RLS policies are what protect student rows.
 - Serve the frontend over HTTP(S), not by opening an HTML file with `file://`.
+
+
+## 6. Student mobile number
+
+The signup form collects an Indian mobile number and stores it in the Supabase Auth user metadata and the matching `public.profiles.phone` column. Run this once in the Supabase SQL Editor:
+
+```sql
+ALTER TABLE public.profiles
+ADD COLUMN IF NOT EXISTS phone text;
+```
+
+The current signup validates a 10-digit Indian mobile number (it accepts an optional +91 prefix). This stores the number; it does not send or verify an SMS OTP.
