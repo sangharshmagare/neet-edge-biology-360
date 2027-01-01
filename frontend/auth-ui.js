@@ -21,6 +21,7 @@ const confirmPasswordWrap = $("authConfirmPasswordWrap");
 const confirmPasswordInput = $("authConfirmPassword");
 const emailWrap = $("authEmailWrap");
 const emailInput = $("authEmail");
+const passwordWrap = $("authPasswordWrap");
 const passwordInput = $("authPassword");
 const submitButton = $("authSubmit");
 const loginTab = $("authLoginTab");
@@ -32,6 +33,7 @@ const googleButton = $("authGoogle");
 let mode = "login";
 let busy = false;
 let resetCooldownUntil = 0;
+let pendingGoogleUser = null;
 
 function setMessage(text, type = "") {
   message.textContent = text;
@@ -42,36 +44,45 @@ function setMode(nextMode) {
   mode = nextMode;
   const signup = mode === "signup";
   const recovery = mode === "recovery";
+  const phoneOnly = mode === "phone";
   nameWrap.hidden = !signup;
-  emailWrap.hidden = recovery;
-  emailInput.required = !recovery;
+  emailWrap.hidden = recovery || phoneOnly;
+  emailInput.required = !(recovery || phoneOnly);
   nameInput.required = signup;
-  phoneWrap.hidden = !signup;
-  phoneInput.required = signup;
+  phoneWrap.hidden = !(signup || phoneOnly);
+  phoneInput.required = signup || phoneOnly;
+  passwordWrap.hidden = phoneOnly;
+  passwordInput.required = !phoneOnly;
   confirmPasswordWrap.hidden = !(signup || recovery);
   confirmPasswordInput.required = signup || recovery;
   confirmPasswordWrap.firstChild.textContent = recovery ? "Confirm new password" : "Confirm password";
   passwordInput.autocomplete = signup || recovery ? "new-password" : "current-password";
   passwordInput.placeholder = recovery ? "New password (at least 8 characters)" : "At least 8 characters";
-  loginTab.hidden = recovery;
-  signupTab.hidden = recovery;
+  loginTab.hidden = recovery || phoneOnly;
+  signupTab.hidden = recovery || phoneOnly;
   loginTab.classList.toggle("active", mode === "login");
   signupTab.classList.toggle("active", signup);
-  $("authHeading").textContent = recovery ? "Set a new password" : signup ? "Create your student account" : "Welcome back";
-  $("authIntro").textContent = recovery ? "Choose a new password for your NEET EDGE account." : signup
+  $("authHeading").textContent = phoneOnly ? "Add your mobile number" : recovery ? "Set a new password" : signup ? "Create your student account" : "Welcome back";
+  $("authIntro").textContent = phoneOnly ? "Add a mobile number to complete your student profile." : recovery ? "Choose a new password for your NEET EDGE account." : signup
     ? "Use your email and mobile number to create a secure NEET EDGE account."
     : "Sign in to open your Biology workspace.";
-  submitButton.textContent = recovery ? "Update password" : signup ? "Create account" : "Login";
-  forgotButton.hidden = signup || recovery;
-  backLoginButton.hidden = !recovery;
-  googleButton.hidden = recovery;
+  submitButton.textContent = phoneOnly ? "Save mobile number" : recovery ? "Update password" : signup ? "Create account" : "Login";
+  forgotButton.hidden = signup || recovery || phoneOnly;
+  backLoginButton.hidden = !(recovery || phoneOnly);
+  googleButton.hidden = recovery || phoneOnly;
   setMessage("");
 }
 
 function lockWorkspace(user) {
-  const locked = !user;
+  const needsPhone = Boolean(user && !user.user_metadata?.phone);
+  const locked = !user || needsPhone;
   document.body.classList.toggle("auth-locked", locked);
   screen.hidden = !locked;
+  if (needsPhone) {
+    pendingGoogleUser = user;
+    setMode("phone");
+    return;
+  }
   if (user) {
     const profile = document.querySelector(".profile");
     if (profile) {
@@ -99,7 +110,7 @@ function lockWorkspace(user) {
 function setBusy(value) {
   busy = value;
   submitButton.disabled = value;
-  submitButton.textContent = value ? "Please wait..." : mode === "recovery" ? "Update password" : mode === "signup" ? "Create account" : "Login";
+  submitButton.textContent = value ? "Please wait..." : mode === "phone" ? "Save mobile number" : mode === "recovery" ? "Update password" : mode === "signup" ? "Create account" : "Login";
 }
 
 async function initialise() {
@@ -159,7 +170,18 @@ form.addEventListener("submit", async (event) => {
   setMessage("");
 
   try {
-    if (mode === "recovery") {
+    if (mode === "phone") {
+      const digits = phoneInput.value.replace(/\\D/g, "");
+      const indianDigits = digits.startsWith("91") && digits.length === 12 ? digits.slice(2) : digits;
+      if (!/^[6-9]\\d{9}$/.test(indianDigits)) throw new Error("Enter a valid 10-digit Indian mobile number.");
+      const phone = "+91" + indianDigits;
+      const { data, error } = await supabase.auth.updateUser({ data: { phone } });
+      if (error) throw error;
+      await saveStudentProfile(data.user, { fullName: data.user.user_metadata?.full_name || data.user.user_metadata?.name || "", phone, classLevel: "12" });
+      pendingGoogleUser = null;
+      lockWorkspace(data.user);
+      setMessage("Mobile number saved. Welcome to NEET EDGE!", "success");
+    } else if (mode === "recovery") {
       if (password.length < 8) throw new Error("Use at least 8 characters for the new password.");
       if (password !== confirmPasswordInput.value) throw new Error("Passwords do not match.");
       const { error } = await supabase.auth.updateUser({ password });
