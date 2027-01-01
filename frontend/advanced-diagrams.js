@@ -68,7 +68,7 @@
     const chapter = $("cdChapter");
     if (!chapter || !chapter.options.length) return;
     const selected = chapter.options[chapter.selectedIndex]?.textContent || "";
-    const key = selected.match(/Class (11|12) · Ch (\\d+)/);
+    const key = selected.match(/Class (11|12) · Ch (\d+)/);
     if (!key) return;
     const d = diagrams["Class " + key[1] + " · Ch " + key[2]];
     if (!d) return;
