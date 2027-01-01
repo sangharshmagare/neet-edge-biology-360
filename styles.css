@@ -2426,3 +2426,138 @@ pre, code { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+
+/* =====================================================================
+   DESKTOP EXPERIENCE · WIDE SCREENS / ULTRAWIDE / DESKTOP LAPTOP
+   Dedicated desktop layout refinement; mobile and tablet rules remain intact.
+   ===================================================================== */
+@media (min-width: 1101px) {
+  :root { --content: 1560px; }
+
+  html { scroll-padding-top: 112px; }
+  .layout {
+    width: min(100%, 1600px);
+    padding: 0 clamp(28px, 3vw, 54px) 72px;
+  }
+  .sidebar {
+    margin-left: calc(-1 * clamp(28px, 3vw, 54px));
+    margin-right: calc(-1 * clamp(28px, 3vw, 54px));
+    padding: 16px clamp(28px, 3vw, 54px);
+  }
+  .shell-top-row {
+    width: 100%;
+    max-width: 1492px;
+    min-height: 58px;
+    gap: 28px;
+  }
+  .brand { gap: 14px; }
+  .logo { width: 48px; height: 48px; flex-basis: 48px; border-radius: 15px; }
+  .brand strong { font-size: 15px; }
+  .brand small { font-size: 9.5px; }
+  .profile { gap: 13px; }
+  .timer-pill, .account-btn { min-height: 47px; }
+  .main { padding-top: 34px; }
+  .top { margin-bottom: 25px; }
+  .top h1 { font-size: clamp(26px, 1.8vw, 32px); }
+  .page-title { font-size: clamp(25px, 1.7vw, 30px); }
+  .sub { max-width: 1050px; font-size: 13.5px; margin-bottom: 25px; }
+
+  .grid { gap: 20px; }
+  .grid.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .grid.cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .card { padding: 23px; border-radius: 19px; }
+  .stats > .card { min-height: 132px; padding: 20px; }
+  .stathead { font-size: 12px; }
+  .statvalue { font-size: 30px; }
+  .statfoot { font-size: 11px; }
+  .head { gap: 18px; margin-bottom: 19px; }
+  .head h3, h3 { font-size: 15px; }
+  .head small { font-size: 12px; }
+
+  .welcome {
+    min-height: 230px;
+    padding: 38px clamp(32px, 4vw, 58px);
+    border-radius: 25px;
+    margin-bottom: 20px;
+  }
+  .welcome h2 { max-width: 760px; font-size: clamp(34px, 3vw, 46px); }
+  .welcome p { max-width: 680px; font-size: 15px; line-height: 1.75; }
+  .welcome > div:last-child { max-width: 480px; }
+
+  .motivation-card { padding: 28px 32px; margin: 24px 0; }
+  .motivation-content h2 { max-width: 1000px; font-size: clamp(25px, 2vw, 32px); }
+  .motivation-content p { max-width: 900px; font-size: 14px; }
+
+  .chapter-library, .ppt-grid, .books-grid, .graphic-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .chapter-library > *, .ppt-grid > *, .books-grid > * { min-width: 0; }
+  .book-card { min-height: 100%; }
+  .library-tools { gap: 14px; }
+  .library-tools > .input-field { min-width: 240px; }
+  .ppt-viewer { max-width: 1180px; margin-left: auto; margin-right: auto; }
+  .ppt-stage { min-height: 520px; }
+
+  .rowitem {
+    grid-template-columns: 46px minmax(0, 1fr) auto !important;
+    grid-template-areas: "badge text actions" !important;
+    align-items: center !important;
+    gap: 16px !important;
+    padding: 17px 19px !important;
+  }
+  .rowitem > .item-actions {
+    grid-area: actions !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    width: auto !important;
+    max-width: 440px;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+  .rowitem > .item-actions > .btn:first-child { width: auto !important; }
+  .rowitem > .item-actions > button,
+  .rowitem > .item-actions > .btn,
+  .rowitem > .item-actions > .ghost {
+    width: auto !important;
+    min-height: 42px !important;
+    white-space: nowrap !important;
+  }
+
+  .table-wrap, .match-table-wrap, .chart-wrap, .ncert-table-wrap {
+    border-radius: 14px;
+    scrollbar-width: thin;
+  }
+  .table-wrap table, .match-table-wrap table { min-width: 680px; }
+  .modal-backdrop { padding: 32px; }
+  .modal {
+    width: min(760px, calc(100vw - 64px));
+    max-height: min(88dvh, 920px);
+    padding: 26px;
+    border-radius: 22px;
+  }
+  .doubts-slide { width: min(560px, 42vw); }
+  .ai-chat-composer { gap: 12px; }
+  .ai-chat-composer input { min-width: 0; }
+  button, .btn, .ghost { transition-duration: .18s; }
+}
+
+@media (min-width: 1500px) {
+  .layout { width: min(100%, 1680px); }
+  .grid.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chapter-library, .ppt-grid, .books-grid, .graphic-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .grid.cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 25px; }
+  .welcome { min-height: 250px; }
+}
+
+@media (min-width: 1101px) and (max-height: 760px) {
+  .main { padding-top: 22px; }
+  .modal { max-height: 90dvh; }
+}
