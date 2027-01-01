@@ -42,16 +42,16 @@
   }
   function appStorageGetItem(key) {
     if (!currentUsername) return guestDataStore.has(key) ? guestDataStore.get(key) : null;
-    try { return appStorageGetItem(appStorageKey(key)); } catch { return null; }
+    try { return localStorage.getItem(appStorageKey(key)); } catch { return null; }
   }
   function appStorageSetItem(key, value) {
     const serialized = String(value);
     if (!currentUsername) { guestDataStore.set(key, serialized); return; }
-    try { appStorageSetItem(appStorageKey(key), serialized); } catch {}
+    try { localStorage.setItem(appStorageKey(key), serialized); } catch {}
   }
   function appStorageRemoveItem(key) {
     if (!currentUsername) { guestDataStore.delete(key); return; }
-    try { appStorageRemoveItem(appStorageKey(key)); } catch {}
+    try { localStorage.removeItem(appStorageKey(key)); } catch {}
   }
 
   function scopedKey(baseKey) {
@@ -2628,7 +2628,7 @@ function renderLearning() {
           recallMastered = {};
           savedDoubts = [];
           studyPlans = DEFAULT_PLANS.map(p => ({...p}));
-          [...Object.values(KEYS), SIM_TRACKER_KEY].forEach(k => { try { appStorageRemoveItem(scopedKey(k)); } catch {} });
+          [...Object.values(KEYS), SIM_TRACKER_KEY].forEach(k => { try { appStorageRemoveItem(k); } catch {} });
           closeModal();
           renderLearning();
           renderPlans();
@@ -2876,7 +2876,6 @@ function renderLearning() {
         createdAt: new Date().toISOString()
       };
       saveRawStore(AUTH_KEYS.accounts, accountsMap);
-      guestDataStore.clear();
       guestDataStore.clear();
       currentUsername = username;
       saveRawStore(AUTH_KEYS.currentUser, currentUsername);
