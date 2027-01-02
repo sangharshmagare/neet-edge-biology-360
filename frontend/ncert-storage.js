@@ -1,7 +1,7 @@
-// Immutable public copies of the 19 Class 11 PDFs retained in Git history.
-// These PDFs were removed from main; use the verified historical commit.
-const PDF_SOURCE_COMMIT = "02a987d3fc25b733204bc511f6a54177ef3c0758";
-const PDF_SOURCE_BASE = "https://raw.githubusercontent.com/sangharshmagare/neet-edge-biology-360/" + PDF_SOURCE_COMMIT + "/";
+// All 32 NCERT Biology chapter PDFs are stored in the private Supabase bucket.
+await import("./config.js");
+const { supabase } = await import("./supabase-client.js");
+const NCERT_BUCKET = "ncert-pdfs";
 const AVAILABLE_PDFS = new Set([
   "1.The-Living-World.pdf","2.Biological-Classification.pdf","3.Plant-Kingdom.pdf",
   "4.Animal-Kingdom.pdf","5.Morphology-of-Flowering-Plants.pdf","6.Anatomy-of-Flowering-Plants.pdf",
@@ -9,7 +9,14 @@ const AVAILABLE_PDFS = new Set([
   "10.Cell-Cycle-and-Cell-Division.pdf","11.Photosynthesis-in-Higher-Plants.pdf","12.Respiration-in-Plants.pdf",
   "13.Plant-Growth-and-Development.pdf","14.Breathing-and-Exchange-of-Gases.pdf","15.Body-Fluids-and-Circulation.pdf",
   "16.Excretory-Products-and-their-Elimination.pdf","17.Locomotion-and-Movement.pdf",
-  "18.Neural-Control-and-Coordination.pdf","19.Chemical-Coordination-and-Integration.pdf"
+  "18.Neural-Control-and-Coordination.pdf","19.Chemical-Coordination-and-Integration.pdf",
+  "1.-SEXUAL-REPRODUCTION-IN-FLOWERING-PLANTS.pdf",
+  "class-12-biology-ncert-book-chapter-2-human-reproduction-1779570556.pdf",
+  "3.REPRODUCTIVE-HEALTH.pdf","4.PRINCIPLES-OF-INHERITANCE-AND-VARIATION.pdf",
+  "5.MOLECULAR-BASIS-OF-INHERITANCE.pdf","6.EVOLUTION.pdf","7.HUMAN-HEALTH-AND-DISEASE.pdf",
+  "8.MICROBES-IN-HUMAN-WELFARE.pdf","9.BIOTECHNOLOGY-PRINCIPLES-AND-PROCESSES.pdf",
+  "10.BIOTECHNOLOGY-AND-ITS-APPLICATIONS.pdf","11.ORGANISMS-AND-POPULATIONS.pdf",
+  "12.ECOSYSTEM.pdf","13.BIODIVERSITY-AND-CONSERVATION.pdf"
 ]);
 const PDFS = {
   "The Living World": "1.The-Living-World.pdf",
@@ -168,7 +175,7 @@ function createReader(host, sourceSelect, title){
     panel.querySelector("[data-list-count]").textContent=shown+" chapters · "+available+" PDFs available";
     if(!shown){const empty=document.createElement("div");empty.className="ne-pdf-empty";empty.textContent="No chapters match your search.";grid.append(empty);}
   }
-  async function getUrl(){const filename=PDFS[selectedName];if(!filename)throw Error("No PDF is mapped to this chapter.");if(!AVAILABLE_PDFS.has(filename))throw Error("This chapter PDF is not uploaded yet.");return PDF_SOURCE_BASE+encodeURIComponent(filename);}
+  async function getUrl(){const filename=PDFS[selectedName];if(!filename)throw Error("No PDF is mapped to this chapter.");if(!AVAILABLE_PDFS.has(filename))throw Error("This chapter PDF is not uploaded yet.");if(!supabase)throw Error("Secure NCERT Storage is not configured. Please check the Supabase connection.");const {data,error}=await supabase.storage.from(NCERT_BUCKET).createSignedUrl(filename,3600);if(error)throw error;if(!data?.signedUrl)throw Error("Could not create a secure PDF link. Please sign in again.");return data.signedUrl;}
   function updatePageControls(){
     panel.querySelector("[data-page-input]").value=String(pageNo);
     panel.querySelector("[data-page-input]").max=String(doc?.numPages||1);
