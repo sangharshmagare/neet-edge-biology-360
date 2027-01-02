@@ -191,7 +191,32 @@ function createReader(host, sourceSelect, title){
     panel.querySelector("[data-list-count]").textContent=shown+" chapters · "+available+" PDFs available";
     if(!shown){const empty=document.createElement("div");empty.className="ne-pdf-empty";empty.textContent="No chapters match your search.";grid.append(empty);}
   }
-  async function getUrl(){const filename=PDFS[selectedName];if(!filename)throw Error("No PDF is mapped to this chapter.");if(!AVAILABLE_PDFS.has(filename))throw Error("This chapter PDF is not uploaded yet.");if(!supabase)throw Error("Secure NCERT Storage is not configured. Please check the Supabase connection.");const {data,error}=await supabase.storage.from(NCERT_BUCKET).createSignedUrl(filename,3600);if(error)throw error;if(!data?.signedUrl)throw Error("Could not create a secure PDF link. Please sign in again.");return data.signedUrl;}
+  async function getPdfSource(){
+    const filename=PDFS[selectedName];
+    if(!filename)throw Error("No PDF is mapped to this chapter.");
+    if(!AVAILABLE_PDFS.has(filename))throw Error("This chapter PDF is not uploaded yet.");
+    if(!supabase)throw Error("Secure NCERT Storage is not configured. Check the Supabase URL and publishable key.");
+    const bucket=supabase.storage.from(NCERT_BUCKET);
+    let signedError=null;
+    try{
+      const {data,error}=await bucket.createSignedUrl(filename,3600);
+      if(!error&&data?.signedUrl)return {url:data.signedUrl};
+      signedError=error||new Error("Storage did not return a signed URL.");
+    }catch(error){signedError=error;}
+    // A direct Storage download is a reliable fallback when signed-URL creation
+    // or PDF.js range requests fail. It stays inside the app and never redirects.
+    try{
+      const {data,error}=await bucket.download(filename);
+      if(error)throw error;
+      if(!(data instanceof Blob))throw new Error("Storage returned an invalid PDF file.");
+      const bytes=new Uint8Array(await data.arrayBuffer());
+      if(bytes.length<8)throw new Error("The stored PDF is empty or incomplete.");
+      if(new TextDecoder().decode(bytes.subarray(0,8)).indexOf("%PDF-")!==0)throw new Error("The stored file does not have a valid PDF header.");
+      return {data:bytes};
+    }catch(downloadError){
+      throw new Error("Could not read this NCERT PDF from Supabase Storage. Signed URL: "+(signedError?.message||"unavailable")+"; direct download: "+(downloadError?.message||"failed"));
+    }
+  }
   function updatePageControls(){
     panel.querySelector("[data-page-input]").value=String(pageNo);
     panel.querySelector("[data-page-input]").max=String(doc?.numPages||1);
@@ -274,7 +299,14 @@ function createReader(host, sourceSelect, title){
       shell.append(canvas,note);pagesHost.append(shell);pageShells.set(number,shell);
     }
   }
-  async function loadPdfDocument(url,pdfjs){
+  async function loadPdfDocument(source,pdfjs){
+    if(source?.data){
+      setStatus("PDF downloaded from secure storage · preparing pages…");
+      try{return await pdfjs.getDocument({data:source.data,isEvalSupported:false}).promise;}
+      catch(error){throw new Error("PDF.js could not parse the stored file: "+(error?.message||"unknown error"));}
+    }
+    const url=source?.url;
+    if(!url)throw new Error("Supabase did not return a usable PDF source.");
     let streamingError=null;
     try{
       setStatus("Opening PDF stream from secure storage…");
@@ -323,11 +355,11 @@ function createReader(host, sourceSelect, title){
     pagesHost.replaceChildren();
     setStatus("Connecting to secure NCERT storage…");
     try{
-      const [url,pdfjs]=await Promise.all([getUrl(),loadPdfJs()]);
-      if(!url||!/^https:\/\//i.test(url))throw Error("Supabase did not return a valid secure PDF URL.");
+      const [source,pdfjs]=await Promise.all([getPdfSource(),loadPdfJs()]);
+      if(source.url&&!/^https:\/\//i.test(source.url))throw Error("Supabase did not return a valid secure PDF URL.");
       stopDocument();
       enterFullscreen();wrap.style.display="block";
-      const loadedDoc=await loadPdfDocument(url,pdfjs);
+      const loadedDoc=await loadPdfDocument(source,pdfjs);
       doc=loadedDoc;
       const saved=(()=>{try{return JSON.parse(localStorage.getItem(progressKey())||"null");}catch{return null;}})();
       pageNo=Math.max(1,Math.min(doc.numPages,Number(saved?.page)||1));
@@ -347,7 +379,7 @@ function createReader(host, sourceSelect, title){
   panel.querySelector("[data-retry]").addEventListener("click",()=>{if(doc){const shell=pageShells.get(pageNo);if(shell){shell.classList.remove("has-error");const note=shell.querySelector(".ne-pdf-page-error");if(note)note.textContent="";rendered.delete(pageNo);renderPage(pageNo);}}else openPdf();});
   panel.querySelector("[data-page-input]").addEventListener("change",event=>{if(!doc)return;goToPage(Number(event.target.value)||1);saveProgress();});
 
-  panel.querySelector("[data-download]").addEventListener("click",async()=>{try{const response=await fetch(await getUrl());if(!response.ok)throw Error("Download HTTP "+response.status);const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=selectedName.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);setStatus("Download started.","success");}catch(e){setStatus("Download failed: "+e.message,"error");}});
+  panel.querySelector("[data-download]").addEventListener("click",async()=>{try{const source=await getPdfSource();let blob;if(source.data)blob=new Blob([source.data],{type:"application/pdf"});else{const response=await fetch(source.url,{method:"GET",cache:"no-store",credentials:"omit"});if(!response.ok)throw Error("Download HTTP "+response.status);blob=await response.blob();}const objectUrl=URL.createObjectURL(blob),link=document.createElement("a");link.href=objectUrl;link.download=selectedName.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);setStatus("Download started.","success");}catch(e){setStatus("Download failed: "+e.message,"error");}});
   classButtons.forEach(button=>button.addEventListener("click",()=>{activeClass=button.dataset.class;classButtons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));selectedName="";zoom=1;stopDocument();reader.classList.remove("is-open");renderList();}));
   search.addEventListener("input",renderList);
   let pinchStart=0,pinchZoom=1,touchX=0,touchY=0;
