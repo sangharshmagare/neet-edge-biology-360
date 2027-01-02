@@ -5,6 +5,7 @@ const root = new URL("../", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
 const worker = readFileSync(new URL("../service-worker.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 
 describe("NEET EDGE Phase 3 offline PWA shell", () => {
   it("declares a standalone installable app scoped to the project path", () => {
@@ -47,4 +48,10 @@ describe("NEET EDGE Phase 3 offline PWA shell", () => {
     expect(worker).toContain('self.skipWaiting()');
     expect(worker).toContain('self.clients.claim()');
   });
+  it("retries signed-in cloud workspace sync after connectivity returns", () => {
+    expect(app).toContain('window.addEventListener("online"');
+    expect(app).toMatch(/if \(!cloudUserId \|\| !currentUsername \|\| !currentUsername\.startsWith\("sb_"\)\) return;/);
+    expect(app).toContain("scheduleCloudWorkspaceSave();");
+  });
+
 });
