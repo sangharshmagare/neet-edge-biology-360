@@ -3181,6 +3181,13 @@ function renderLearning() {
     }, 900);
   }
 
+  // Retry the latest locally persisted workspace when connectivity returns.
+  // Guest and local-only accounts are deliberately excluded from cloud sync.
+  window.addEventListener("online", () => {
+    if (!cloudUserId || !currentUsername || !currentUsername.startsWith("sb_")) return;
+    scheduleCloudWorkspaceSave();
+  });
+
   async function activateSupabaseStudent(user, profile, options = {}) {
     if (!user?.id) throw new Error("Supabase did not return a valid student account.");
     const previousUsername = currentUsername;
