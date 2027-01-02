@@ -56,7 +56,7 @@ function loadPdfJs(){
   if(!pdfjsPromise) pdfjsPromise=import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs").then(pdfjs=>{pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";return pdfjs;}).catch(error=>{pdfjsPromise=null;throw new Error("PDF reader library could not load. Check internet/CDN access. "+error.message);});
   return pdfjsPromise;
 }
-function cleanChapter(label){return (label||"").replace(/^\\s*✓\\s*/,"").replace(/^Class\\s+\\d+\\s*·\\s*Ch\\s*\\d+\\s*:\\s*/i,"").trim();}
+function cleanChapter(label){return (label||"").replace(/^\s*✓\s*/,"").replace(/^Class\s+\d+\s*·\s*Ch\s*\d+\s*:\s*/i,"").trim();}
 function createReader(host, sourceSelect, title){
   if(!host || host.querySelector(":scope > .ne-pdf-panel")) return;
   const panel=document.createElement("section");panel.className="ne-pdf-panel";
