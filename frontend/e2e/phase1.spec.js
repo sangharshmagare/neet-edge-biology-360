@@ -48,3 +48,30 @@ test("mobile account modal stays inside a 390px viewport and OTP stays in-app", 
   await expect(page.locator("#authOtpPhoneInput")).toBeVisible();
   await expect(page).toHaveURL("http://127.0.0.1:4173/");
 });
+
+test("guest mode does not restore a cached Supabase session across refresh", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("neet_edge_ig_accounts_v3", JSON.stringify({ sb_previous: { username: "student", cloud: true } }));
+    localStorage.setItem("neet_edge_ig_current_user_v3", "sb_previous");
+    localStorage.setItem("sb-anvqjeosykvkthrsafnz-auth-token", JSON.stringify({
+      access_token: "expired-test-token", refresh_token: "invalid-test-token", token_type: "bearer", expires_in: 3600
+    }));
+  });
+  await page.goto("/?mode=guest");
+  await expect(page.locator("#dashboard")).toBeVisible();
+  const firstLoad = await page.evaluate(() => ({
+    currentUser: localStorage.getItem("neet_edge_ig_current_user_v3"),
+    guestMarker: sessionStorage.getItem("neet_edge_guest_workspace_v1")
+  }));
+  expect(firstLoad.currentUser).toBeNull();
+  expect(firstLoad.guestMarker).toBe("1");
+
+  await page.reload();
+  await expect(page.locator("#dashboard")).toBeVisible();
+  const refreshed = await page.evaluate(() => ({
+    currentUser: localStorage.getItem("neet_edge_ig_current_user_v3"),
+    guestMarker: sessionStorage.getItem("neet_edge_guest_workspace_v1")
+  }));
+  expect(refreshed.currentUser).toBeNull();
+  expect(refreshed.guestMarker).toBe("1");
+});
