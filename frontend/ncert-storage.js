@@ -1,4 +1,4 @@
-// All 32 NCERT Biology chapter PDFs are stored in the private Supabase bucket.
+// All 32 NCERT Biology chapter PDFs are stored in the private Supabase bucket. Download-first reader with native-viewer fallback.
 await import("./config.js");
 const { supabase } = await import("./supabase-client.js");
 const NCERT_BUCKET = "ncert-pdfs";
