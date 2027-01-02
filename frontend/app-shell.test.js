@@ -65,4 +65,20 @@ describe("NEET EDGE Phase 1 app shell", () => {
     expect(app).toMatch(/The old local data will not be deleted/);
   });
 
+
+  it("supports email password recovery without exposing a service-role key", () => {
+    expect(html).toMatch(/id="authForgotBtn"/);
+    expect(app).toMatch(/resetPasswordForEmail\(email/);
+    expect(app).toMatch(/auth\.updateUser\(\{ password \}\)/);
+    expect(app).toMatch(/type=recovery/);
+    expect(app).not.toMatch(/service_role|SUPABASE_SERVICE_ROLE_KEY/i);
+  });
+
+  it("syncs safe study records but excludes private API credentials", () => {
+    expect(app).toMatch(/neet_edge_score_tracker_v1/);
+    expect(app).toMatch(/neet_edge_daily30_v1/);
+    expect(app).toMatch(/neet_edge_ai_user_notes_v1/);
+    expect(app).not.toMatch(/"neet_edge_gemini_api_key_v1"/);
+  });
+
 });
