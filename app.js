@@ -613,7 +613,8 @@
     if (typeof cleanup3DDiagrams === "function") cleanup3DDiagrams();
     document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === id));
     document.querySelectorAll("[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === id));
-    $("title").textContent = pageLabels[id];
+    const pageTitle = $("title");
+    if (pageTitle) pageTitle.textContent = pageLabels[id];
     closeDrawer();
     if (id === "learning" && learningSubTab === "diagrams") renderLearning();
     if (id === "ncert" && !$("ncertInlineReaderCard").hidden && ncertReaderState.tab === "diagrams") renderNcertReaderContent();
@@ -986,17 +987,19 @@ function renderLearning() {
     const p11 = Math.round((c11 / 19) * 100);
     const p12 = Math.round((c12 / 13) * 100);
 
-    $("learningSummary").textContent = `${done} / 32 completed`;
-    $("navLearningBadge").textContent = `${done}/32`;
-    $("class11Progress").textContent = `${p11}%`;
-    $("class12Progress").textContent = `${p12}%`;
-    $("class11Count").textContent = `${c11} / 19 chapters`;
-    $("class12Count").textContent = `${c12} / 13 chapters`;
-    $("learningDone").textContent = String(done);
-    $("learningLeft").textContent = String(32 - done);
+    const setText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
+    setText("learningSummary", `${done} / 32 completed`);
+    setText("navLearningBadge", `${done}/32`);
+    setText("class11Progress", `${p11}%`);
+    setText("class12Progress", `${p12}%`);
+    setText("class11Count", `${c11} / 19 chapters`);
+    setText("class12Count", `${c12} / 13 chapters`);
+    setText("learningDone", String(done));
+    setText("learningLeft", String(32 - done));
 
-    // Sync Dashboard Progress
-    $("dashboardProgress").innerHTML = `
+    // Dashboard widgets are optional in the current compact layout.
+    const dashboardProgress = $("dashboardProgress");
+    if (dashboardProgress) dashboardProgress.innerHTML = `
       <div class="metric" style="border:0;padding:2px 0"><span>Class 11 Biology (${c11}/19)</span><b>${p11}%</b></div>
       <div class="bar"><i style="width:${p11}%"></i></div>
       <div class="metric" style="border:0;padding:6px 0 2px"><span>Class 12 Biology (${c12}/13)</span><b>${p12}%</b></div>
