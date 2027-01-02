@@ -2668,8 +2668,9 @@ function renderLearning() {
     const chapList = $("chapterAccuracyList");
     chapList.replaceChildren();
     const ranked = Object.entries(chapAgg)
+      .filter(([, st]) => st.total > 0)
       .map(([name, st]) => ({name, pct: Math.round((st.correct / st.total) * 100), correct: st.correct, total: st.total}))
-      .sort((a, b) => a.pct - b.pct)
+      .sort((a, b) => a.pct - b.pct || b.total - a.total)
       .slice(0, 6);
     if (!ranked.length) {
       chapList.innerHTML = '<div class="empty-state">Solve questions to identify weak chapters automatically.</div>';
@@ -2678,7 +2679,7 @@ function renderLearning() {
         const row = document.createElement("div");
         row.className = "metric";
         const color = c.pct < 50 ? "var(--red)" : c.pct < 80 ? "var(--amber)" : "var(--green)";
-        row.innerHTML = `<span>${c.name} (${c.correct}/${c.total})</span><b style="color:${color}">${c.pct}%</b>`;
+        row.innerHTML = `<span>${c.name} (${c.correct}/${c.total})${c.total < 5 ? " · Low sample" : ""}</span><b style="color:${color}">${c.pct}%</b>`;
         chapList.append(row);
       });
     }
@@ -2902,10 +2903,13 @@ function renderLearning() {
           chapterProgress = {};
           savedAttempts = [];
           savedMistakes = [];
+          masteredMistakes = [];
           totalStudyMinutes = 0;
           recallMastered = {};
+          customQuestions = [];
           savedDoubts = [];
           studyPlans = DEFAULT_PLANS.map(p => ({...p}));
+          scoreTrackerLogs = [];
           [...Object.values(KEYS), SIM_TRACKER_KEY].forEach(k => { try { appStorageRemoveItem(k); } catch {} });
           closeModal();
           renderLearning();
