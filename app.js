@@ -2476,9 +2476,12 @@ function renderLearning() {
     });
   });
 
-  $("reattemptMistakesBtn").addEventListener("click", () => {
-    if (!savedMistakes.length) return;
-    const qs = savedMistakes.map(m => ({
+  function startMistakeReattempt(items, heading) {
+    if (!items.length) {
+      showToast("No questions are available in this revision group.");
+      return;
+    }
+    const qs = items.map(m => ({
       id: m.id,
       cls: m.cls || 11,
       chapter: m.chapter,
@@ -2490,8 +2493,18 @@ function renderLearning() {
       explanation: m.explanation
     }));
     go("practice");
-    pyqCtrl.load(shuffle(qs), 90, "Mistake Bank Reattempt");
-    showToast(`Loaded ${qs.length} mistake${qs.length > 1 ? "s" : ""} for reattempt.`);
+    pyqCtrl.load(shuffle(qs), 90, heading);
+    showToast(`Loaded ${qs.length} revision question${qs.length > 1 ? "s" : ""}.`);
+  }
+
+  $("reattemptMistakesBtn").addEventListener("click", () => {
+    startMistakeReattempt(savedMistakes, "Mistake Bank Reattempt");
+  });
+  const reattemptDueBtn = $("reattemptDueMistakesBtn");
+  if (reattemptDueBtn) reattemptDueBtn.addEventListener("click", () => {
+    const now = Date.now();
+    const due = savedMistakes.filter(m => (Number(m.nextReviewAt) || (Number(m.savedAt) + 86400000)) <= now);
+    startMistakeReattempt(due, "Due Revision Reattempt");
   });
 
   function renderMistakeBank() {
@@ -2509,6 +2522,9 @@ function renderLearning() {
     if ($("mistakeMastered")) $("mistakeMastered").textContent = String(masteredMistakes.length);
     $("homeMistakes").textContent = String(total);
     $("reattemptMistakesBtn").disabled = total === 0;
+    const dueButton = $("reattemptDueMistakesBtn");
+    if (dueButton) dueButton.disabled = due === 0;
+    if (dueButton) dueButton.textContent = due ? `Reattempt due (${due}) →` : "No revision due";
 
     const list = $("mistakeList");
     list.replaceChildren();
@@ -2558,21 +2574,36 @@ function renderLearning() {
       tag.className = m.unanswered ? "tag amber" : "tag red";
       tag.textContent = m.unanswered ? "Skipped" : "Incorrect";
 
+      const againBtn = document.createElement("button");
+      againBtn.className = "ghost sm-btn";
+      againBtn.textContent = "Again · 1 day";
+      againBtn.addEventListener("click", () => {
+        const item = savedMistakes.find(x => x.id === m.id);
+        if (!item) return;
+        item.intervalDays = 1;
+        item.nextReviewAt = Date.now() + 86400000;
+        item.lastReviewedAt = Date.now();
+        saveStore(KEYS.mistakes, savedMistakes);
+        refreshAnalytics();
+        showToast("Scheduled again for tomorrow.");
+      });
+
       const resolveBtn = document.createElement("button");
       resolveBtn.className = "ghost sm-btn";
-      resolveBtn.textContent = "Reviewed";
+      resolveBtn.textContent = "Got it";
       resolveBtn.addEventListener("click", () => {
         const item = savedMistakes.find(x => x.id === m.id);
         if (!item) return;
         const nextCount = (Number(item.reviewCount) || 0) + 1;
-        const nextInterval = nextCount === 1 ? 2 : nextCount === 2 ? 4 : nextCount === 3 ? 7 : Math.min(30, (Number(item.intervalDays) || 1) * 2);
+        const intervals = [2, 4, 7, 14, 30];
+        const nextInterval = intervals[Math.min(nextCount - 1, intervals.length - 1)];
         item.reviewCount = nextCount;
         item.intervalDays = nextInterval;
         item.lastReviewedAt = Date.now();
         item.nextReviewAt = Date.now() + nextInterval * 86400000;
         saveStore(KEYS.mistakes, savedMistakes);
         refreshAnalytics();
-        showToast(`Revision logged. Next review in ${nextInterval} days.`);
+        showToast(`Correct recall logged. Next review in ${nextInterval} days.`);
       });
 
       const masterBtn = document.createElement("button");
@@ -2588,7 +2619,7 @@ function renderLearning() {
         showToast("Marked as mastered and archived.");
       });
 
-      actions.append(tag, resolveBtn, masterBtn);
+      actions.append(tag, againBtn, resolveBtn, masterBtn);
       row.append(icon, body, actions);
       list.append(row);
     });
