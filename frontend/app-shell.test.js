@@ -75,6 +75,12 @@ describe("NEET EDGE Phase 1 app shell", () => {
   });
 
 
+  it("does not request an undeployed optional 10k PYQ JSON file", () => {
+    expect(app).toMatch(/const externalPyqUrl = window\.NEET_EDGE_EXTERNAL_PYQ_URL/);
+    expect(app).toMatch(/if \(typeof externalPyqUrl !== "string" \|\| !externalPyqUrl\.trim\(\)\) return/);
+    expect(app).not.toMatch(/fetch\("\.\/pyq-database-10000\.json"/);
+  });
+
   it("starts Phase 2 NCERT-backed active recall on three validated pilot chapters", () => {
     expect(app).toMatch(/ACTIVE_RECALL_PILOT_CHAPTERS = new Set\(\["The Living World", "Biological Classification", "Cell: The Unit of Life"\]\)/);
     expect(app).toMatch(/function buildActiveRecallCards\(chapter, analysis\)/);
