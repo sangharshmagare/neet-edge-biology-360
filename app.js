@@ -51,13 +51,25 @@
     } catch (error) {
       console.warn("Guest storage cleanup was partially blocked by the browser.", error);
     }
-    try { sessionStorage.clear(); } catch {}
+    // guest-session.js owns the guest marker in sessionStorage. Do not erase it
+    // here, or a refresh can restore a previously signed-in Supabase session.
   }
   clearGuestPersistentData();
 
   // Guest workspace is intentionally memory-only. It must never survive a refresh.
   // Authenticated accounts continue using account-scoped localStorage.
   const guestDataStore = new Map();
+
+  function clearGuestModeFlag() {
+    try { sessionStorage.removeItem("neet_edge_guest_workspace_v1"); } catch {}
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("mode") === "guest") {
+        url.searchParams.delete("mode");
+        window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      }
+    } catch {}
+  }
 
   // Remove data written by older guest-mode builds. Guest data is never stored
   // in localStorage; only account-scoped keys and authentication records survive.
@@ -3399,6 +3411,7 @@ function renderLearning() {
       if (shouldImport) legacySnapshot = readLocalWorkspace(previousUsername);
     }
 
+    clearGuestModeFlag();
     currentUsername = cloudUsername;
     cloudUserId = user.id;
     if (hasRemoteData) {
@@ -3429,6 +3442,8 @@ function renderLearning() {
   }
 
   async function restoreSupabaseSession() {
+    // Explicit guest mode must not silently restore a cached cloud login.
+    if (window.NEET_EDGE_STORAGE?.isGuest?.()) return;
     try {
       const client = await import("./frontend/supabase-client.js");
       if (!client.supabase) return;
@@ -3557,6 +3572,7 @@ function renderLearning() {
           }
         }
         if (!matches) throw new Error("Incorrect password. Please try again.");
+        clearGuestModeFlag();
         currentUsername = username;
         cloudUserId = null;
         saveRawStore(AUTH_KEYS.currentUser, currentUsername);
