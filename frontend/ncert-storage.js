@@ -125,8 +125,8 @@ let pdfjsPromise;
 function loadPdfJs(){
   if(!pdfjsPromise) pdfjsPromise=(async()=>{
     const builds=[
-      {entry:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs",worker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs"},
-      {entry:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs",worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"},
+      {entry:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs",worker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs"},
+      {entry:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.mjs",worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.mjs"},
       {entry:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",worker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"}
     ];
     const failures=[];
