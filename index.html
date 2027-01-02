@@ -4582,14 +4582,37 @@ textarea:focus-visible {
 
   <!-- DASHBOARD: WHITE COAT DREAM -->
   <section class="page active" id="dashboard">
-    <section class="reference-hero">
-      <div class="reference-hero-copy">
-        <div class="reference-script">Your White Coat<br/>Journey <em>Starts Here.</em></div>
-        <p>Prepare Smart <b>·</b> Score High <b>·</b> Become a Doctor</p>
-        <div class="reference-hero-actions"><button class="btn reference-start" id="dashStartMock" type="button">✦ &nbsp; Continue Learning &nbsp; →</button><button class="ghost reference-learning" id="dashOpenLearning" type="button">Learning Hub</button></div>
+    <section class="reference-hero home-hero-v3" aria-labelledby="homeHeroTitle">
+      <div class="home-hero-copy">
+        <span class="home-hero-eyebrow"><i></i> NEET EDGE 2027 <b>·</b> BIOLOGY 360</span>
+        <h1 id="homeHeroTitle">Your White Coat Journey <em>Starts Here.</em></h1>
+        <p>A focused Biology workspace for NCERT learning, active recall and exam practice.</p>
+        <div class="reference-hero-actions">
+          <button class="btn reference-start" id="dashStartMock" type="button">Continue today's study <span aria-hidden="true">→</span></button>
+          <button class="ghost reference-learning" id="dashOpenLearning" type="button">Explore chapters</button>
+        </div>
       </div>
-      <div class="reference-doctor" aria-hidden="true"><div class="reference-building"><span>MEDICAL COLLEGE</span><i></i></div><div class="reference-person"><div class="person-head"></div><div class="person-neck"></div><div class="person-coat"><b>✚</b><i></i></div></div></div>
-      <div class="reference-target"><small>NEET 2027</small><strong>720</strong><i></i></div>
+      <div class="home-hero-visual" aria-hidden="true">
+        <span class="home-visual-kicker">YOUR TARGET</span>
+        <strong>360<span>°</span></strong>
+        <b>BIOLOGY MASTERY</b>
+        <small>Read · Recall · Practise · Improve</small>
+        <div class="home-visual-orbit"><i></i><i></i><i></i></div>
+        <div class="home-visual-chip">NEET UG 2027</div>
+      </div>
+    </section>
+
+    <section class="home-next-step reference-card" aria-live="polite" aria-labelledby="homeNextStepTitle">
+      <div class="home-next-icon" aria-hidden="true">✦</div>
+      <div class="home-next-copy">
+        <span class="home-section-kicker">YOUR NEXT BEST STEP</span>
+        <h2 id="homeNextStepTitle">Build your Biology study rhythm</h2>
+        <p id="homeNextStepDescription">Start with a pending chapter, then test what you remember.</p>
+      </div>
+      <div class="home-next-action">
+        <span id="homeNextStepMeta">PERSONAL STUDY FLOW</span>
+        <button type="button" id="homeNextStepButton">Open next step <span aria-hidden="true">→</span></button>
+      </div>
     </section>
 
     <section class="reference-stats" aria-label="Your Biology preparation overview">
@@ -4602,11 +4625,15 @@ textarea:focus-visible {
     <section class="reference-middle">
       <article class="reference-card reference-progress">
         <div class="reference-card-head"><h3>⌁ &nbsp; Your Study Progress</h3><button type="button" data-page="performance">View Details →</button></div>
-        <div class="progress-layout">
-          <div class="progress-ring"><div><strong id="homeProgressPercent">--</strong><small>Track<br/>Progress</small></div></div>
-          <div class="progress-subjects"><div><b>Biology</b><span>Chapter progress</span><i><em></em></i></div><div><b>PYQ Practice</b><span>Question practice</span><i><em></em></i></div><div><b>Mock Tests</b><span>Exam readiness</span><i><em></em></i></div></div>
+        <div class="home-progress-metrics">
+          <div class="home-progress-primary"><div class="progress-ring"><div><strong id="homeProgressPercent">0%</strong><small>Chapters<br/>completed</small></div></div><div><b><span id="homeChapterCompletedInline">0</span> of <span id="homeChapterTotalInline">32</span></b><small>Biology chapters completed</small></div></div>
+          <div class="home-progress-list">
+            <div class="home-progress-row"><span>Questions attempted</span><b id="homeAttemptedCount">0</b></div>
+            <div class="home-progress-row"><span>Practice accuracy</span><b id="homeAccuracyValue">—</b></div>
+            <div class="home-progress-row"><span>Test sessions</span><b id="homeTestCount">0</b></div>
+          </div>
         </div>
-        <div class="progress-note">🎯 &nbsp; Consistency today creates confidence on exam day.</div>
+        <div class="progress-note">Progress is calculated from your saved study activity, not sample data.</div>
       </article>
 
       <section class="motivation-card reference-motivation" id="motivationSlider">
@@ -4629,11 +4656,11 @@ textarea:focus-visible {
           <button type="button" data-page="learning" class="quick-action qa-cyan"><span>⌂</span><b>Learning<br/>Hub</b></button>
         </div>
       </article>
-      <article class="reference-card countdown-card"><div class="reference-card-head"><h3>⌛ &nbsp; NEET Countdown</h3></div><strong id="neetCountdownNumber">2027</strong><b>NEET UG 2027</b><small>Keep moving towards your goal.</small><button type="button" data-page="mock">Target: 720/720 🎯</button></article>
+      <article class="reference-card countdown-card home-exam-status"><div class="reference-card-head"><h3>⌛ &nbsp; NEET UG 2027</h3></div><strong>720</strong><b>Your target score</b><small>We will update the exam schedule and pattern when NTA publishes the official 2027 bulletin.</small><button type="button" data-page="mock">Practise Biology →</button></article>
     </section>
 
     <section class="reference-bottom">
-      <article class="reference-card weekly-card"><div class="reference-card-head"><h3>▦ &nbsp; This Week’s Focus</h3><button type="button" data-page="learning">Open Hub →</button></div><ul><li><span>✓</span> Complete one Biology chapter</li><li><span>✓</span> Practise chapter-wise PYQs</li><li><span>○</span> Attempt a timed mock test</li><li><span>○</span> Revise your mistake bank</li></ul><div class="weekly-target">◎</div></article>
+      <article class="reference-card weekly-card home-study-loop"><div class="reference-card-head"><h3>▦ &nbsp; The NEET EDGE Study Loop</h3><span>REPEAT DAILY</span></div><div class="home-loop-step"><i>01</i><div><b>Read NCERT</b><small>Understand the concept and key lines.</small></div></div><div class="home-loop-step"><i>02</i><div><b>Recall without looking</b><small>Retrieve facts, processes and diagrams.</small></div></div><div class="home-loop-step"><i>03</i><div><b>Practise questions</b><small>Apply what you have just learned.</small></div></div><div class="home-loop-step"><i>04</i><div><b>Review mistakes</b><small>Schedule weak concepts for revision.</small></div></div></article>
       <article class="reference-card focus-card"><div class="reference-card-head"><h3>👑 &nbsp; Your Preparation Focus</h3></div><div class="focus-row"><span>01</span><div><b>NCERT First</b><small>Build concepts from the textbook</small></div></div><div class="focus-row"><span>02</span><div><b>Practise Daily</b><small>Strengthen accuracy with PYQs</small></div></div><div class="focus-row"><span>03</span><div><b>Analyse Mistakes</b><small>Turn weak areas into strengths</small></div></div></article>
       <article class="reference-card whitecoat-card"><div><span>One Day...</span><strong>I’ll Wear<br/>This White Coat ♥</strong><small>NEET 2027 · 720/720</small></div><div class="whitecoat-silhouette">✚</div></article>
     </section>
@@ -5474,7 +5501,7 @@ textarea:focus-visible {
 
 </script>
 <script src="frontend/guest-session.js?v=20270102-guest-reset" defer></script>
-<script src="app.js?v=20270102-phase1-core-1" defer></script>
+<script src="app.js?v=20270102-home-v3" defer></script>
 
 <style id="welcome-hero-card-final-v2">
 /* Rebuilt first dashboard card: clear hierarchy, no text/illustration collision */
@@ -5612,5 +5639,129 @@ textarea:focus-visible {
 }
 </style>
 
+<style id="home-dashboard-research-v3">
+/* Research-led dashboard: action first, truthful metrics, mobile-first hierarchy */
+#dashboard .home-hero-v3{
+  min-height:clamp(280px,29vw,365px)!important;
+  display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr)!important;
+  align-items:center!important;gap:18px!important;padding:clamp(24px,4vw,48px)!important;
+  border-radius:24px!important;overflow:hidden!important;isolation:isolate!important;
+  background:
+    radial-gradient(ellipse at 82% 45%,rgba(120,91,255,.22),transparent 38%),
+    radial-gradient(ellipse at 100% 100%,rgba(55,190,202,.13),transparent 38%),
+    linear-gradient(115deg,#0a1025 0%,#101a39 58%,#121631 100%)!important;
+  border:1px solid rgba(155,145,255,.28)!important;
+  box-shadow:0 22px 55px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06)!important;
+}
+#dashboard .home-hero-v3:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background:linear-gradient(90deg,transparent 0 68%,rgba(170,160,255,.07) 68.1%,transparent 68.3%),
+    repeating-linear-gradient(0deg,transparent 0 35px,rgba(177,188,255,.035) 36px 37px);
+}
+#dashboard .home-hero-copy{position:relative;z-index:3;max-width:680px}
+#dashboard .home-hero-eyebrow,#dashboard .home-section-kicker{
+  display:inline-flex;align-items:center;gap:8px;color:#bba8ff;font-size:10px;
+  font-weight:850;letter-spacing:.14em;text-transform:uppercase
+}
+#dashboard .home-hero-eyebrow i{width:7px;height:7px;border-radius:50%;background:#55dfb0;box-shadow:0 0 12px #55dfb0}
+#dashboard .home-hero-eyebrow b{color:#64718f}
+#dashboard #homeHeroTitle{
+  max-width:680px;margin:18px 0 12px;color:#f7f8ff;font:800 clamp(34px,4.4vw,58px)/1.04 'Manrope',sans-serif;
+  letter-spacing:-.045em
+}
+#dashboard #homeHeroTitle em{font-style:normal;color:#b8a2ff}
+#dashboard .home-hero-copy>p{max-width:480px;margin:0 0 22px;color:#c0c9e2;font-size:14px;line-height:1.7}
+#dashboard .home-hero-v3 .reference-hero-actions{gap:10px}
+#dashboard .home-hero-v3 .reference-start,#dashboard .home-hero-v3 .reference-learning{
+  min-height:48px!important;padding:0 18px!important;border-radius:12px!important;font-size:12px!important
+}
+#dashboard .home-hero-v3 .reference-start{background:linear-gradient(110deg,#8b5cf6,#6d4bd4)!important;border:1px solid rgba(205,190,255,.42)!important;box-shadow:0 9px 25px rgba(115,78,221,.26)!important}
+#dashboard .home-hero-v3 .reference-learning{background:rgba(9,15,36,.62)!important;border:1px solid rgba(178,190,229,.27)!important}
+#dashboard .reference-doctor{display:none!important}
+#dashboard .home-hero-visual{position:relative;justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(100%,290px);min-height:225px;padding:24px;border:1px solid rgba(172,158,255,.25);border-radius:22px;background:linear-gradient(145deg,rgba(27,33,72,.8),rgba(10,17,43,.64));box-shadow:inset 0 1px rgba(255,255,255,.07),0 16px 40px rgba(0,0,0,.18);overflow:hidden}
+#dashboard .home-hero-visual:before{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(179,154,255,.18);border-radius:50%;box-shadow:0 0 0 20px rgba(179,154,255,.035),0 0 0 42px rgba(179,154,255,.025)}
+#dashboard .home-visual-kicker{z-index:1;color:#9faed1;font-size:9px;font-weight:800;letter-spacing:.2em}
+#dashboard .home-hero-visual>strong{z-index:1;margin:2px 0;color:#fff;font:800 82px/.98 'Manrope',sans-serif;letter-spacing:-.08em;text-shadow:0 0 35px rgba(153,120,255,.35)}
+#dashboard .home-hero-visual>strong span{color:#b49aff;font-size:.55em;vertical-align:top}
+#dashboard .home-hero-visual>b{z-index:1;color:#c6b7ff;font-size:10px;letter-spacing:.2em}
+#dashboard .home-hero-visual>small{z-index:1;margin-top:10px;color:#aebbd8;font-size:9px}
+#dashboard .home-visual-orbit{position:absolute;inset:0;pointer-events:none}
+#dashboard .home-visual-orbit i{position:absolute;width:6px;height:6px;border-radius:50%;background:#63d9dc;box-shadow:0 0 14px #63d9dc}
+#dashboard .home-visual-orbit i:nth-child(1){top:24%;left:18%}
+#dashboard .home-visual-orbit i:nth-child(2){right:16%;top:34%;background:#b39aff}
+#dashboard .home-visual-orbit i:nth-child(3){bottom:20%;left:25%;background:#4ade80}
+#dashboard .home-visual-chip{z-index:1;margin-top:15px;padding:6px 11px;border:1px solid rgba(180,160,255,.25);border-radius:999px;background:rgba(124,93,230,.12);color:#d8ceff;font-size:9px;font-weight:800;letter-spacing:.1em}
+#dashboard .home-next-step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;margin:14px 0;padding:18px 20px;border:1px solid rgba(135,117,231,.27);border-radius:18px;background:linear-gradient(110deg,rgba(24,24,53,.96),rgba(14,21,42,.96));box-shadow:0 12px 30px rgba(0,0,0,.16)}
+#dashboard .home-next-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#8862ed,#4f3a9f);color:white;font-size:22px;box-shadow:0 8px 22px rgba(123,87,230,.23)}
+#dashboard .home-next-copy h2{margin:5px 0 3px;color:#f7f7ff;font:750 17px/1.3 'Manrope',sans-serif}
+#dashboard .home-next-copy p{margin:0;color:#aeb9d5;font-size:12px;line-height:1.55}
+#dashboard .home-next-action{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#dashboard .home-next-action>span{color:#8995b7;font-size:8px;font-weight:800;letter-spacing:.13em}
+#dashboard #homeNextStepButton{min-height:42px;padding:0 14px;border:1px solid rgba(190,174,255,.32);border-radius:11px;background:rgba(127,91,230,.17);color:#e7ddff;font-size:11px;font-weight:800;cursor:pointer}
+#dashboard #homeNextStepButton:hover{background:rgba(127,91,230,.28)}
+#dashboard .reference-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important;margin:14px 0!important}
+#dashboard .reference-stat{min-width:0;min-height:105px!important;padding:14px!important;border-radius:16px!important;background:linear-gradient(145deg,rgba(21,25,47,.98),rgba(12,16,32,.98))!important;border:1px solid rgba(133,145,194,.19)!important}
+#dashboard .reference-stat strong{font:800 25px/1.1 'Manrope',sans-serif!important}
+#dashboard .reference-stat b{font-size:11px!important;color:#e6eaff!important}
+#dashboard .reference-stat small{font-size:9px!important;color:#9da9c9!important;line-height:1.4}
+#dashboard .home-progress-metrics{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px;align-items:center;padding:8px 0}
+#dashboard .home-progress-primary{display:flex;align-items:center;gap:14px}
+#dashboard .home-progress-primary>div:last-child{display:flex;flex-direction:column;gap:4px}
+#dashboard .home-progress-primary>div:last-child b{color:#fff;font:800 19px 'Manrope',sans-serif}
+#dashboard .home-progress-primary>div:last-child small{color:#9da9c9;font-size:10px}
+#dashboard .home-progress-list{display:grid;gap:0}
+#dashboard .home-progress-row{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(145,158,200,.12);color:#aeb8d3;font-size:11px}
+#dashboard .home-progress-row:last-child{border-bottom:0}
+#dashboard .home-progress-row b{color:#f3f2ff;font:750 12px 'Manrope',sans-serif}
+#dashboard .reference-progress .progress-ring{width:100px!important;height:100px!important;flex:0 0 100px}
+#dashboard .reference-progress .progress-ring>div{width:76px!important;height:76px!important}
+#dashboard .reference-progress .progress-ring strong{font-size:20px!important}
+#dashboard .home-study-loop .reference-card-head>span{color:#a99aff;font-size:8px;font-weight:850;letter-spacing:.14em}
+#dashboard .home-loop-step{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(140,155,202,.12)}
+#dashboard .home-loop-step:last-child{border-bottom:0}
+#dashboard .home-loop-step>i{display:grid;place-items:center;flex:0 0 30px;height:30px;border:1px solid rgba(168,147,255,.25);border-radius:10px;background:rgba(130,96,234,.12);color:#c5b4ff;font-size:9px;font-style:normal;font-weight:850}
+#dashboard .home-loop-step div{display:flex;flex-direction:column;gap:2px}
+#dashboard .home-loop-step b{color:#edf0ff;font-size:11px}
+#dashboard .home-loop-step small{color:#98a5c4;font-size:9px}
+#dashboard .home-exam-status>strong{display:block;margin:14px 0 2px;color:#fff;font:800 36px 'Manrope',sans-serif}
+#dashboard .home-exam-status>b{display:block;color:#d4caff;font-size:12px}
+#dashboard .home-exam-status>small{display:block;margin:9px 0 14px;color:#9ca9c9;font-size:10px;line-height:1.55}
+#dashboard .home-exam-status>button{padding:9px 12px;border:1px solid rgba(160,140,255,.28);border-radius:10px;background:rgba(127,92,230,.14);color:#e6dcff;font-size:10px;font-weight:800}
+@media(max-width:900px){
+ #dashboard .reference-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard .home-hero-v3{grid-template-columns:minmax(0,1.1fr) minmax(180px,.9fr)!important}
+}
+@media(max-width:650px){
+ #dashboard .home-hero-v3{grid-template-columns:1fr!important;min-height:0!important;gap:20px!important;padding:23px 19px!important}
+ #dashboard #homeHeroTitle{font-size:clamp(34px,9vw,46px);margin:13px 0 9px}
+ #dashboard .home-hero-copy>p{font-size:12px;margin-bottom:16px}
+ #dashboard .home-hero-visual{justify-self:stretch;width:100%;min-height:150px;padding:14px}
+ #dashboard .home-hero-visual>strong{font-size:59px}
+ #dashboard .home-hero-visual:before{width:140px;height:140px}
+ #dashboard .home-next-step{grid-template-columns:auto minmax(0,1fr);gap:11px;padding:14px}
+ #dashboard .home-next-action{grid-column:1/-1;align-items:stretch;padding-left:57px}
+ #dashboard .home-next-action>span{display:none}
+ #dashboard #homeNextStepButton{width:100%;min-height:46px}
+ #dashboard .reference-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #dashboard .reference-stat{min-height:92px!important;padding:11px!important}
+ #dashboard .reference-stat strong{font-size:21px!important}
+ #dashboard .reference-stat b{font-size:10px!important}
+ #dashboard .reference-stat small{font-size:8px!important}
+ #dashboard .home-progress-metrics{grid-template-columns:1fr;gap:12px}
+ #dashboard .home-progress-primary{justify-content:flex-start}
+ #dashboard .home-progress-list{border-top:1px solid rgba(145,158,200,.12)}
+ #dashboard .reference-middle{grid-template-columns:1fr!important}
+ #dashboard .reference-lower{grid-template-columns:1fr!important}
+ #dashboard .reference-bottom{grid-template-columns:1fr!important}
+}
+@media(max-width:360px){
+ #dashboard .home-hero-v3{padding:20px 15px!important}
+ #dashboard #homeHeroTitle{font-size:32px}
+ #dashboard .home-next-action{padding-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+ #dashboard .home-hero-v3 *,#dashboard .home-next-step *{animation:none!important;transition:none!important}
+}
+</style>
 </body>
 </html>
