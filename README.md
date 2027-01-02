@@ -23,3 +23,22 @@ A zero-backend, mobile-first **NEET UG 2027 Biology** preparation platform built
 2. Upload all 5 files (`index.html`, `styles.css`, `ncert-data.js`, `app.js`, `README.md`) to the repository root.
 3. Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `/ (root)` → Save**.
 4. Your live site will be available at `https://<your-username>.github.io/<repo-name>/`.
+
+
+## Supabase Auth and cloud workspace setup
+
+The browser app now uses Supabase Auth for email/password accounts, Google OAuth, and phone OTP. Student study data is stored in the private `public.student_workspaces` table and is protected by owner-only RLS. Guest data remains memory-only. The old username/password accounts remain available as a compatibility path; their data is copied to a cloud account only after the student confirms the import. The old local records are not deleted.
+
+Project configuration:
+- Supabase project: `anvqjeosykvkthrsafnz`
+- App URL: `https://sangharshmagare.github.io/neet-edge-biology-360/`
+- Supabase OAuth callback: `https://anvqjeosykvkthrsafnz.supabase.co/auth/v1/callback`
+
+Required one-time Dashboard configuration:
+1. In Authentication → URL Configuration, set the Site URL to the app URL above and add that exact app URL to the Redirect URLs allowlist.
+2. In Authentication → Sign In / Providers → Google, enable Google and enter the OAuth Client ID and Client Secret from the Google Cloud OAuth web application. Add the Supabase OAuth callback above to the Google Cloud authorized redirect URIs.
+3. For phone OTP, enable Phone auth and configure an SMS provider (Twilio, Vonage, MessageBird, or supported provider). India SMS delivery may require TRAI DLT registration and approved templates. The app displays provider errors rather than pretending an OTP was sent.
+4. In Authentication → Security and Protection, enable leaked-password protection.
+5. Set email OTP length to at least 8 digits in Auth security settings. This affects the project's email OTP configuration.
+
+Do not put Google OAuth client secrets, SMS provider credentials, or Supabase service-role keys in this repository or browser code. The app only uses the public Supabase publishable key.
