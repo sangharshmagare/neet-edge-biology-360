@@ -12,3 +12,6 @@ await session.load({ classLevel: 11, chapter: "The Living World", limit: 30 });
 session.select("B");
 await session.submit();
 ```
+
+
+Phase 1 CI runs JavaScript syntax checks for the main app, guest-session layer, and password-security helper before the Vitest regression suite.
