@@ -53,6 +53,8 @@ const PDFS = {
   "Biodiversity and Conservation": "13.BIODIVERSITY-AND-CONSERVATION.pdf"
 };
 
+const CHAPTER_CATALOG = [{"cls":"11","num":1,"name":"The Living World"},{"cls":"11","num":2,"name":"Biological Classification"},{"cls":"11","num":3,"name":"Plant Kingdom"},{"cls":"11","num":4,"name":"Animal Kingdom"},{"cls":"11","num":5,"name":"Morphology of Flowering Plants"},{"cls":"11","num":6,"name":"Anatomy of Flowering Plants"},{"cls":"11","num":7,"name":"Structural Organisation in Animals"},{"cls":"11","num":8,"name":"Cell: The Unit of Life"},{"cls":"11","num":9,"name":"Biomolecules"},{"cls":"11","num":10,"name":"Cell Cycle and Cell Division"},{"cls":"11","num":11,"name":"Photosynthesis in Higher Plants"},{"cls":"11","num":12,"name":"Respiration in Plants"},{"cls":"11","num":13,"name":"Plant Growth and Development"},{"cls":"11","num":14,"name":"Breathing and Exchange of Gases"},{"cls":"11","num":15,"name":"Body Fluids and Circulation"},{"cls":"11","num":16,"name":"Excretory Products and Their Elimination"},{"cls":"11","num":17,"name":"Locomotion and Movement"},{"cls":"11","num":18,"name":"Neural Control and Coordination"},{"cls":"11","num":19,"name":"Chemical Coordination and Integration"},{"cls":"12","num":1,"name":"Sexual Reproduction in Flowering Plants"},{"cls":"12","num":2,"name":"Human Reproduction"},{"cls":"12","num":3,"name":"Reproductive Health"},{"cls":"12","num":4,"name":"Principles of Inheritance and Variation"},{"cls":"12","num":5,"name":"Molecular Basis of Inheritance"},{"cls":"12","num":6,"name":"Evolution"},{"cls":"12","num":7,"name":"Human Health and Disease"},{"cls":"12","num":8,"name":"Microbes in Human Welfare"},{"cls":"12","num":9,"name":"Biotechnology: Principles and Processes"},{"cls":"12","num":10,"name":"Biotechnology and Its Applications"},{"cls":"12","num":11,"name":"Organisms and Populations"},{"cls":"12","num":12,"name":"Ecosystem"},{"cls":"12","num":13,"name":"Biodiversity and Conservation"}];
+
 const style = document.createElement("style");
 style.textContent = `
 #ncert .ncert-pdf-library-card{width:100%;max-width:1180px;margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none}
@@ -159,16 +161,31 @@ function createReader(host, sourceSelect, title){
   }
   function renderList(){
     const term=search.value.trim().toLowerCase();grid.replaceChildren();let shown=0,available=0;
-    [...(pick?.options||[])].forEach(o=>{
-      const info=chapterInfo(o);if(!info||info.cls!==activeClass||!info.name.toLowerCase().includes(term))return;
-      shown++;const filename=PDFS[info.name],isAvailable=Boolean(filename&&AVAILABLE_PDFS.has(filename));if(isAvailable)available++;
-      const item=document.createElement("button");item.type="button";item.className="ne-pdf-item";item.setAttribute("role","listitem");item.disabled=!isAvailable;item.setAttribute("aria-pressed",selectedName===info.name?"true":"false");
+    CHAPTER_CATALOG.forEach(info=>{
+      if(info.cls!==activeClass||!info.name.toLowerCase().includes(term))return;
+      shown++;
+      const filename=PDFS[info.name],isAvailable=Boolean(filename&&AVAILABLE_PDFS.has(filename));
+      if(isAvailable)available++;
+      const item=document.createElement("button");
+      item.type="button";item.className="ne-pdf-item";item.setAttribute("role","listitem");
+      item.disabled=!isAvailable;item.setAttribute("aria-pressed",selectedName===info.name?"true":"false");
       const ico=document.createElement("span");ico.className="ne-pdf-fileicon";ico.textContent="PDF";
       const copy=document.createElement("span");copy.className="ne-pdf-item-copy";
       const name=document.createElement("b");name.textContent=info.name;
       const meta=document.createElement("small");meta.textContent="Chapter "+info.num+" · "+(isAvailable?"PDF available":"PDF upload pending");
-      copy.append(name,meta);const state=document.createElement("span");state.className="ne-pdf-item-state";state.textContent=isAvailable?"OPEN ↗":"PENDING";item.append(ico,copy,state);
-      if(isAvailable)item.addEventListener("click",()=>{pick.value=o.value;selectedName=info.name;panel.querySelector("[data-reader-title]").textContent=info.name;reader.classList.add("is-open");setStatus("Ready to open "+info.name+".");renderList();reader.scrollIntoView({behavior:"smooth",block:"nearest"});});
+      copy.append(name,meta);
+      const state=document.createElement("span");state.className="ne-pdf-item-state";state.textContent=isAvailable?"OPEN ↗":"PENDING";
+      item.append(ico,copy,state);
+      if(isAvailable)item.addEventListener("click",()=>{
+        const option=[...(pick?.options||[])].find(o=>chapterInfo(o)?.name===info.name);
+        if(option)pick.value=option.value;
+        selectedName=info.name;
+        panel.querySelector("[data-reader-title]").textContent=info.name;
+        reader.classList.add("is-open");
+        setStatus("Ready to open "+info.name+".");
+        renderList();
+        reader.scrollIntoView({behavior:"smooth",block:"nearest"});
+      });
       grid.append(item);
     });
     panel.querySelector("[data-list-title]").textContent="Class "+activeClass+" Biology";
