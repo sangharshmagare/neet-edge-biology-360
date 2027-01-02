@@ -7,7 +7,7 @@
  *
  * Never put a Supabase secret/service-role key in browser code.
  */
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
 
 const url = window.NEET_EDGE_SUPABASE_URL || "";
 const publishableKey = window.NEET_EDGE_SUPABASE_PUBLISHABLE_KEY || "";
