@@ -1,19 +1,17 @@
 // NEET EDGE 2027 | Guest-reset + authenticated persistence
-// This migration is loaded before the application bundle.
+// Loaded before the application bundle.
 (() => {
   "use strict";
 
   const GUEST_MARKER = "neet_edge_guest_workspace_v1";
-  const AUTH_MARKER = "neet_edge_auth_workspace_v1";
-  const LEGACY_GUEST_KEYS = [
-    "neet_edge_ig_current_user_v3",
-    "neet_edge_ig_accounts_v3"
-  ];
+  const AUTH_ACCOUNTS_KEY = "neet_edge_ig_accounts_v3";
+  const AUTH_CURRENT_USER_KEY = "neet_edge_ig_current_user_v3";
 
-  function isLegacyGuestKey(key) {
-    if (!key) return false;
-    if (LEGACY_GUEST_KEYS.includes(key)) return true;
+  function isGuestWorkspaceKey(key) {
+    if (!key || key === AUTH_ACCOUNTS_KEY) return false;
     if (!key.startsWith("neet_edge_")) return false;
+    // Keep records belonging to a named account. Guest workspace keys are
+    // unscoped and must never survive a guest refresh.
     return !/_u_[a-z0-9._-]+$/i.test(key);
   }
 
@@ -22,7 +20,12 @@
       const remove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && isLegacyGuestKey(key)) remove.push(key);
+        if (isGuestWorkspaceKey(key)) remove.push(key);
+      }
+      // A guest session must not inherit the previous local login, but account
+      // records remain available when the student signs in again.
+      if (localStorage.getItem(AUTH_CURRENT_USER_KEY) !== null) {
+        remove.push(AUTH_CURRENT_USER_KEY);
       }
       remove.forEach(key => localStorage.removeItem(key));
       sessionStorage.clear();
@@ -31,8 +34,6 @@
     }
   }
 
-  // When the user explicitly selects Guest mode, the app's legacy username
-  // account must not be allowed to turn a guest session into a persistent one.
   const guestRequested = new URLSearchParams(location.search).get("mode") === "guest"
     || sessionStorage.getItem(GUEST_MARKER) === "1";
 
@@ -41,9 +42,8 @@
     sessionStorage.setItem(GUEST_MARKER, "1");
   }
 
-  // Storage helpers used by the main app. In guest mode data is held only in
-  // memory and is automatically discarded on refresh. Signed-in data stays
-  // account-scoped; the main app continues to use its own authenticated keys.
+  // Guest data exists only in this page's memory. Signed-in data uses
+  // localStorage and survives reloads. The main app keeps its account scope.
   const guestMemory = new Map();
   window.NEET_EDGE_STORAGE = {
     isGuest: () => guestRequested,
@@ -67,12 +67,14 @@
     },
     clearGuest() {
       guestMemory.clear();
-      clearGuestWorkspace();
+      if (guestRequested) clearGuestWorkspace();
     }
   };
 
-  // If user chose guest mode, reset again on every navigation/reload.
   window.addEventListener("pageshow", () => {
-    if (guestRequested) clearGuestWorkspace();
+    if (guestRequested) {
+      clearGuestWorkspace();
+      sessionStorage.setItem(GUEST_MARKER, "1");
+    }
   });
 })();
