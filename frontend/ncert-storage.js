@@ -106,7 +106,7 @@ function createReader(host, sourceSelect, title){
   if(!host || host.querySelector(":scope > .ne-pdf-panel")) return;
   const panel=document.createElement("section");
   panel.className="ne-pdf-panel";
-  panel.innerHTML=`<div class="ne-pdf-head"><div><div class="ne-pdf-eyebrow">NEET EDGE 2027 · DIGITAL TEXTBOOKS</div><h2 class="ne-pdf-title">NCERT Biology</h2><p class="ne-pdf-subtitle">Class 11 &amp; Class 12 · Chapter-wise textbook PDFs</p></div><span class="ne-pdf-count">32 CHAPTERS</span></div>
+  panel.innerHTML=`<div class="ne-pdf-head"><div><div class="ne-pdf-eyebrow">NEET EDGE 2027 · DIGITAL TEXTBOOKS</div><h2 class="ne-pdf-title">${title.startsWith("Learning Hub")?"Learning Hub":"NCERT Biology"}</h2><p class="ne-pdf-subtitle">Class 11 &amp; Class 12 · Chapter-wise textbook PDFs</p></div><span class="ne-pdf-count">32 CHAPTERS</span></div>
   <div class="ne-pdf-switch" role="group" aria-label="Select class"><button type="button" data-class="11" aria-pressed="true">Class 11</button><button type="button" data-class="12" aria-pressed="false">Class 12</button></div>
   <label class="ne-pdf-search"><input type="search" placeholder="Search chapter..." aria-label="Search NCERT chapters"></label>
   <div class="ne-pdf-list-head"><span data-list-title>Class 11 Biology</span><small data-list-count></small></div>
