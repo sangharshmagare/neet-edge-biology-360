@@ -4969,6 +4969,9 @@ textarea:focus-visible {
       <div class="card"><div class="stathead">Saved mistakes</div><div class="statvalue" id="mistakeTotal">0</div><div class="statfoot">Active review queue</div></div>
       <div class="card"><div class="stathead">Incorrect</div><div class="statvalue" id="mistakeWrong">0</div><div class="statfoot">Wrong responses (−1)</div></div>
       <div class="card"><div class="stathead">Unanswered</div><div class="statvalue" id="mistakeBlank">0</div><div class="statfoot">Skipped questions (0)</div></div>
+      <div class="card"><div class="stathead">Due for revision</div><div class="statvalue" id="mistakeDue">0</div><div class="statfoot">Review now</div></div>
+      <div class="card"><div class="stathead">Upcoming</div><div class="statvalue" id="mistakeUpcoming">0</div><div class="statfoot">Scheduled later</div></div>
+      <div class="card"><div class="stathead">Mastered</div><div class="statvalue" id="mistakeMastered">0</div><div class="statfoot">Archived questions</div></div>
       <div class="card"><div class="stathead">Action</div><div style="margin-top:8px"><button class="btn sm-btn" id="reattemptMistakesBtn" disabled>Reattempt all →</button></div><div class="statfoot" style="margin-top:6px">Practice missed Qs</div></div>
     </div>
     <div class="card">
@@ -4978,6 +4981,8 @@ textarea:focus-visible {
           <button class="pill active" data-mfilter="all">All</button>
           <button class="pill" data-mfilter="wrong">Incorrect</button>
           <button class="pill" data-mfilter="blank">Unanswered</button>
+          <button class="pill" data-mfilter="due">Due now</button>
+          <button class="pill" data-mfilter="upcoming">Upcoming</button>
         </div>
       </div>
       <div id="mistakeList"></div>
@@ -5511,7 +5516,7 @@ textarea:focus-visible {
 <script src="frontend/config.js?v=20270102-supabase-config" defer></script>
 <script src="frontend/guest-session.js?v=20270102-guest-reset" defer></script>
 <script src="frontend/password-security.js?v=20270102-pbkdf2" defer></script>
-<script src="app.js?v=20270102-phase2-revision-v4" defer></script>
+<script src="app.js?v=20270102-phase2-complete-v5" defer></script>
 
 <style id="welcome-hero-card-final-v2">
 /* Rebuilt first dashboard card: clear hierarchy, no text/illustration collision */
