@@ -78,7 +78,10 @@ function init() {
 
   function selectedChapter() {
     const option = select.options[select.selectedIndex];
-    return (option?.textContent || "").replace(/^Chapter\s*\d+\s*[:.-]?\s*/i, "").trim();
+    return (option?.textContent || "")
+      .replace(/^\\s*✓\\s*/, "")
+      .replace(/^Class\\s+\\d+\\s*·\\s*Ch\\s*\\d+\\s*:\\s*/i, "")
+      .trim();
   }
 
   async function getPdfUrl() {
