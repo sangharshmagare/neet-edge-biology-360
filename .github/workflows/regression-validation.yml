@@ -30,6 +30,9 @@ jobs:
           npm run check
           node --check ../service-worker.js
           node -e "JSON.parse(require('node:fs').readFileSync('../manifest.json','utf8'))"
+      - name: Run question-bank structural validation
+        working-directory: frontend
+        run: npm run validate:question-bank
       - name: Run unit and regression tests
         working-directory: frontend
         run: npm test
