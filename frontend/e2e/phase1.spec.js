@@ -8,6 +8,7 @@ test("desktop dashboard opens Learning Hub and complete account controls", async
 
   await page.locator("#accountBtn").click();
   await expect(page.locator("#authBackdrop")).toHaveClass(/open/);
+  await page.locator('#authTabs [data-amode="login"]').click();
   await expect(page.locator("#authUsernameInput")).toBeVisible();
   await expect(page.locator("#authPasswordInput")).toBeVisible();
   await expect(page.locator("#authGoogleBtn")).toBeVisible();
@@ -32,6 +33,7 @@ test("mobile account modal stays inside a 390px viewport and OTP stays in-app", 
   await page.goto("/");
   await page.locator("#accountBtn").click();
   await expect(page.locator("#authBackdrop")).toHaveClass(/open/);
+  await page.locator('#authTabs [data-amode="login"]').click();
 
   const bounds = await page.locator("#authBackdrop .modal").evaluate(el => {
     const r = el.getBoundingClientRect();
