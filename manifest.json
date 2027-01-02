@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "NEET EDGE 2027 | BIOLOGY 360",
+  "short_name": "NEET EDGE",
+  "description": "NCERT-focused NEET UG 2027 Biology preparation.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08090f",
+  "theme_color": "#08090f",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
