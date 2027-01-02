@@ -4,19 +4,21 @@ import { readFileSync } from "node:fs";
 const reader = readFileSync(new URL("./ncert-storage.js", import.meta.url), "utf8");
 
 describe("NCERT in-app PDF reader", () => {
-  it("uses the signed URL first and falls back to Supabase Storage download", () => {
+  it("uses authenticated Storage download first and signed URL as a fallback", () => {
     expect(reader).toMatch(/createSignedUrl\(filename,3600\)/);
     expect(reader).toMatch(/bucket\.download\(filename\)/);
+    expect(reader.indexOf("bucket.download")).toBeLessThan(reader.indexOf("bucket.createSignedUrl"));
     expect(reader).toMatch(/return \{data:bytes\}/);
   });
 
   it("validates downloaded PDF bytes before passing them to PDF.js", () => {
-    expect(reader).toMatch(/new TextDecoder\(\)\.decode\(bytes\.subarray\(0,8\)\)/);
+    expect(reader).toMatch(/new TextDecoder\(\)\.decode\(bytes\.subarray\(0,1024\)\)/);
     expect(reader).toMatch(/getDocument\(\{data:source\.data,isEvalSupported:false\}\)/);
   });
 
   it("keeps opening and downloading inside the app without redirecting students", () => {
     expect(reader).toMatch(/loadPdfDocument\(source,pdfjs\)/);
+    expect(reader).toContain("ne-pdf-native-frame");
     expect(reader).toMatch(/const source=await getPdfSource\(\)/);
     expect(reader).not.toMatch(/window\.open\(/);
     expect(reader).not.toMatch(/target\s*=\s*["']_blank["']/);
