@@ -702,10 +702,13 @@
     });
   });
 
-  $("learningChapterSelect")?.addEventListener("change", () => {
-    const idx = Number($("learningChapterSelect").value);
-    if (!Number.isNaN(idx)) {
-      learningIndex = idx;
+  $("learningChapterSelect")?.addEventListener("change", (event) => {
+    // Resolve by stable chapter ID rather than the current filtered-list index.
+    const selectedId = Number(event.currentTarget.value);
+    const filtered = getFilteredLearningChapters();
+    const nextIndex = filtered.findIndex(ch => ch.id === selectedId);
+    if (nextIndex >= 0) {
+      learningIndex = nextIndex;
       renderLearning();
     }
   });
@@ -1020,6 +1023,7 @@ function renderLearning() {
     const filtered = getFilteredLearningChapters();
     const sel = $("learningChapterSelect");
     const list = $("learningChapterList");
+    if (!sel || !list) return;
     sel.replaceChildren();
     list.replaceChildren();
 
@@ -1042,11 +1046,11 @@ function renderLearning() {
 
     filtered.forEach((item, idx) => {
       const opt = document.createElement("option");
-      opt.value = String(idx);
+      opt.value = String(item.id);
       opt.textContent = `${chapterProgress[item.id] ? "✓ " : ""}Class ${item.cls} · Ch ${item.num}: ${item.name}`;
       sel.append(opt);
     });
-    sel.value = String(learningIndex);
+    sel.value = String(filtered[learningIndex].id);
     if ($("learningPosTag")) $("learningPosTag").textContent = `${learningIndex + 1} / ${filtered.length}`;
     if ($("learningPrevBtn")) $("learningPrevBtn").disabled = filtered.length <= 1;
     if ($("learningNextBtn")) $("learningNextBtn").disabled = filtered.length <= 1;
