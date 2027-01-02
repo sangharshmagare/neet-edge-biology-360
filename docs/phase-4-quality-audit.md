@@ -23,6 +23,9 @@ Phase 4 covers responsive/mobile quality, accessibility, runtime performance, au
 - The chart's decorative fill is hidden from assistive technology; the meaningful summary remains available in text.
 - Narrow mobile layouts keep seven daily columns at a readable minimum width and allow horizontal scrolling within the chart instead of compressing labels to tiny text.
 - Added regression tests for the weekly analytics calculation, accessibility semantics, narrow-screen chart sizing, owner-scoped cloud workspace access, service-worker network-only exclusions, and explicit OMR/rank-estimation limitations.
+- Fixed a guest-mode isolation bug: the app previously cleared the guest session marker before the Supabase restore routine ran, allowing a cached cloud session to replace a guest session after refresh. The app now preserves the guest marker, skips automatic cloud-session restoration while guest mode is active, and clears the guest URL/session marker only after an explicit local or cloud login.
+- Fixed PDF reader races when switching chapters or leaving the reader during an in-flight download. Stale documents are discarded and the newest selected chapter is opened; cancelled render cleanup can no longer delete a newer page-render task.
+- Added regression tests for guest/cloud session isolation and PDF reader race conditions.
 - Existing visible keyboard focus and reduced-motion styles were confirmed in the main/responsive CSS.
 
 ## Security review findings
@@ -40,14 +43,17 @@ Phase 4 covers responsive/mobile quality, accessibility, runtime performance, au
 
 - The old local username/password compatibility path remains in the large main app alongside Supabase Auth. LocalStorage is user-editable and must not be treated as a security boundary. Cloud accounts should use Supabase Auth.
 - Phone number metadata is user-editable and must never be used as proof of phone verification or for authorization. The main app's OTP flow calls `signInWithOtp` and `verifyOtp`; keep that verified flow as the only proof of phone ownership.
-- The live Supabase project was inspected directly: `ncert-pdfs` exists as a private bucket, allows only `application/pdf`, has a 70 MiB file limit, contains 32 PDF objects, and has two `storage.objects` SELECT policies (authenticated students and anon readers for signed-URL access). These bucket/policy migrations are present in the live migration history but their SQL files are missing from the Git repository, so a fresh environment cannot fully reproduce the live Storage setup from Git alone. The anon SELECT policy also means guest access must be considered intentionally public at the object-policy layer; do not treat the bucket as student-only private content.
+- The live Supabase project was inspected directly: `ncert-pdfs` is a private bucket, PDF-only, capped at 70 MiB, with 32 PDF objects and two SELECT policies (authenticated and anon guest readers). The three corresponding Storage migration files have now been restored to Git. The anon SELECT policy intentionally permits guest reads for this public textbook catalogue; the bucket is not student-only at the object-policy layer.
+- The live migration history still contains older registration/profile migrations whose original SQL files are not all represented in the repository. Keep the live migration history and repository migration set reconciled before rebuilding the database from scratch.
 - Supabase project settings (email confirmation, Google provider credentials, SMS provider/DLT setup, leaked-password protection, redirect allowlist, and Data API exposure) are external dashboard state and cannot be proven from repository files.
 - The profile schema's complete baseline migration is not in this repository snapshot. Review all deployed policies and grants, not only the three migrations tracked here.
 - Student workspaces are stored as one JSON snapshot per student. This is simple and owner-scoped, but large snapshots and concurrent writes may eventually need versioning, conflict handling, or normalized tables.
+- Supabase Auth currently reports two dashboard-level warnings: leaked-password protection is disabled, and email OTP length is below the recommended 8 digits. These settings are outside the checked-in frontend code and were not changed by this repository patch; enable leaked-password protection and raise email OTP length in Supabase Auth settings.
 
 ## Performance review
 
 - The primary `app.js` and `index.html` are unusually large, and NCERT data is embedded in a separate large JS payload. This increases initial parse/compile and memory costs on lower-end Android devices.
+- Supabase flagged three missing foreign-key indexes on `question_attempts(test_attempt_id)`, `question_attempts(user_id)`, and `test_attempts(user_id)`. These indexes were applied to the live project and added as a tracked migration. The advisor may label them unused until test-attempt rows accumulate.
 - Static scan found 80 `innerHTML` assignments in `app.js`, including dynamic templates. Several known question/NCERT paths use `escapeHtml`, and no `eval`/`new Function` usage was found, but there is no single centralized safe-rendering boundary. Keep user-entered text and third-party AI output out of raw HTML interpolation; continue a targeted XSS review of each dynamic template.
 - Chart.js and Three.js are loaded from external CDNs. Their availability is not guaranteed offline; the service worker only caches same-origin app-shell resources.
 - Three.js diagram animation loops need lifecycle cleanup when views change. Existing navigation calls `cleanup3DDiagrams()`, but long-session GPU/memory behaviour still requires device profiling.
@@ -77,12 +83,16 @@ Phase 4 covers responsive/mobile quality, accessibility, runtime performance, au
 ## Phase 4 exit checklist
 
 - [x] Source-level architecture and security review recorded.
+- [x] Guest-session refresh isolation bug fixed.
+- [x] PDF reader chapter-switch/render race fixes added.
+- [x] Three foreign-key indexes applied and migration tracked.
 - [x] Weekly activity semantics and screen-reader labels added.
 - [x] Seven-day activity chart mobile readability improved.
 - [x] Phase 4 regression tests added.
-- [x] Latest main-branch CI, including the Phase 4 regression tests, passes for commit `392337485b00be6b6816909ffa2d2282a52bcbb3`.
-- [x] GitHub Pages deployment succeeded for commit `392337485b00be6b6816909ffa2d2282a52bcbb3`.
+- [x] Baseline main-branch CI passed for commit `392337485b00be6b6816909ffa2d2282a52bcbb3`; the latest guest/PDF follow-up changes are awaiting a fresh CI run.
+- [x] Baseline GitHub Pages deployment succeeded for commit `392337485b00be6b6816909ffa2d2282a52bcbb3`; the latest follow-up deployment is awaiting verification.
 - [ ] Real Android/tablet keyboard, contrast, PDF and offline/reconnect checks pass.
-- [x] Live Supabase `ncert-pdfs` bucket, object count, MIME/size limits, and SELECT policies verified; migration-file drift remains to be reconciled.
+- [x] Live Supabase `ncert-pdfs` bucket, object count, MIME/size limits, and SELECT policies verified; the three Storage migration files are now tracked.
+- [ ] Supabase Auth dashboard warnings (leaked-password protection and email OTP length) corrected.
 
 Phase 4 is not release-complete until the unchecked external verification items are evidenced. Do not infer them from a successful source test.
