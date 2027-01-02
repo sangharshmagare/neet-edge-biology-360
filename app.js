@@ -9715,7 +9715,7 @@ function renderLearning() {
             "| Institute | General (UR) Safe Score | OBC / EWS | SC / ST |\n" +
             "| --- | --- | --- | --- |\n" +
             "| **AIIMS New Delhi** | **710 – 720** (AIR < 50) | **705+** | **675+ / 660+** |\n" +
-            "| **AIIMS Jodhpur / Bhubaneswar / Bhopal / Rishikesh** | **695 – 705+** (AIR < 800) | **690+** | **645+ / 615+** |\n" +
+            "| **AIIMS Jodhpur / Bhubaneswar / Bhopal / Rishikesh** | **695 – 705+** (AIR < 800) | **720/720** | **645+ / 615+** |\n" +
             "| **AIIMS Nagpur / Patna / Raipur** | **685 – 700+** (AIR < 1,500) | **680+** | **635+ / 605+** |\n" +
             "| **Newer AIIMS (Bibinagar, Kalyani, Guwahati, Jammu, etc.)** | **670 – 685+** (AIR < 4,500) | **665+** | **605+ / 570+** |\n" +
             "- Ask about any specific AIIMS (e.g., *AIIMS Nagpur*) or Maharashtra GMCs (*KEM Mumbai*, *BJMC Pune*, *GMC Sambhajinagar*) for details.",
