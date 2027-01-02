@@ -3815,6 +3815,27 @@ textarea:focus-visible {
   }
 }
 
+
+/* NCERT tab is intentionally a focused PDF-only workspace. */
+.ncert-legacy-hooks{display:none!important}
+#ncert .ncert-pdf-library-card{width:100%;max-width:1120px;margin:14px auto 0;padding:clamp(12px,2.2vw,24px);overflow:hidden}
+#ncert .ne-pdf-panel{width:100%;max-width:100%;margin:0;padding:clamp(12px,2vw,22px)}
+#ncert .ne-pdf-panel .ne-head{align-items:flex-start}
+#ncert .ne-pdf-panel .ne-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center}
+#ncert .ne-pdf-panel select{width:100%;min-width:0}
+#ncert .ne-pdf-wrap{width:100%;max-height:78svh;overflow:auto;overscroll-behavior:contain;padding:clamp(4px,1vw,12px)}
+#ncert .ne-pdf-wrap canvas{width:auto;max-width:100%;height:auto;object-fit:contain}
+#ncert .ne-pdf-frame{width:100%;height:78svh;min-height:420px;max-height:1000px;display:none;background:#fff}
+@media(max-width:640px){
+ #ncert .ncert-pdf-library-card{padding:10px;border-radius:14px}
+ #ncert .ne-pdf-panel{padding:12px;border-radius:13px}
+ #ncert .ne-pdf-panel .ne-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #ncert .ne-pdf-panel .ne-actions select{grid-column:1/-1}
+ #ncert .ne-pdf-panel .ne-actions button{width:100%;min-width:0;padding:9px 6px;font-size:11px}
+ #ncert .ne-pdf-wrap{max-height:72svh;padding:4px}
+ #ncert .ne-pdf-frame{height:72svh;min-height:360px}
+}
+
 </style>
 <style id="reference-hero-mobile-spacing-fix">
 /* Hero artwork visibility + breathing room for the two primary actions */
@@ -4736,63 +4757,36 @@ textarea:focus-visible {
     </div>
   </section>
 
-  <!-- NCERT BOOKS & CHAPTER LIBRARY -->
+  <!-- NCERT PDF-ONLY LIBRARY -->
   <section class="page" id="ncert">
-    <h2 class="page-title">NCERT Biology — Embedded Highlighted Reader</h2>
-    <p class="sub">Official NCERT Biology chapter library for 2026–27. Open all 32 chapter PDFs inside NEET EDGE, alongside the highlighted reader, diagrams, NEET PYQ analysis and revision notes.</p>
-
-    <div class="books-grid">
-      <div class="book-card">
-        <div class="book-cover c11"><small>NCERT</small><b>BIO<br>XI</b><small>19/19 Full</small></div>
-        <div class="book-info">
-          <h3>Class 11 Biology — Full Highlighted NCERT</h3>
-          <p>Units 1 to 5 · All 19 chapters embedded with line-by-line NEET PYQ highlights, detailed chapter analysis &amp; revision notes.</p>
-          <div class="item-actions">
-            <button class="btn sm-btn" id="readBook11Btn">Open Highlighted NCERT</button>
-            <button class="ghost sm-btn" id="filterBook11Btn">Show 19 Chapters</button>
-          </div>
-        </div>
-      </div>
-      <div class="book-card">
-        <div class="book-cover c12"><small>NCERT</small><b>BIO<br>XII</b><small>11/13 Full</small></div>
-        <div class="book-info">
-          <h3>Class 12 Biology — Full Highlighted NCERT</h3>
-          <p>Units 6 to 10 · 11 full NCERT chapters embedded + all 13 chapters with detailed analysis, PYQ highlights &amp; revision notes.</p>
-          <div class="item-actions">
-            <button class="btn sm-btn" id="readBook12Btn">Open Highlighted NCERT</button>
-            <button class="ghost sm-btn" id="filterBook12Btn">Show 13 Chapters</button>
-          </div>
-        </div>
-      </div>
+    <h2 class="page-title">NCERT Biology PDFs</h2>
+    <p class="sub">Class 11 &amp; Class 12 chapter PDFs. Select a chapter and read it here.</p>
+    <div class="card ncert-pdf-library-card" id="ncertPdfLibraryCard">
+      <div id="chapterList" class="chapter-library" hidden></div>
     </div>
 
-    <div class="card" id="ncertInlineReaderCard" hidden style="margin-bottom:16px">
-      <div class="ncert-reader-shell">
-        <div class="head" style="margin-bottom:0">
-          <div>
-            <h3 id="ncertReaderTitle" style="margin:0 0 4px">NCERT Highlighted Reader</h3>
-            <span id="ncertReaderBadge" class="ncert-status-pill">Embedded NCERT</span>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <select id="ncertReaderChapterSelect" class="input-field" style="padding:6px 10px;font-size:12px" aria-label="Switch NCERT chapter"></select>
-            <button class="ghost sm-btn" id="ncertReaderCloseBtn">Close Reader</button>
-          </div>
+    <!-- Hidden legacy hooks retained for app.js compatibility. -->
+    <div class="ncert-legacy-hooks" aria-hidden="true">
+      <select id="ncertReaderChapterSelect" aria-label="NCERT chapter"></select>
+      <button id="readBook11Btn" type="button"></button>
+      <button id="readBook12Btn" type="button"></button>
+      <button id="filterBook11Btn" type="button"></button>
+      <button id="filterBook12Btn" type="button"></button>
+      <input id="chapterSearch" type="search">
+      <div id="ncertFilterPills"></div>
+      <div class="card" id="ncertInlineReaderCard" hidden>
+        <h3 id="ncertReaderTitle"></h3>
+        <span id="ncertReaderBadge"></span>
+        <button id="ncertReaderCloseBtn" type="button"></button>
+        <div id="ncertReaderTabs">
+          <button class="ncert-tab" data-ntab="text" type="button"></button>
+          <button class="ncert-tab" data-ntab="diagrams" type="button"></button>
+          <button class="ncert-tab" data-ntab="analysis" type="button"></button>
+          <button class="ncert-tab" data-ntab="pyqs" type="button"></button>
+          <button class="ncert-tab" data-ntab="notes" type="button"></button>
         </div>
-
-        <div class="ncert-tabs" id="ncertReaderTabs" role="tablist">
-          <button class="ncert-tab active" data-ntab="text">Highlighted NCERT</button>
-          <button class="ncert-tab" data-ntab="diagrams">Diagrams</button>
-          <button class="ncert-tab" data-ntab="analysis">Detailed Analysis</button>
-          <button class="ncert-tab" data-ntab="pyqs">PYQs Mentioned</button>
-          <button class="ncert-tab" data-ntab="notes">Revision Notes</button>
-        </div>
-
         <div id="ncertReaderBody"></div>
       </div>
-    </div>
-
-    <div id="chapterList" class="chapter-library"></div>
-      <p class="note">All 32 NCERT Biology chapter PDFs are available in the secure in-page PDF library below. PDFs open inside NEET EDGE; no separate website tab is needed.</p>
     </div>
   </section>
 
