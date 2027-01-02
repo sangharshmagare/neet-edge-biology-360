@@ -91,3 +91,19 @@ test("NCERT tab opens and renders a stored PDF inside the app", async ({ page })
   await expect(page).toHaveURL("http://127.0.0.1:4173/");
 });
 
+test("all primary sidebar tabs open without page errors", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/");
+  const tabs = ["dashboard", "learning", "ncert", "practice", "mock", "mistakes", "performance", "simulator"];
+
+  for (const tab of tabs) {
+    const trigger = page.locator(`.side-nav [data-page="${tab}"]`).first();
+    await expect(trigger, `sidebar trigger for ${tab}`).toBeVisible();
+    await trigger.click();
+    await expect(page.locator(`#${tab}`), `page panel for ${tab}`).toHaveClass(/active/, { timeout: 15_000 });
+    await expect(page.locator(`#${tab}`)).toBeVisible();
+  }
+
+  expect(pageErrors, "uncaught browser errors while opening primary tabs").toEqual([]);
+});
