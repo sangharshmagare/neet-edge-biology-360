@@ -58,7 +58,7 @@ const CHAPTER_CATALOG = [{"cls":"11","num":1,"name":"The Living World"},{"cls":"
 const style = document.createElement("style");
 style.textContent = `
 #ncert .ncert-pdf-library-card{width:100%;max-width:1180px;margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none}
-.ne-pdf-panel.ne-pdf-fullscreen{position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#0b0e18!important}
+.ne-pdf-panel.ne-pdf-fullscreen{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;z-index:2147483000!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#0b0e18!important}
 .ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-head,.ne-pdf-panel.ne-pdf-fullscreen>.ne-pdf-switch,.ne-pdf-panel.ne-pdf-fullscreen>.ne-pdf-search,.ne-pdf-panel.ne-pdf-fullscreen>.ne-pdf-list-head,.ne-pdf-panel.ne-pdf-fullscreen>.ne-pdf-grid{display:none!important}
 .ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-reader{display:flex!important;flex:1!important;min-height:0!important;flex-direction:column!important;margin:0!important;padding:8px!important;border:0!important;overflow:hidden!important}
 .ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-reader-head{position:relative;z-index:3;flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:9px;margin:0;padding:8px 10px 10px;background:#111421;border-bottom:1px solid #30334a}
@@ -128,16 +128,13 @@ function loadPdfJs(){
       {entry:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs",worker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs"},
       {entry:"https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.mjs",worker:"https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.mjs"},
       {entry:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.mjs",worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.mjs"},
-      {entry:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",worker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"}
+      {entry:"https://esm.sh/pdfjs-dist@3.11.174/build/pdf.js?bundle",worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}
     ];
     const failures=[];
     for(const build of builds){
       try{
-        let pdfjs;
-        if(build.entry.endsWith(".js")){
-          const mod=await import("https://esm.sh/pdfjs-dist@3.11.174/build/pdf.js?bundle");
-          pdfjs=mod.default||mod;
-        }else pdfjs=await import(build.entry);
+        const mod=await import(build.entry);
+        const pdfjs=mod.getDocument?mod:(mod.default||mod);
         if(!pdfjs?.getDocument)throw new Error("PDF.js loaded without getDocument().");
         pdfjs.GlobalWorkerOptions.workerSrc=build.worker;
         return pdfjs;
@@ -167,8 +164,28 @@ function createReader(host, sourceSelect, title){
   const rendered=new Map(),tasks=new Map(),pageShells=new Map(),classButtons=[...panel.querySelectorAll("[data-class]")];
   function chapterInfo(option){const m=(option.textContent||"").match(/^Class\s+(11|12)\s*·\s*Ch\s*(\d+)\s*:\s*(.*)$/i);return m?{cls:m[1],num:m[2],name:m[3].trim()}:null;}
   function setStatus(message,state){status.textContent=message;status.dataset.state=state||"";}
-  function leaveFullscreen(){panel.classList.remove("ne-pdf-fullscreen");panel.querySelector("[data-back]").hidden=true;document.body.classList.remove("ne-pdf-lock");}
-  function enterFullscreen(){panel.classList.add("ne-pdf-fullscreen");panel.querySelector("[data-back]").hidden=false;document.body.classList.add("ne-pdf-lock");}
+  let fsAnchor=null;
+  function leaveFullscreen(){
+    panel.classList.remove("ne-pdf-fullscreen");
+    const backBtn=panel.querySelector("[data-back]");
+    if(backBtn)backBtn.hidden=true;
+    document.body.classList.remove("ne-pdf-lock");
+    if(fsAnchor&&fsAnchor.parentNode){fsAnchor.parentNode.insertBefore(panel,fsAnchor);fsAnchor.remove();fsAnchor=null;}
+  }
+  function enterFullscreen(){
+    if(panel.parentElement!==document.body){
+      fsAnchor=document.createComment("ne-pdf-anchor");
+      panel.parentNode?.insertBefore(fsAnchor,panel);
+      document.body.appendChild(panel);
+    }
+    panel.classList.add("ne-pdf-fullscreen");
+    const backBtn=panel.querySelector("[data-back]");
+    if(backBtn)backBtn.hidden=false;
+    document.body.classList.add("ne-pdf-lock");
+  }
+  window.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("ne-pdf-fullscreen"))leaveFullscreen();});
+  window.addEventListener("popstate",()=>{if(panel.classList.contains("ne-pdf-fullscreen"))leaveFullscreen();});
+  window.addEventListener("pagehide",()=>{document.body.classList.remove("ne-pdf-lock");});
   function goToPage(next,behavior="smooth"){if(!doc)return;pageNo=Math.max(1,Math.min(doc.numPages,next));pageShells.get(pageNo)?.scrollIntoView({behavior,block:"start"});updatePageControls();}
   function stopDocument(){
     leaveFullscreen();
