@@ -198,7 +198,7 @@ function createReader(host, sourceSelect, title){
     panel.querySelector("[data-page-total]").textContent=String(doc?.numPages||0);
   }
   async function renderPage(number){
-    if(!doc||!observer)return;
+    if(!doc)return;
     const shell=pageShells.get(number),canvas=shell?.querySelector("canvas");
     if(!canvas||rendered.has(number)||tasks.has(number))return;
     const generation=renderGeneration,currentDoc=doc;
@@ -278,10 +278,11 @@ function createReader(host, sourceSelect, title){
         const error=document.createElement("small");error.className="ne-pdf-page-error";error.textContent="";
         shell.append(canvas,error);pagesHost.append(shell);pageShells.set(n,shell);
       }
-      updatePageControls();observePages();
+      updatePageControls();
       pageShells.get(1)?.scrollIntoView({block:"start",behavior:"auto"});
       await renderPage(1);
       if(!rendered.has(1))throw Error("The first page could not be rendered. Check PDF access and connection.");
+      observePages();
       renderPage(2);
       setStatus(doc.numPages+" pages ready. Swipe left for next page and right for previous page.","success");
     }catch(error){
