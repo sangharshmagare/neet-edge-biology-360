@@ -59,6 +59,25 @@ style.textContent = `
 .ne-pdf-frame{display:none;width:100%;height:68vh;min-height:420px;border:0;border-radius:8px;background:#fff}
 .ne-pdf-status[data-state="error"]{color:#ff9aa8}
 .ne-pdf-status[data-state="success"]{color:#8be0b0}
+#ncert.ncert-pdf-only-page{padding-top:0}
+#ncert.ncert-pdf-only-page>.page-title,#ncert.ncert-pdf-only-page>.sub{display:none}
+#ncertPdfLibraryCard{width:100%;max-width:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+.ne-pdf-panel.ne-pdf-only{width:100%;max-width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.ne-pdf-panel.ne-pdf-only>.ne-head{display:none}
+.ne-pdf-panel.ne-pdf-only .ne-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin:0 0 12px}
+.ne-pdf-panel.ne-pdf-only .ne-actions select{width:100%;min-width:0;min-height:46px}
+.ne-pdf-panel.ne-pdf-only .ne-actions button{min-height:46px}
+.ne-pdf-panel.ne-pdf-only .ne-pdf-status{margin:8px 2px 12px}
+.ne-pdf-panel.ne-pdf-only .ne-pdf-wrap{width:100%;max-height:calc(100dvh - 190px);min-height:0;margin:0;padding:8px;overflow:auto}
+.ne-pdf-panel.ne-pdf-only .ne-pdf-wrap canvas{width:auto;max-width:100%;height:auto;object-fit:contain}
+.ne-pdf-panel.ne-pdf-only .ne-pdf-frame{width:100%;height:calc(100dvh - 210px);min-height:420px;max-height:1100px;aspect-ratio:1 / 1.414}
+.ne-pdf-panel.ne-pdf-only .ne-pdf-nav{position:sticky;bottom:0;padding:8px;background:#252638}
+@media(max-width:600px){
+ .ne-pdf-panel.ne-pdf-only .ne-actions{grid-template-columns:1fr 1fr}
+ .ne-pdf-panel.ne-pdf-only .ne-actions select{grid-column:1/-1}
+ .ne-pdf-panel.ne-pdf-only .ne-pdf-wrap{max-height:calc(100dvh - 205px);padding:5px}
+ .ne-pdf-panel.ne-pdf-only .ne-pdf-frame{height:calc(100dvh - 220px);min-height:360px}
+}
 @media(max-width:600px){.ne-pdf-frame{height:65vh;min-height:360px}}
 .ne-pdf-nav{justify-content:center;margin-top:10px}.ne-pdf-nav span{min-width:90px;text-align:center;color:#c8c2dc;font-size:11px}
 @media(max-width:600px){.ne-pdf-panel{padding:12px}.ne-pdf-panel select{width:100%}.ne-pdf-wrap{max-height:65vh}}
@@ -73,7 +92,7 @@ function loadPdfJs(){
 function cleanChapter(label){return (label||"").replace(/^\s*✓\s*/,"").replace(/^Class\s+\d+\s*·\s*Ch\s*\d+\s*:\s*/i,"").trim();}
 function createReader(host, sourceSelect, title){
   if(!host || host.querySelector(":scope > .ne-pdf-panel")) return;
-  const panel=document.createElement("section");panel.className="ne-pdf-panel";
+  const panel=document.createElement("section");panel.className="ne-pdf-panel"+(title.startsWith("NCERT")?" ne-pdf-only":"");
   panel.innerHTML=`<div class="ne-head"><div><h3>${title}</h3><p>19 chapter PDFs available now · Remaining PDFs will appear after upload</p></div><span class="tag">19 PDFs</span></div>
   <div class="ne-actions"><select aria-label="Select NCERT PDF chapter"></select><button type="button" data-open>Open PDF</button><button type="button" data-download>Download</button><button type="button" data-close>Close</button></div>
   <div class="ne-pdf-status" role="status" aria-live="polite">Choose a chapter. 19 PDFs are available; 13 are pending upload.</div>
@@ -83,7 +102,7 @@ function createReader(host, sourceSelect, title){
   let doc=null,pageNo=1,renderTask=null,busy=false,activeUrl="";
   function sync(){const prior=pick.value;pick.replaceChildren();[...(sourceSelect?.options||[])].forEach(o=>{const name=cleanChapter(o.textContent);if(!PDFS[name])return;const available=AVAILABLE_PDFS.has(PDFS[name]);const op=document.createElement("option");op.value=name;op.textContent=o.textContent.trim()+(available?"":" · PDF pending upload");op.disabled=!available;pick.append(op);});if(PDFS[prior]&&AVAILABLE_PDFS.has(PDFS[prior]))pick.value=prior;if(!pick.value){const first=[...pick.options].findIndex(o=>!o.disabled);if(first>=0)pick.selectedIndex=first;}if(!pick.options.length)status.textContent="Chapter list is loading. Wait a moment and reopen this tab."; }
   async function getUrl(){const filename=PDFS[pick.value];if(!filename)throw Error("No PDF is mapped to this chapter.");if(!AVAILABLE_PDFS.has(filename))throw Error("This chapter PDF is not uploaded yet. The built-in NCERT chapter reader remains available above.");return PDF_SOURCE_BASE+encodeURIComponent(filename);}
-  async function draw(){if(!doc)return;if(renderTask){try{renderTask.cancel();}catch{}}const page=await doc.getPage(pageNo);const base=page.getViewport({scale:1});const width=Math.max(260,Math.min((wrap.clientWidth||innerWidth)-18,1000));const scale=Math.min(1.8,width/base.width)*Math.min(devicePixelRatio||1,1.5);const vp=page.getViewport({scale});canvas.width=Math.floor(vp.width);canvas.height=Math.floor(vp.height);canvas.style.width=Math.floor(vp.width)+"px";canvas.style.height=Math.floor(vp.height)+"px";renderTask=page.render({canvasContext:ctx,viewport:vp});await renderTask.promise;panel.querySelector(".ne-pdf-nav span").textContent=`Page ${pageNo} / ${doc.numPages}`;panel.querySelector("[data-prev]").disabled=pageNo<=1;panel.querySelector("[data-next]").disabled=pageNo>=doc.numPages;}
+  async function draw(){if(!doc)return;if(renderTask){try{renderTask.cancel();}catch{}}const page=await doc.getPage(pageNo);const base=page.getViewport({scale:1});const width=Math.max(260,Math.min((wrap.clientWidth||innerWidth)-18,1000));const cssScale=Math.min(1.8,width/base.width);const cssViewport=page.getViewport({scale:cssScale});const renderScale=cssScale*Math.min(devicePixelRatio||1,1.5);const renderViewport=page.getViewport({scale:renderScale});canvas.width=Math.floor(renderViewport.width);canvas.height=Math.floor(renderViewport.height);canvas.style.width=Math.floor(cssViewport.width)+"px";canvas.style.height=Math.floor(cssViewport.height)+"px";renderTask=page.render({canvasContext:ctx,viewport:renderViewport});await renderTask.promise;panel.querySelector(".ne-pdf-nav span").textContent=`Page ${pageNo} / ${doc.numPages}`;panel.querySelector("[data-prev]").disabled=pageNo<=1;panel.querySelector("[data-next]").disabled=pageNo>=doc.numPages;}
   panel.querySelector("[data-open]").addEventListener("click",async()=>{if(busy)return;busy=true;panel.querySelector("[data-open]").disabled=true;status.dataset.state="";status.textContent="Loading chapter PDF…";activeUrl="";try{doc?.destroy?.();doc=null;activeUrl=await getUrl();frame.removeAttribute("src");frame.style.display="none";canvas.style.display="block";const pdfjs=await loadPdfJs();doc=await pdfjs.getDocument({url:activeUrl,disableRange:true,disableStream:true}).promise;pageNo=1;wrap.style.display="block";await draw();status.dataset.state="success";status.textContent="PDF opened inside NEET EDGE. Use Previous / Next to read.";}catch(e){doc?.destroy?.();doc=null;if(activeUrl){canvas.style.display="none";panel.querySelector(".ne-pdf-nav").style.display="none";frame.style.display="block";frame.src=activeUrl;wrap.style.display="block";status.dataset.state="success";status.textContent="Opening chapter in the built-in PDF viewer…";}else{wrap.style.display="none";status.dataset.state="error";status.textContent="PDF open failed: "+(e?.message||"Unknown error");}}finally{busy=false;panel.querySelector("[data-open]").disabled=false;}});
   panel.querySelector("[data-download]").addEventListener("click",async()=>{try{status.textContent="Preparing download…";const response=await fetch(await getUrl());if(!response.ok)throw Error("Download HTTP "+response.status);const blob=await response.blob();const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=pick.value.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);status.textContent="Download started."; }catch(e){status.textContent="Download failed: "+e.message;}});
   panel.querySelector("[data-close]").addEventListener("click",()=>{try{renderTask?.cancel();}catch{}doc?.destroy?.();doc=null;activeUrl="";frame.removeAttribute("src");frame.style.display="none";canvas.style.display="block";panel.querySelector(".ne-pdf-nav").style.display="";wrap.style.display="none";status.dataset.state="";status.textContent="Reader closed.";});
