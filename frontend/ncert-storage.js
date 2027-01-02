@@ -406,7 +406,19 @@ function createReader(host, sourceSelect, title){
         setStatus("PDF opened in the device built-in reader. PDF.js was unavailable.","success");
         return;
       }
-      const loadedDoc=await loadPdfDocument(source,pdfjs);
+      let loadedDoc=null;
+      try{loadedDoc=await loadPdfDocument(source,pdfjs);}catch(readerError){
+        const pdfBlob=source.data?new Blob([source.data],{type:"application/pdf"}):null;
+        const frameUrl=source.url||(pdfBlob?(activePdfObjectUrl=URL.createObjectURL(pdfBlob)):null);
+        if(!frameUrl)throw readerError;
+        const frame=document.createElement("iframe");frame.className="ne-pdf-native-frame";
+        frame.title="NCERT PDF: "+openingName;frame.src=frameUrl;
+        frame.style.cssText="display:block;width:100%;height:calc(100dvh - 220px);min-height:420px;border:0;border-radius:9px;background:#fff";
+        pagesHost.replaceChildren(frame);
+        const nav=wrap.querySelector(".ne-pdf-nav");if(nav)nav.style.display="none";
+        setStatus("PDF opened in the device built-in reader. Advanced reader fallback was used.","success");
+        return;
+      }
       if(openingGeneration!==selectionGeneration||openingName!==selectedName){try{await loadedDoc.destroy();}catch{}return;}
       doc=loadedDoc;
       const saved=(()=>{try{return JSON.parse(localStorage.getItem(progressKey())||"null");}catch{return null;}})();
