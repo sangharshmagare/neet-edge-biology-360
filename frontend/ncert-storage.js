@@ -126,6 +126,7 @@ function loadPdfJs(){
   if(!pdfjsPromise) pdfjsPromise=(async()=>{
     const builds=[
       {entry:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs",worker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs"},
+      {entry:"https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.mjs",worker:"https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.mjs"},
       {entry:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.mjs",worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.mjs"},
       {entry:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",worker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"}
     ];
@@ -134,7 +135,7 @@ function loadPdfJs(){
       try{
         let pdfjs;
         if(build.entry.endsWith(".js")){
-          const mod=await import("https://esm.sh/pdfjs-dist@3.11.174/build/pdf.js");
+          const mod=await import("https://esm.sh/pdfjs-dist@3.11.174/build/pdf.js?bundle");
           pdfjs=mod.default||mod;
         }else pdfjs=await import(build.entry);
         if(!pdfjs?.getDocument)throw new Error("PDF.js loaded without getDocument().");
@@ -345,6 +346,7 @@ function createReader(host, sourceSelect, title){
         url,
         rangeChunkSize:65536,
         disableAutoFetch:false,
+        stopAtErrors:false,
         disableStream:false,
         isEvalSupported:false
       });
@@ -359,7 +361,7 @@ function createReader(host, sourceSelect, title){
       streamingError=error;
       setStatus("Stream reader failed. Switching to direct PDF loading…");
     }
-    const response=await fetch(url,{method:"GET",cache:"no-store",credentials:"omit"});
+    const response=await fetch(url,{method:"GET",cache:"no-store",credentials:"omit",headers:{Accept:"application/pdf,application/octet-stream;q=0.9,*/*;q=0.8"}});
     if(!response.ok)throw Error("PDF download returned HTTP "+response.status+" after stream error: "+(streamingError?.message||"unknown")+". Verify the Supabase Storage object and read policy.");
     const type=(response.headers.get("content-type")||"").toLowerCase();
     if(type&&!type.includes("pdf")&&!type.includes("octet-stream"))throw Error("Storage returned "+type+" instead of a PDF.");
@@ -370,7 +372,7 @@ function createReader(host, sourceSelect, title){
     if(!signature.includes("%PDF-"))throw Error("The downloaded file does not contain a valid PDF header.");
     setStatus("PDF downloaded · preparing pages…");
     try{
-      const task=pdfjs.getDocument({data:bytes,isEvalSupported:false});
+      const task=pdfjs.getDocument({data:bytes,isEvalSupported:false,disableFontFace:false,stopAtErrors:false});
       return await task.promise;
     }catch(parseError){
       throw Error("PDF.js could not parse the file. Stream: "+(streamingError?.message||"failed")+"; direct load: "+(parseError?.message||"failed"));
