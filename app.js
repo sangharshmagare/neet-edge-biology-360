@@ -679,8 +679,11 @@
         headerSessionSecs++;
         if (headerSessionSecs % 60 === 0) {
           totalStudyMinutes++;
-          const dayKey = new Date().toLocaleDateString("en-CA");
+          const today = new Date();
+          const dayKey = [today.getFullYear(), String(today.getMonth()+1).padStart(2,"0"), String(today.getDate()).padStart(2,"0")].join("-");
           studyByDay[dayKey] = (Number(studyByDay[dayKey]) || 0) + 1;
+          const cutoff = new Date(today); cutoff.setDate(cutoff.getDate()-30);
+          Object.keys(studyByDay).forEach(key => { if (key < [cutoff.getFullYear(), String(cutoff.getMonth()+1).padStart(2,"0"), String(cutoff.getDate()).padStart(2,"0")].join("-")) delete studyByDay[key]; });
           saveStore(KEYS.studyMins, totalStudyMinutes);
           saveStore(KEYS.studyByDay, studyByDay);
         }
