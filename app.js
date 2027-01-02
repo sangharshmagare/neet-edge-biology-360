@@ -1570,7 +1570,7 @@ function renderLearning() {
             id: q.id, cls: q.cls, chapter: q.chapter, year: q.year, type: q.type,
             question: q.question, options: q.options, selected: null,
             correct: q.correct, explanation: q.explanation,
-            timeSec: tSec, unanswered: true, savedAt: Date.now()
+            timeSec: tSec, unanswered: true, savedAt: Date.now(), reviewCount: 0, intervalDays: 1, nextReviewAt: Date.now() + 24 * 60 * 60 * 1000
           });
         } else if (chosen === q.correct) {
           correct++;
@@ -1584,7 +1584,7 @@ function renderLearning() {
             id: q.id, cls: q.cls, chapter: q.chapter, year: q.year, type: q.type,
             question: q.question, options: q.options, selected: chosen,
             correct: q.correct, explanation: q.explanation,
-            timeSec: tSec, unanswered: false, savedAt: Date.now()
+            timeSec: tSec, unanswered: false, savedAt: Date.now(), reviewCount: 0, intervalDays: 1, nextReviewAt: Date.now() + 24 * 60 * 60 * 1000
           });
         }
       });
@@ -2530,8 +2530,13 @@ function renderLearning() {
       const ans = document.createElement("small");
       const timeTxt = m.timeSec ? ` · Time spent: ${m.timeSec}s` : "";
       ans.textContent = `Your answer: ${m.selected || "Unanswered"} · Correct: ${m.correct}${timeTxt}`;
+      const schedule = document.createElement("small");
+      const dueAt = Number(m.nextReviewAt) || Number(m.savedAt) + 86400000;
+      const dueNow = dueAt <= Date.now();
+      schedule.className = "mistake-review-due";
+      schedule.textContent = `Revision: ${dueNow ? "Due now" : "Due " + new Date(dueAt).toLocaleDateString()} · Interval: ${Math.max(1, Number(m.intervalDays) || 1)} day(s) · Reviews: ${Number(m.reviewCount) || 0}`;
       const proofEl = buildNcertProofElement(m, m.selected);
-      body.append(b, qEl, ans, proofEl);
+      body.append(b, qEl, ans, schedule, proofEl);
 
       const actions = document.createElement("div");
       actions.className = "item-actions";
@@ -2541,16 +2546,32 @@ function renderLearning() {
 
       const resolveBtn = document.createElement("button");
       resolveBtn.className = "ghost sm-btn";
-      resolveBtn.textContent = "Mark mastered";
+      resolveBtn.textContent = "Reviewed";
       resolveBtn.addEventListener("click", () => {
-        savedMistakes = savedMistakes.filter(x => x.id !== m.id);
+        const item = savedMistakes.find(x => x.id === m.id);
+        if (!item) return;
+        const nextCount = (Number(item.reviewCount) || 0) + 1;
+        const nextInterval = nextCount === 1 ? 2 : nextCount === 2 ? 4 : nextCount === 3 ? 7 : Math.min(30, (Number(item.intervalDays) || 1) * 2);
+        item.reviewCount = nextCount;
+        item.intervalDays = nextInterval;
+        item.lastReviewedAt = Date.now();
+        item.nextReviewAt = Date.now() + nextInterval * 86400000;
         saveStore(KEYS.mistakes, savedMistakes);
-        
         refreshAnalytics();
-        showToast("Removed from Mistake Bank.");
+        showToast(`Revision logged. Next review in ${nextInterval} days.`);
       });
 
-      actions.append(tag, resolveBtn);
+      const masterBtn = document.createElement("button");
+      masterBtn.className = "ghost sm-btn";
+      masterBtn.textContent = "Mastered";
+      masterBtn.addEventListener("click", () => {
+        savedMistakes = savedMistakes.filter(x => x.id !== m.id);
+        saveStore(KEYS.mistakes, savedMistakes);
+        refreshAnalytics();
+        showToast("Marked as mastered.");
+      });
+
+      actions.append(tag, resolveBtn, masterBtn);
       row.append(icon, body, actions);
       list.append(row);
     });
@@ -2651,10 +2672,12 @@ function renderLearning() {
     if (!savedMistakes.length) {
       revQ.innerHTML = '<div class="empty-state">Your revision queue is clear.</div>';
     } else {
-      savedMistakes.slice(0, 5).forEach(m => {
+      const dueMistakes = [...savedMistakes].sort((a,b) => (Number(a.nextReviewAt) || Number(a.savedAt) || 0) - (Number(b.nextReviewAt) || Number(b.savedAt) || 0));
+      dueMistakes.slice(0, 5).forEach(m => {
         const row = document.createElement("div");
         row.className = "task";
-        row.innerHTML = `<span class="dot"></span><div class="tasktext"><b>${m.chapter}</b><small>${m.unanswered ? "Reattempt skipped question" : "Review incorrect answer"}</small></div><span class="tag ${m.unanswered ? "amber" : "red"}">${m.unanswered ? "Skipped" : "Review"}</span>`;
+        const due = (Number(m.nextReviewAt) || Number(m.savedAt) + 86400000) <= Date.now();
+        row.innerHTML = `<span class="dot"></span><div class="tasktext"><b>${m.chapter}</b><small>${m.unanswered ? "Reattempt skipped question" : "Review incorrect answer"} · ${due ? "Due now" : "Upcoming"}</small></div><span class="tag ${due ? "red" : "amber"}">${due ? "Due" : "Scheduled"}</span>`;
         revQ.append(row);
       });
     }
