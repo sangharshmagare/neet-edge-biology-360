@@ -5018,6 +5018,21 @@ textarea:focus-visible {
         <div id="revisionQueue"></div>
       </div>
     </div>
+    <div class="card" style="margin-top:14px" id="phase4RevisionCard">
+      <div class="head"><h3>Smart Revision Planner</h3><span>Spaced repetition · Mistake Bank</span></div>
+      <p class="note">Prioritises questions that are due for review. A question is archived only when you mark it as mastered.</p>
+      <div class="grid stats" style="margin-top:12px">
+        <div class="card"><div class="stathead">Due today</div><div class="statvalue" id="phase4DueCount">0</div><div class="statfoot">Needs another attempt</div></div>
+        <div class="card"><div class="stathead">Upcoming</div><div class="statvalue" id="phase4UpcomingCount">0</div><div class="statfoot">Scheduled later</div></div>
+        <div class="card"><div class="stathead">Mastered</div><div class="statvalue" id="phase4MasteredCount">0</div><div class="statfoot">Archived questions</div></div>
+      </div>
+      <div class="head" style="margin-top:14px"><h4>Priority chapters</h4><span>Based on open mistakes</span></div>
+      <div id="phase4PriorityList"><div class="empty-state">Your chapter priorities will appear after mistakes are recorded.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn sm-btn" id="phase4StartRevisionBtn" disabled>Start due revision</button>
+        <button class="ghost sm-btn" id="phase4ReviewAllBtn" disabled>Review all mistakes</button>
+      </div>
+    </div>
     <div class="card" style="margin-top:14px">
       <div class="head">
         <h3>Detailed Analysis of All 32 NCERT Biology Chapters</h3>
