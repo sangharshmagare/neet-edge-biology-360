@@ -257,38 +257,20 @@ function createReader(host, sourceSelect, title){
     busy=true;
     const open=panel.querySelector("[data-open]");
     open.disabled=true;
-    stopDocument();
     panel.querySelector("[data-retry]").hidden=true;
     enterFullscreen();
     wrap.style.display="block";
-    pagesHost.replaceChildren();
-    setStatus("Connecting to NCERT Storage…");
+    setStatus("Opening the original NCERT PDF in the browser viewer…");
     try{
       const url=await getUrl();
-      setStatus("Loading PDF pages…");
-      const pdfjs=await loadPdfJs();
-      doc=await pdfjs.getDocument({url,rangeChunkSize:65536}).promise;
-      pagesHost.replaceChildren();pageShells.clear();pageNo=1;
-      const firstPage=await doc.getPage(1);
-      const base=firstPage.getViewport({scale:1});
-      for(let n=1;n<=doc.numPages;n++){
-        const shell=document.createElement("section");shell.className="ne-pdf-page";shell.dataset.page=String(n);
-        shell.style.aspectRatio=base.width+" / "+base.height;
-        const canvas=document.createElement("canvas");canvas.setAttribute("aria-label","PDF page "+n);
-        const error=document.createElement("small");error.className="ne-pdf-page-error";error.textContent="";
-        shell.append(canvas,error);pagesHost.append(shell);pageShells.set(n,shell);
-      }
-      updatePageControls();
-      pageShells.get(1)?.scrollIntoView({block:"start",behavior:"auto"});
-      await renderPage(1);
-      if(!rendered.has(1))throw Error("The first page could not be rendered. Check PDF access and connection.");
-      observePages();
-      renderPage(2);
-      setStatus(doc.numPages+" pages ready. Swipe left for next page and right for previous page.","success");
+      if(!url||!/^https:\/\//i.test(url))throw Error("Supabase did not return a valid secure PDF URL.");
+      window.location.assign(url);
     }catch(error){
-      setStatus("PDF failed to load: "+(error?.message||"Unknown error")+". Tap Retry or Back.","error");
+      setStatus("PDF link failed: "+(error?.message||"Unknown error")+". Tap Retry or Back.","error");
       panel.querySelector("[data-retry]").hidden=false;
-    }finally{busy=false;open.disabled=false;}
+      busy=false;
+      open.disabled=false;
+    }
   }
   panel.querySelector("[data-open]").addEventListener("click",openPdf);
   panel.querySelector("[data-back]").addEventListener("click",()=>{stopDocument();reader.classList.remove("is-open");setStatus("Returned to NCERT Library.");});
