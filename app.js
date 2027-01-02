@@ -2717,22 +2717,7 @@ function renderLearning() {
       weekPanel.append(heading,note,bars);
     }
 
-    // Compare only the two most recent tests; do not imply a trend from one result.
-    const trendHost = $("performanceHistory");
-    if (trendHost) {
-      trendHost.querySelector("#phase4TestTrend")?.remove();
-      if (savedAttempts.length >= 2) {
-        const latest = savedAttempts[0], previous = savedAttempts[1];
-        const latestPct = Number(latest.maximum) > 0 ? (Number(latest.score)||0) / Number(latest.maximum) * 100 : null;
-        const previousPct = Number(previous.maximum) > 0 ? (Number(previous.score)||0) / Number(previous.maximum) * 100 : null;
-        if (latestPct !== null && previousPct !== null) {
-          const delta = Math.round(latestPct - previousPct);
-          const trend = document.createElement("div"); trend.id = "phase4TestTrend"; trend.className = "metric";
-          trend.innerHTML = `<span>Latest vs previous test</span><b>${delta > 0 ? "+" : ""}${delta} percentage points</b>`;
-          trendHost.prepend(trend);
-        }
-      }
-    }
+
     // Mock & Performance History
     const mockHist = $("mockHistory");
     const perfHist = $("performanceHistory");
@@ -2756,6 +2741,23 @@ function renderLearning() {
         line.innerHTML = `<span>#${a.id} ${a.mode} · ${a.correct}/${a.total} right</span><b>${a.score} / ${a.maximum}</b>`;
         perfHist.append(line);
       });
+    }
+
+    // Compare only the two most recent tests; do not imply a trend from one result.
+    const trendHost = $("performanceHistory");
+    if (trendHost) {
+      trendHost.querySelector("#phase4TestTrend")?.remove();
+      if (savedAttempts.length >= 2) {
+        const latest = savedAttempts[0], previous = savedAttempts[1];
+        const latestPct = Number(latest.maximum) > 0 ? (Number(latest.score)||0) / Number(latest.maximum) * 100 : null;
+        const previousPct = Number(previous.maximum) > 0 ? (Number(previous.score)||0) / Number(previous.maximum) * 100 : null;
+        if (latestPct !== null && previousPct !== null) {
+          const delta = Math.round(latestPct - previousPct);
+          const trend = document.createElement("div"); trend.id = "phase4TestTrend"; trend.className = "metric";
+          trend.innerHTML = `<span>Latest vs previous test</span><b>${delta > 0 ? "+" : ""}${delta} percentage points</b>`;
+              trendHost.append(trend);
+        }
+      }
     }
 
     // Accuracy Chart
@@ -3122,6 +3124,7 @@ function renderLearning() {
           savedMistakes = [];
           masteredMistakes = [];
           totalStudyMinutes = 0;
+          studyByDay = {};
           recallMastered = {};
           customQuestions = [];
           savedDoubts = [];
