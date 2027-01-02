@@ -21,4 +21,10 @@ describe("NCERT in-app PDF reader", () => {
     expect(reader).not.toMatch(/window\.open\(/);
     expect(reader).not.toMatch(/target\s*=\s*["']_blank["']/);
   });
+
+  it("mounts the NCERT PDF library only in the dedicated NCERT tab", () => {
+    expect(reader).toMatch(/if\(ncert&&ncertSelect&&chapterList\)createReader\(chapterList\.parentElement,ncertSelect/);
+    expect(reader).not.toMatch(/createReader\(learningList\.parentElement/);
+    expect(reader).not.toMatch(/Learning Hub · Chapter PDF Reader/);
+  });
 });
