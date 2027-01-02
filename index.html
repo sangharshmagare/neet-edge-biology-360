@@ -5227,18 +5227,19 @@ textarea:focus-visible {
           <label for="authNameInput">Full Name</label>
           <input type="text" id="authNameInput" class="input-field" placeholder="e.g. Aarav Sharma" autocomplete="name">
         </div>
+        <div class="auth-field" id="authPhoneWrap" hidden>
+          <label for="authPhoneInput">Mobile number</label>
+          <input type="tel" id="authPhoneInput" class="input-field" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210">
+        </div>
         <div class="auth-field">
-          <label for="authUsernameInput">Username</label>
-          <div class="phone-row">
-            <span class="phone-prefix">@</span>
-            <input type="text" id="authUsernameInput" class="input-field" style="flex:1" maxlength="20" placeholder="username" autocomplete="username" required>
-          </div>
-          <small id="authUsernameHint" style="font-size:10px;color:var(--muted)">Letters, numbers, periods (.) and underscores (_) only.</small>
+          <label for="authUsernameInput">Email address or legacy username</label>
+          <input type="text" id="authUsernameInput" class="input-field" placeholder="you@example.com" autocomplete="username" required>
+          <small id="authUsernameHint" style="font-size:10px;color:var(--muted)">Use your email for cloud account access.</small>
         </div>
         <div class="auth-field">
           <label for="authPasswordInput">Password</label>
           <div class="phone-row">
-            <input type="password" id="authPasswordInput" class="input-field" style="flex:1" placeholder="Password (min 6 chars)" autocomplete="current-password" required>
+            <input type="password" id="authPasswordInput" class="input-field" style="flex:1" placeholder="At least 8 characters" autocomplete="current-password" required>
             <button class="ghost sm-btn" id="authTogglePwBtn" type="button" style="white-space:nowrap">Show</button>
           </div>
         </div>
@@ -5246,9 +5247,26 @@ textarea:focus-visible {
           <label for="authConfirmInput">Confirm Password</label>
           <input type="password" id="authConfirmInput" class="input-field" placeholder="Re-enter password" autocomplete="new-password">
         </div>
-        <div class="auth-error" id="authError"></div>
-        <button class="btn" id="authSubmitBtn" type="submit" style="width:100%">Log In</button>
+        <div class="auth-error" id="authError" role="alert"></div>
+        <button class="btn" id="authSubmitBtn" type="submit" style="width:100%">Login</button>
+        <button class="ghost" id="authGoogleBtn" type="button" style="width:100%;margin-top:9px">Continue with Google</button>
+        <button class="ghost sm-btn" id="authForgotBtn" type="button" style="width:100%;margin-top:7px">Forgot password?</button>
       </form>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+        <button class="ghost sm-btn" id="authPhoneLoginToggle" type="button" style="width:100%">Sign in with mobile OTP</button>
+        <div id="authPhoneLoginWrap" hidden style="margin-top:10px">
+          <div class="auth-field">
+            <label for="authOtpPhoneInput">Mobile number</label>
+            <input type="tel" id="authOtpPhoneInput" class="input-field" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210">
+          </div>
+          <button class="ghost sm-btn" id="authSendOtpBtn" type="button" style="width:100%">Send OTP</button>
+          <div class="auth-field" id="authOtpCodeWrap" hidden style="margin-top:8px">
+            <label for="authOtpCodeInput">6-digit verification code</label>
+            <input type="text" id="authOtpCodeInput" class="input-field" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+          </div>
+          <button class="btn" id="authVerifyOtpBtn" type="button" hidden style="width:100%;margin-top:8px">Verify OTP &amp; Login</button>
+        </div>
+      </div>
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
         <button class="ghost sm-btn" id="authPhoneLoginToggle" type="button" style="width:100%">Sign in with mobile OTP</button>
         <div id="authPhoneLoginWrap" hidden style="margin-top:10px">
