@@ -635,17 +635,8 @@
   if ($("drawerBackdrop")) $("drawerBackdrop").addEventListener("click", closeDrawer);
 
   $("dashStartPractice").addEventListener("click", () => go("practice"));
-  $("dashStartMock").addEventListener("click", () => {
-    // Start a learning session instead of opening the exam simulator.
-    learningFilter = "pending";
-    const pendingChapters = getFilteredLearningChapters();
-    if (!pendingChapters.length) learningFilter = "all";
-    const filterRoot = $("learningFilterPills");
-    if (filterRoot) filterRoot.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.lfilter === learningFilter));
-    learningIndex = 0;
-    go("learning");
-    showToast(pendingChapters.length ? "Continue with your next pending Biology chapter." : "All chapters are marked complete. Review any chapter or start a mock test.");
-  });
+  $("dashStartMock").addEventListener("click", runHomeNextStep);
+  $("homeNextStepButton")?.addEventListener("click", runHomeNextStep);
   $("dashOpenLearning").addEventListener("click", () => go("learning"));
   if ($("kpiCardPractice")) $("kpiCardPractice")?.addEventListener("click", () => go("practice"));
   if ($("kpiCardPerf")) $("kpiCardPerf")?.addEventListener("click", () => go("performance"));
@@ -690,6 +681,69 @@
   /* ==================== LEARNING HUB (COMPACT SINGLE-CHAPTER CHECKLIST) ==================== */
   let learningFilter = "all";
   let learningIndex = 0;
+
+  function runHomeNextStep() {
+    if (savedMistakes.length) {
+      go("mistakes");
+      return;
+    }
+    const nextChapter = CHAPTERS.find(ch => !chapterProgress[ch.id]);
+    if (nextChapter) {
+      learningFilter = "pending";
+      const filtered = getFilteredLearningChapters();
+      learningIndex = Math.max(0, filtered.findIndex(ch => ch.id === nextChapter.id));
+      const filterRoot = $("learningFilterPills");
+      if (filterRoot) filterRoot.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.lfilter === "pending"));
+      go("learning");
+      return;
+    }
+    go("mock");
+  }
+
+  function renderHomeDashboard() {
+    const totalChapters = CHAPTERS.length;
+    const completed = CHAPTERS.filter(ch => !!chapterProgress[ch.id]).length;
+    const biologyPct = totalChapters ? Math.round((completed / totalChapters) * 100) : 0;
+    const questionsAttempted = savedAttempts.reduce((sum, attempt) => sum + Number(attempt.total || 0), 0);
+    const correct = savedAttempts.reduce((sum, attempt) => sum + Number(attempt.correct || 0), 0);
+    const attempted = savedAttempts.reduce((sum, attempt) => sum + Number(attempt.correct || 0) + Number(attempt.incorrect || 0), 0);
+    const accuracy = attempted ? Math.round((correct / attempted) * 100) : null;
+    const setText = (id, value) => { const node = $(id); if (node) node.textContent = String(value); };
+
+    setText("homeChapterTotal", totalChapters);
+    setText("homeChapterCompleted", completed);
+    setText("homeChapterCompletedInline", completed);
+    setText("homeChapterTotalInline", totalChapters);
+    setText("homePracticeCount", getQuestionBank().length.toLocaleString());
+    setText("homeProgressPercent", `${biologyPct}%`);
+    setText("homeAttemptedCount", questionsAttempted.toLocaleString());
+    setText("homeAccuracyValue", accuracy === null ? "—" : `${accuracy}%`);
+    setText("homeTestCount", savedAttempts.length);
+
+    const title = $("homeNextStepTitle");
+    const description = $("homeNextStepDescription");
+    const meta = $("homeNextStepMeta");
+    const button = $("homeNextStepButton");
+    if (savedMistakes.length) {
+      if (title) title.textContent = "Review the questions you missed";
+      if (description) description.textContent = `${savedMistakes.length} saved question${savedMistakes.length === 1 ? "" : "s"} are waiting in your Mistake Bank. Review them before adding new topics.`;
+      if (meta) meta.textContent = "REVISION FIRST";
+      if (button) button.innerHTML = "Open Mistake Bank <span aria-hidden=\"true\">→</span>";
+    } else {
+      const nextChapter = CHAPTERS.find(ch => !chapterProgress[ch.id]);
+      if (nextChapter) {
+        if (title) title.textContent = `Continue with ${nextChapter.name}`;
+        if (description) description.textContent = `Class ${nextChapter.cls} · Chapter ${nextChapter.num}. Read the NCERT concepts, recall key points and practise questions.`;
+        if (meta) meta.textContent = "NEXT PENDING CHAPTER";
+        if (button) button.innerHTML = "Continue chapter <span aria-hidden=\"true\">→</span>";
+      } else {
+        if (title) title.textContent = "Your Biology chapters are marked complete";
+        if (description) description.textContent = "Move to a timed Biology mock test and use the result to identify what needs another revision.";
+        if (meta) meta.textContent = "TEST YOUR READINESS";
+        if (button) button.innerHTML = "Open Mock Test <span aria-hidden=\"true\">→</span>";
+      }
+    }
+  }
 
   function getFilteredLearningChapters() {
     return CHAPTERS.filter(ch => {
@@ -1015,10 +1069,7 @@ function renderLearning() {
     setText("learningLeft", String(32 - done));
     setText("learningOverviewSummary", `${done} / ${CHAPTERS.length} completed`);
     // Welcome Dashboard figures are derived from the real chapter list and saved progress.
-    setText("homeChapterTotal", String(CHAPTERS.length));
-    setText("homeChapterCompleted", String(done));
-    setText("homePracticeCount", getQuestionBank().length.toLocaleString());
-    setText("homeProgressPercent", `${Math.round((done / Math.max(CHAPTERS.length, 1)) * 100)}%`);
+    renderHomeDashboard();
     setText("class11OverviewProgress", `${p11}%`);
     setText("class11OverviewCount", `${c11} / 19 chapters`);
     setText("class12OverviewProgress", `${p12}%`);
@@ -2502,6 +2553,7 @@ function renderLearning() {
 
     renderChapterDetailedAnalysis(chapAgg);
     renderNextAction();
+    renderHomeDashboard();
   }
 
   let chapAnalysisFilter = "all";
