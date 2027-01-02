@@ -107,3 +107,23 @@ test("all primary sidebar tabs open without page errors", async ({ page }) => {
 
   expect(pageErrors, "uncaught browser errors while opening primary tabs").toEqual([]);
 });
+
+
+test("NCERT PDF reader opens on a narrow Android-sized viewport", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.locator('.side-nav [data-page="ncert"]').click();
+  const panel = page.locator("#ncert .ne-pdf-panel");
+  await expect(panel).toBeVisible();
+  const firstPdf = panel.locator(".ne-pdf-item:not(:disabled)").first();
+  await firstPdf.click();
+  await expect(panel.locator(".ne-pdf-status")).toContainText("PDF opened successfully", { timeout: 90_000 });
+  await expect.poll(() => panel.locator(".ne-pdf-page canvas").first().evaluate(canvas => canvas.width)).toBeGreaterThan(0);
+  const bounds = await panel.locator(".ne-pdf-wrap").evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return { width: r.width, right: r.right };
+  });
+  expect(bounds.width).toBeLessThanOrEqual(360);
+  expect(bounds.right).toBeLessThanOrEqual(360);
+});
