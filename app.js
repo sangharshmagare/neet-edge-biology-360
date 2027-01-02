@@ -2631,6 +2631,7 @@ function renderLearning() {
     const tests = savedAttempts.length;
     const totalCorrect = savedAttempts.reduce((s, a) => s + (Number(a.correct) || 0), 0);
     const totalAttempted = savedAttempts.reduce((s, a) => s + (Number(a.correct) || 0) + (Number(a.incorrect) || 0), 0);
+    const totalQs = totalAttempted;
     const avgAcc = totalAttempted ? Math.round((totalCorrect / totalAttempted) * 100) : null;
     const bestScorePct = tests ? Math.max(...savedAttempts.map(a => {
       const maximum = Number(a.maximum) || 0;
