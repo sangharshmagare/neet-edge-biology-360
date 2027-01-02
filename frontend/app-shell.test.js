@@ -110,7 +110,7 @@ describe("NEET EDGE Phase 1 app shell", () => {
   });
 
   it("loads the NCERT PDF reader and keeps the reader cache-busted", () => {
-    expect(html).toContain("frontend/ncert-storage.js?v=20270102-pdf-reader-v23");
+    expect(html).toContain("frontend/ncert-storage.js?v=20270102-pdf-reader-v24");
   });
 
   it("uses resilient PDF.js loading and secure Supabase Storage fallbacks", () => {
