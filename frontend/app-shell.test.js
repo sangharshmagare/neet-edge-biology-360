@@ -91,11 +91,12 @@ describe("NEET EDGE Phase 1 app shell", () => {
     expect(app).not.toMatch(/fetch\("\.\/pyq-database-10000\.json"/);
   });
 
-  it("starts Phase 2 NCERT-backed active recall on three validated pilot chapters", () => {
-    expect(app).toMatch(/ACTIVE_RECALL_PILOT_CHAPTERS = new Set\(\["The Living World", "Biological Classification", "Cell: The Unit of Life"\]\)/);
-    expect(app).toMatch(/function buildActiveRecallCards\(chapter, analysis\)/);
-    expect(app).toMatch(/analysis\?\.keyTerms/);
-    expect(app).toMatch(/note\.slice\(0, at\) \+ "____________"/);
+  it("builds Active Recall only from existing chapter-matched MCQ records", () => {
+    expect(app).toMatch(/function buildActiveRecallCards\(chapter\)/);
+    expect(app).toMatch(/DEFAULT_QUESTIONS\.filter\(q => \(q\.chapter \|\| ""\)\.toLowerCase\(\) === \(chapter\.name \|\| ""\)\.toLowerCase\(\)\)/);
+    expect(app).toMatch(/prompt: q\.question/);
+    expect(app).toMatch(/answer: q\.correct \+ "\. " \+ q\.options\[q\.correct\]/);
+    expect(app).toMatch(/source: "Same existing NEET EDGE MCQ\/DPP record"/);
     expect(app).toMatch(/function renderActiveRecallPanel\(container, chapter, analysis\)/);
     expect(app).toMatch(/learningSubTab === "recall"/);
     expect(app).toMatch(/saveStore\(KEYS\.recall, recallMastered\)/);
