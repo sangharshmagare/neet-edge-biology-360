@@ -46,4 +46,23 @@ describe("NEET EDGE Phase 1 app shell", () => {
     expect(app).toMatch(/localStorage\.setItem\(appStorageKey\(key\), serialized\)/);
     expect(app).toMatch(/_u_\$\{currentUsername\}/);
   });
+
+  it("uses Supabase Auth for email signup/login, Google OAuth, and phone OTP", () => {
+    expect(html).toMatch(/id="authGoogleBtn"/);
+    expect(html).toMatch(/id="authPhoneLoginToggle"/);
+    expect(app).toMatch(/auth\.signInWithPassword\(\{ email, password \}\)/);
+    expect(app).toMatch(/auth\.signUp\(\{/);
+    expect(app).toMatch(/auth\.signInWithOtp\(\{ phone/);
+    expect(app).toMatch(/auth\.verifyOtp\(\{ phone:/);
+    expect(app).toMatch(/signInWithGoogle\(/);
+  });
+
+  it("restores Supabase sessions and syncs per-student data to cloud storage", () => {
+    expect(app).toMatch(/restoreSupabaseSession\(\)/);
+    expect(app).toMatch(/currentUsername = cloudUsername/);
+    expect(app).toMatch(/scheduleCloudWorkspaceSave\(\)/);
+    expect(app).toMatch(/readLocalWorkspace\(currentUsername\)/);
+    expect(app).toMatch(/The old local data will not be deleted/);
+  });
+
 });
