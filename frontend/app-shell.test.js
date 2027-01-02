@@ -30,7 +30,7 @@ describe("NEET EDGE Phase 1 app shell", () => {
     expect(app).toMatch(/\$\("authForm"\)\.addEventListener\("submit",\s*async\s+e\s*=>/);
     expect(app).toMatch(/passwordSecurity\.hashPassword\(password\)/);
     expect(app).toMatch(/passwordSecurity\.verifyPassword\(password,\s*acct\.pwHash\)/);
-    expect(app).toMatch(/One-time compatibility path for accounts created before PBKDF2 hardening/);
+    expect(app).toMatch(/Compatibility path for pre-cloud local accounts/);
   });
 
   it("does not ship a fake static chapter total", () => {
