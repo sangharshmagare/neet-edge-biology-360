@@ -645,7 +645,8 @@
     if (id === "learning") {
       try { renderLearning(); } catch (error) { console.error("Learning Hub render failed:", error); showToast("Learning Hub had a loading error. Please try again."); }
     }
-    window.scrollTo({top: 0, behavior: "smooth"});
+    window.scrollTo({top: 0, behavior: "instant"});
+    const mainEl = document.querySelector(".main"); if (mainEl) mainEl.scrollTop = 0;
   }
   window.__neetEdgeGo = go;
   document.querySelectorAll("[data-page]").forEach(btn => {
