@@ -47,7 +47,7 @@ const PDFS = {
 };
 
 const style = document.createElement("style");
-style.textContent = \`
+style.textContent = `
 #ncert .ncert-pdf-library-card{width:100%;max-width:1180px;margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none}
 .ne-pdf-panel{width:100%;margin:0;padding:clamp(16px,2.5vw,28px);border:1px solid rgba(179,154,255,.2);border-radius:22px;background:radial-gradient(ellipse at 92% 0%,rgba(139,92,246,.12),transparent 32%),linear-gradient(145deg,#111421,#0b0e18);color:#f4f2ff;box-shadow:0 18px 48px rgba(0,0,0,.2)}
 .ne-pdf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
@@ -93,7 +93,7 @@ style.textContent = \`
 .ne-pdf-nav span{min-width:90px;color:#d2cbea;font-size:10px;text-align:center}
 @media(max-width:680px){.ne-pdf-panel{padding:14px;border-radius:17px}.ne-pdf-head{margin-bottom:16px}.ne-pdf-count{font-size:9px}.ne-pdf-grid{grid-template-columns:1fr;gap:7px}.ne-pdf-item{padding:11px}.ne-pdf-reader-head{align-items:flex-start;flex-direction:column}.ne-pdf-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.ne-pdf-actions button{padding:0 7px}.ne-pdf-wrap{max-height:calc(100dvh - 190px);padding:4px}.ne-pdf-frame{height:calc(100dvh - 205px);min-height:340px}}
 @media(prefers-reduced-motion:reduce){.ne-pdf-item{transition:none}}
-\`;
+`;
 document.head.append(style);
 
 let pdfjsPromise;
@@ -106,7 +106,7 @@ function createReader(host, sourceSelect, title){
   if(!host || host.querySelector(":scope > .ne-pdf-panel")) return;
   const panel=document.createElement("section");
   panel.className="ne-pdf-panel";
-  panel.innerHTML=\`<div class="ne-pdf-head"><div><div class="ne-pdf-eyebrow">NEET EDGE 2027 · DIGITAL TEXTBOOKS</div><h2 class="ne-pdf-title">NCERT Biology</h2><p class="ne-pdf-subtitle">Class 11 &amp; Class 12 · Chapter-wise textbook PDFs</p></div><span class="ne-pdf-count">32 CHAPTERS</span></div>
+  panel.innerHTML=`<div class="ne-pdf-head"><div><div class="ne-pdf-eyebrow">NEET EDGE 2027 · DIGITAL TEXTBOOKS</div><h2 class="ne-pdf-title">NCERT Biology</h2><p class="ne-pdf-subtitle">Class 11 &amp; Class 12 · Chapter-wise textbook PDFs</p></div><span class="ne-pdf-count">32 CHAPTERS</span></div>
   <div class="ne-pdf-switch" role="group" aria-label="Select class"><button type="button" data-class="11" aria-pressed="true">Class 11</button><button type="button" data-class="12" aria-pressed="false">Class 12</button></div>
   <label class="ne-pdf-search"><input type="search" placeholder="Search chapter..." aria-label="Search NCERT chapters"></label>
   <div class="ne-pdf-list-head"><span data-list-title>Class 11 Biology</span><small data-list-count></small></div>
@@ -115,7 +115,7 @@ function createReader(host, sourceSelect, title){
     <div class="ne-pdf-reader-head"><strong data-reader-title>Select a chapter PDF</strong><div class="ne-pdf-actions"><button type="button" data-open>Open PDF</button><button type="button" data-zoom-out aria-label="Zoom out">− Zoom</button><button type="button" data-zoom-in aria-label="Zoom in">+ Zoom</button><button type="button" data-fullscreen>Fullscreen</button><button type="button" data-download>Download</button><button type="button" data-close>Close</button></div></div>
     <div class="ne-pdf-status" role="status" aria-live="polite">Select a chapter to view its PDF.</div>
     <div class="ne-pdf-wrap"><canvas aria-label="NCERT PDF page"></canvas><iframe class="ne-pdf-frame" title="NCERT chapter PDF" loading="lazy"></iframe><div class="ne-pdf-nav"><button type="button" data-prev>← Previous</button><span>Page 0 / 0</span><button type="button" data-next>Next →</button></div></div>
-  </section>\`;
+  </section>`;
   host.append(panel);
   const pick=sourceSelect,grid=panel.querySelector(".ne-pdf-grid"),search=panel.querySelector("input"),status=panel.querySelector(".ne-pdf-status"),wrap=panel.querySelector(".ne-pdf-wrap"),canvas=panel.querySelector("canvas"),frame=panel.querySelector(".ne-pdf-frame"),ctx=canvas.getContext("2d",{alpha:false}),reader=panel.querySelector(".ne-pdf-reader");
   let doc=null,pageNo=1,renderTask=null,busy=false,activeUrl="",activeClass="11",selectedName="",zoom=1;
