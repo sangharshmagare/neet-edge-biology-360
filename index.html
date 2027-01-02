@@ -3622,6 +3622,27 @@ body{font-family:'DM Sans',Inter,system-ui,sans-serif!important;background:#0308
 
 
 .reference-hero-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.reference-learning{min-height:40px!important;padding:0 13px!important;border:1px solid rgba(147,157,255,.38)!important;border-radius:22px!important;background:rgba(12,21,60,.72)!important;color:#e8e5ff!important;font-size:10px!important;font-weight:800!important}@media(max-width:560px){.reference-hero-actions{gap:6px}.reference-learning{min-height:34px!important;font-size:9px!important}}
+
+/* Learning Hub functional chapter browser */
+#learning .learning-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+#learning .learning-overview-card{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid rgba(95,149,233,.28);border-radius:15px;background:linear-gradient(135deg,#0c1b3a,#10102e)}
+#learning .learning-overview-card>span{font-size:25px}
+#learning .learning-overview-card div{display:flex;flex-direction:column}
+#learning .learning-overview-card b{font-size:17px;color:#f4f7ff}
+#learning .learning-overview-card small{font-size:9px;color:#aab7d7}
+#learning .learning-overview-card i{font-style:normal}
+#learning .learning-browser-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+#learning .learning-kicker{font-size:8px;font-weight:900;letter-spacing:1.6px;color:#72dce8}
+#learning .learning-browser-head h3{font-size:18px;margin:3px 0}
+#learning .learning-browser-head small{font-size:10px;color:#99aacb}
+#learning .learning-position{padding:7px 11px;border-radius:10px;background:rgba(121,83,255,.18);border:1px solid rgba(160,128,255,.3);color:#d7c6ff;font-size:11px;font-weight:800}
+#learning .learning-filter-pills{display:flex;gap:7px;flex-wrap:wrap}
+#learning .learning-chapter-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px;padding-top:13px;border-top:1px solid rgba(132,158,214,.15)}
+#learning .learning-chapter-nav span{font-size:9px;color:#9aabd0;text-align:center}
+#learning .learning-chapter-nav button{font-size:10px;padding:8px 11px!important}
+.reference-hero{background-image:linear-gradient(90deg,rgba(3,8,26,.3),rgba(3,8,26,.02)),url('./assets/neet-edge-hero.svg')!important;background-size:cover!important;background-position:center!important}
+.reference-hero:before{opacity:.12!important}
+@media(max-width:600px){#learning .learning-overview-grid{grid-template-columns:1fr;gap:7px}#learning .learning-overview-card{padding:10px}#learning .learning-browser-head h3{font-size:15px}#learning .learning-chapter-nav{gap:5px}#learning .learning-chapter-nav button{padding:7px 8px!important;font-size:9px!important}}
 </style>
 </head>
 <body>
@@ -3727,11 +3748,28 @@ body{font-family:'DM Sans',Inter,system-ui,sans-serif!important;background:#0308
   <section class="page" id="learning">
     <h2 class="page-title">Learning Hub</h2>
     <p class="sub">Chapter summaries, 2D diagrams, topic-wise MCQs, and AI chapter DPP decks.</p>
-    <div class="card" style="margin-top:14px">
-      <div class="library-tools" style="margin-top:0">
-        <select id="learningChapterSelect" class="input-field" style="width:100%;font-size:15px;font-weight:600;min-height:46px" aria-label="Select Biology chapter"></select>
+    <div class="learning-overview-grid">
+      <div class="learning-overview-card"><span>📚</span><div><b id="learningSummary">0 / 32 completed</b><small>Biology chapters completed</small></div></div>
+      <div class="learning-overview-card"><span>🧬</span><div><b id="class11Progress">0%</b><small>Class 11 progress · <i id="class11Count">0 / 19 chapters</i></small></div></div>
+      <div class="learning-overview-card"><span>🔬</span><div><b id="class12Progress">0%</b><small>Class 12 progress · <i id="class12Count">0 / 13 chapters</i></small></div></div>
+    </div>
+    <div class="card learning-chapter-browser" style="margin-top:14px">
+      <div class="learning-browser-head">
+        <div><span class="learning-kicker">CHAPTER LIBRARY</span><h3>Choose Your Next Chapter</h3><small>Study summaries, diagrams and topic-wise NEET MCQs.</small></div>
+        <span class="learning-position" id="learningPosTag">1 / 32</span>
+      </div>
+      <div class="pills learning-filter-pills" id="learningFilterPills">
+        <button class="pill active" type="button" data-lfilter="all">All 32</button>
+        <button class="pill" type="button" data-lfilter="11">Class 11</button>
+        <button class="pill" type="button" data-lfilter="12">Class 12</button>
+        <button class="pill" type="button" data-lfilter="done">Completed</button>
+        <button class="pill" type="button" data-lfilter="pending">Pending</button>
+      </div>
+      <div class="library-tools learning-select-row" style="margin-top:12px">
+        <select id="learningChapterSelect" class="input-field" style="width:100%;font-size:14px;font-weight:700;min-height:46px" aria-label="Select Biology chapter"></select>
       </div>
       <div id="learningChapterList" class="chapter-library"></div>
+      <div class="learning-chapter-nav"><button class="ghost" type="button" id="learningPrevBtn">← Previous Chapter</button><span id="learningPositionLabel">Select a chapter to begin</span><button class="btn" type="button" id="learningNextBtn">Next Chapter →</button></div>
     </div>
 
     <div class="card" id="aiPptHubCard" style="margin-top:14px">
