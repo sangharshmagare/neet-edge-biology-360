@@ -843,33 +843,26 @@
 
   // Phase 2 pilot: build cloze cards only from the chapter's existing NCERT
   // analysis notes and key terms. No generated or unverified Biology facts.
-  const ACTIVE_RECALL_PILOT_CHAPTERS = new Set(["The Living World", "Biological Classification", "Cell: The Unit of Life"]);
-
-  function buildActiveRecallCards(chapter, analysis) {
-    if (!ACTIVE_RECALL_PILOT_CHAPTERS.has(chapter.name)) return [];
-    const terms = (analysis?.keyTerms || [])
-      .filter(term => typeof term === "string" && term.trim().length >= 3)
-      .sort((a, b) => b.length - a.length);
-    const notes = Array.isArray(chapter.notes) ? chapter.notes : [];
-    const cards = [];
-    notes.forEach((note, index) => {
-      if (typeof note !== "string" || !note.trim()) return;
-      const lower = note.toLowerCase();
-      const term = terms.find(candidate => lower.includes(candidate.toLowerCase()));
-      if (!term) return;
-      const at = lower.indexOf(term.toLowerCase());
-      const cloze = note.slice(0, at) + "____________" + note.slice(at + term.length);
-      cards.push({ id: String(chapter.id) + "_" + index, prompt: cloze, answer: note.slice(at, at + term.length), source: "Chapter key terms + revision note" });
-    });
-    return cards;
+  // Active Recall reuses the exact existing chapter MCQ records.
+  // It does not invent stems, options, correct answers, or explanations.
+  function buildActiveRecallCards(chapter) {
+    if (typeof DEFAULT_QUESTIONS === "undefined" || !Array.isArray(DEFAULT_QUESTIONS)) return [];
+    return DEFAULT_QUESTIONS
+      .filter(q => (q.chapter || "").toLowerCase() === (chapter.name || "").toLowerCase())
+      .filter(q => q && q.id && q.question && q.options && q.correct && q.options[q.correct])
+      .map(q => ({
+        id: "mcq_" + String(q.id),
+        questionId: q.id,
+        prompt: q.question,
+        answer: q.correct + ". " + q.options[q.correct],
+        explanation: q.explanation || "",
+        source: "Same existing NEET EDGE MCQ/DPP record",
+        year: q.year || null
+      }));
   }
 
   function renderActiveRecallPanel(container, chapter, analysis) {
-    const cards = buildActiveRecallCards(chapter, analysis);
-    if (!ACTIVE_RECALL_PILOT_CHAPTERS.has(chapter.name)) {
-      container.innerHTML = '<div class="ncert-note-block"><h4>Active Recall pilot</h4><p>This module is being validated first on The Living World, Biological Classification and Cell: The Unit of Life. Other chapters will be added after their source terms and recall prompts are checked.</p></div>';
-      return;
-    }
+    const cards = buildActiveRecallCards(chapter);
     if (!cards.length) {
       container.innerHTML = '<div class="empty-state">No validated cloze cards are available for this chapter yet. The source notes are kept unchanged.</div>';
       return;
@@ -894,7 +887,8 @@
         </div>
         <div id="recallAnswerBox" ${recallAnswerVisible ? "" : "hidden"} style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.3)">
           <b style="color:#86efac">Answer: ${escapeHtml(card.answer)}</b>
-          <p style="font-size:11px;color:var(--muted);margin:6px 0 0">${escapeHtml(card.source)}</p>
+          <p style="font-size:11px;color:var(--muted);margin:6px 0 0">${escapeHtml(card.source)}${card.year ? " · " + escapeHtml(String(card.year)) : ""}</p>
+          ${card.explanation ? '<p style="font-size:12px;line-height:1.6;color:#cbd5e1;margin:8px 0 0"><b>Explanation:</b> ' + escapeHtml(card.explanation) + '</p>' : ""}
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px">
           <small style="color:var(--muted)">Mastered ${mastered.length} / ${cards.length}</small>
