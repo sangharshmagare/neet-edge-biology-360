@@ -13,7 +13,7 @@ describe("NCERT in-app PDF reader", () => {
 
   it("validates downloaded PDF bytes before passing them to PDF.js", () => {
     expect(reader).toMatch(/new TextDecoder\(\)\.decode\(bytes\.subarray\(0,1024\)\)/);
-    expect(reader).toMatch(/getDocument\(\{data:source\.data,isEvalSupported:false\}\)/);
+    expect(reader).toMatch(/getDocument\(\{data:source\.data,isEvalSupported:false,disableFontFace:false,stopAtErrors:false\}\)/);
   });
 
   it("supports multiple PDF.js CDNs and resilient mobile-compatible parsing", () => {
