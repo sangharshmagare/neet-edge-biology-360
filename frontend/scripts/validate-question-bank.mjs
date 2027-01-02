@@ -16,7 +16,7 @@ function extractArray(name) {
     const char = source[i];
     if (quote) {
       if (escaped) escaped = false;
-      else if (char === "\\\\") escaped = true;
+      else if (char === "\\") escaped = true;
       else if (char === quote) quote = null;
       continue;
     }
@@ -41,7 +41,7 @@ for (const q of all) {
   }
   if (q.id && ids.has(q.id)) issues.push({ severity: "error", code: "duplicate_id", id: q.id, firstBank: ids.get(q.id), bank: q.__bank });
   else if (q.id) ids.set(q.id, q.__bank);
-  const stem = String(q.question || "").normalize("NFKC").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+  const stem = String(q.question || "").normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   if (stem && stems.has(stem)) issues.push({ severity: "warning", code: "duplicate_normalized_stem", id: label, duplicateOf: stems.get(stem) });
   else if (stem) stems.set(stem, label);
   if (q.options && typeof q.options === "object") {
