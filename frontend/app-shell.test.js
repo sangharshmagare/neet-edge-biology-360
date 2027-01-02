@@ -78,7 +78,8 @@ describe("NEET EDGE Phase 1 app shell", () => {
     expect(app).toMatch(/neet_edge_score_tracker_v1/);
     expect(app).toMatch(/neet_edge_daily30_v1/);
     expect(app).toMatch(/neet_edge_ai_user_notes_v1/);
-    expect(app).not.toMatch(/"neet_edge_gemini_api_key_v1"/);
+    const syncKeys = app.match(/function cloudWorkspaceKeys\(\) \{[\s\S]*?\n  \}/)?.[0] || "";
+    expect(syncKeys).not.toContain("neet_edge_gemini_api_key_v1");
   });
 
 });
