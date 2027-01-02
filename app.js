@@ -3151,6 +3151,26 @@ function renderLearning() {
       btn.onclick = () => startMistakeReattempt(savedMistakes.filter(m => getMistakeDueAt(m) <= now).sort((a,b) => getMistakeDueAt(a)-getMistakeDueAt(b)), "Smart Due Revision");
       return;
     }
+    const chapterTotals = {};
+    savedAttempts.forEach(attempt => Object.entries(attempt.chapterStats || {}).forEach(([name, st]) => {
+      const total = Number(st.total) || 0;
+      const skipped = Number(st.skipped) || 0;
+      if (!chapterTotals[name]) chapterTotals[name] = {correct:0, attempted:0};
+      chapterTotals[name].correct += Number(st.correct) || 0;
+      chapterTotals[name].attempted += Math.max(0, total - skipped);
+    }));
+    const weakChapter = Object.entries(chapterTotals).map(([name, st]) => ({
+      name, attempted:st.attempted, accuracy:st.attempted ? st.correct / st.attempted * 100 : 100
+    })).filter(x => x.attempted >= 5 && x.accuracy < 70).sort((a,b) => a.accuracy-b.accuracy || b.attempted-a.attempted)[0];
+    if (weakChapter) {
+      const chapter = CHAPTERS.find(c => c.name === weakChapter.name);
+      if (chapter) {
+        txt.textContent = `${chapter.name} is currently at ${Math.round(weakChapter.accuracy)}% across ${weakChapter.attempted} attempted questions. Revise it before moving on.`;
+        btn.textContent = "Practice weak chapter →";
+        btn.onclick = () => launchChapterPractice(chapter.name, chapter.cls);
+        return;
+      }
+    }
     const nextChap = CHAPTERS.find(c => !chapterProgress[c.id]);
     if (nextChap) {
       txt.textContent = `Next pending NCERT chapter: ${nextChap.name} (Class ${nextChap.cls}). Read the summary and solve its PYQs.`;
