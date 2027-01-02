@@ -4414,6 +4414,131 @@ textarea:focus-visible {
 }
 
 </style>
+
+<style id="welcome-page-redesign-20270102">
+/* Welcome dashboard refresh: premium medical-campus hero */
+#dashboard .reference-hero{
+  min-height:clamp(300px,34vw,410px)!important;
+  padding:clamp(25px,4vw,54px)!important;
+  margin:0 0 18px!important;
+  border:1px solid rgba(145,133,255,.42)!important;
+  border-radius:28px!important;
+  background:
+    radial-gradient(ellipse at 76% 38%,rgba(87,79,222,.28),transparent 37%),
+    radial-gradient(ellipse at 92% 90%,rgba(24,190,190,.17),transparent 35%),
+    linear-gradient(116deg,#080d25 0%,#101b43 49%,#10102f 100%)!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+#dashboard .reference-hero:before{
+  opacity:.65;
+  background:
+    linear-gradient(90deg,transparent 49.8%,rgba(145,170,255,.1) 50%,transparent 50.2%),
+    repeating-linear-gradient(90deg,transparent 0 42px,rgba(135,161,255,.045) 43px 44px),
+    linear-gradient(0deg,rgba(3,8,25,.4),transparent 55%)!important;
+}
+#dashboard .reference-hero:after{
+  content:"";position:absolute;z-index:-1;right:18%;top:12%;width:250px;height:250px;
+  border:1px solid rgba(174,164,255,.18);border-radius:50%;
+  box-shadow:0 0 0 24px rgba(174,164,255,.025),0 0 0 50px rgba(174,164,255,.02);
+  pointer-events:none;
+}
+#dashboard .reference-hero-copy{width:min(60%,700px)!important;z-index:5}
+#dashboard .reference-script{
+  max-width:720px;font-family:'Manrope',sans-serif!important;
+  font-size:clamp(38px,5.2vw,70px)!important;font-weight:800!important;
+  line-height:1.02!important;letter-spacing:-2.8px!important;
+  text-shadow:0 8px 35px rgba(80,92,220,.28)!important;
+}
+#dashboard .reference-script em{
+  display:inline-block;color:#bba5ff!important;
+  background:linear-gradient(100deg,#d2c4ff,#9b7aff 60%,#6ee5e1);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+#dashboard .reference-hero-copy p{
+  margin:19px 0 22px!important;color:#c5cbea!important;
+  font-size:clamp(11px,1.15vw,14px)!important;font-weight:600!important;letter-spacing:.025em;
+}
+#dashboard .reference-hero-copy p b{color:#7de1df!important}
+#dashboard .reference-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#dashboard .reference-start{
+  min-height:47px!important;padding:0 20px!important;border-radius:13px!important;
+  border:1px solid rgba(210,193,255,.55)!important;
+  background:linear-gradient(115deg,#9b73ff,#6944d5)!important;
+  box-shadow:0 10px 28px rgba(112,76,220,.32)!important;
+  font-size:12px!important;letter-spacing:.01em;
+}
+#dashboard .reference-start:hover{transform:translateY(-3px)!important;box-shadow:0 15px 34px rgba(112,76,220,.42)!important}
+#dashboard .reference-learning{
+  min-height:47px!important;padding:0 18px!important;border-radius:13px!important;
+  border-color:rgba(180,192,255,.28)!important;background:rgba(12,19,48,.56)!important;
+  color:#e5e7ff!important;font-size:12px!important;
+}
+#dashboard .reference-doctor{right:3%!important;width:42%!important;opacity:.9;filter:drop-shadow(0 12px 30px rgba(42,112,219,.2))}
+#dashboard .reference-building{
+  border-color:rgba(111,166,255,.34)!important;
+  background:linear-gradient(120deg,rgba(24,58,112,.36),rgba(5,14,38,.8))!important;
+  box-shadow:inset 0 0 45px rgba(43,133,255,.16),0 0 35px rgba(30,111,255,.18)!important;
+}
+#dashboard .reference-person{transform:scale(1.08);transform-origin:bottom center}
+#dashboard .reference-target{
+  right:clamp(12px,2vw,30px)!important;bottom:clamp(14px,2vw,28px)!important;
+  padding:11px 14px;border:1px solid rgba(179,154,255,.3);border-radius:14px;
+  background:rgba(7,12,33,.68);backdrop-filter:blur(10px);transform:rotate(-5deg)!important;
+}
+#dashboard .reference-target small{font:700 9px 'Manrope',sans-serif;letter-spacing:.18em;color:#bfc9f7}
+#dashboard .reference-target strong{font:800 42px/1 'Manrope',sans-serif;color:#fff}
+#dashboard .reference-target i{width:58px;height:3px;background:linear-gradient(90deg,#b69aff,#5ee0da)}
+#dashboard .reference-stats{gap:13px!important;margin-bottom:18px!important}
+#dashboard .reference-stat{
+  min-height:104px!important;padding:15px!important;border-radius:17px!important;
+  border-color:rgba(143,154,220,.2)!important;
+  background:linear-gradient(145deg,rgba(19,27,57,.96),rgba(10,15,34,.98))!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+#dashboard .reference-stat:hover{transform:translateY(-4px);border-color:rgba(179,154,255,.48)!important;box-shadow:0 16px 32px rgba(0,0,0,.24)}
+#dashboard .reference-stat>span{width:39px;height:39px;flex-basis:39px;font-size:19px;border-radius:12px;background:rgba(255,255,255,.08)!important;text-shadow:none!important;box-shadow:none!important}
+#dashboard .reference-stat strong{font:800 25px/1.1 'Manrope',sans-serif!important;letter-spacing:-.8px}
+#dashboard .reference-stat b{margin-top:4px;font-size:11px!important}
+#dashboard .reference-stat small{margin-top:2px;font-size:9px!important;color:#98a4c9!important}
+#dashboard .reference-stat i{left:15px;bottom:0;width:42%;height:2px;opacity:.7}
+#dashboard .reference-middle{gap:15px!important}
+#dashboard .reference-card{
+  padding:19px!important;border-radius:19px!important;
+  border-color:rgba(132,147,218,.2)!important;
+  background:linear-gradient(145deg,rgba(18,25,53,.98),rgba(10,15,34,.98))!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.17)!important;
+}
+#dashboard .reference-card-head h3{font:750 14px 'Manrope',sans-serif!important}
+#dashboard .reference-card-head button{font-size:10px!important}
+@media(max-width:760px){
+ #dashboard .reference-hero{min-height:365px!important;align-items:flex-start!important;padding:25px 21px 20px!important;border-radius:22px!important}
+ #dashboard .reference-hero-copy{width:100%!important}
+ #dashboard .reference-script{max-width:95%;font-size:clamp(38px,10vw,54px)!important;letter-spacing:-1.8px!important}
+ #dashboard .reference-hero-copy p{max-width:260px;margin:14px 0 16px!important;line-height:1.6}
+ #dashboard .reference-doctor{right:-3%!important;width:66%!important;height:56%!important;opacity:.58}
+ #dashboard .reference-building{top:3%;height:90%}
+ #dashboard .reference-person{left:22%;transform:scale(.8);transform-origin:bottom center}
+ #dashboard .reference-target{right:12px!important;bottom:13px!important;padding:8px 10px}
+ #dashboard .reference-target strong{font-size:30px}
+ #dashboard .reference-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #dashboard .reference-stat{min-height:91px!important;padding:11px!important;gap:9px}
+ #dashboard .reference-stat>span{width:33px;height:33px;flex-basis:33px;font-size:16px}
+ #dashboard .reference-stat strong{font-size:21px!important}
+ #dashboard .reference-middle{grid-template-columns:1fr!important}
+}
+@media(max-width:390px){
+ #dashboard .reference-hero{min-height:385px!important}
+ #dashboard .reference-hero-actions{align-items:stretch;flex-direction:column;width:min(100%,230px)}
+ #dashboard .reference-start,#dashboard .reference-learning{width:100%!important}
+ #dashboard .reference-stat{gap:7px;padding:9px!important}
+ #dashboard .reference-stat>span{width:29px;height:29px;flex-basis:29px}
+}
+@media(prefers-reduced-motion:reduce){
+ #dashboard .reference-stat,#dashboard .reference-start{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
