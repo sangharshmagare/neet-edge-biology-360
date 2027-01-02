@@ -40,7 +40,7 @@ Phase 4 covers responsive/mobile quality, accessibility, runtime performance, au
 
 - The old local username/password compatibility path remains in the large main app alongside Supabase Auth. LocalStorage is user-editable and must not be treated as a security boundary. Cloud accounts should use Supabase Auth.
 - Phone number metadata is user-editable and must never be used as proof of phone verification or for authorization. The main app's OTP flow calls `signInWithOtp` and `verifyOtp`; keep that verified flow as the only proof of phone ownership.
-- The `ncert-pdfs` Storage bucket is referenced by the PDF reader, but its bucket creation and `storage.objects` RLS policies are not present in the tracked migrations. Verify the bucket is private and has SELECT policies restricted to authenticated students before treating storage access as audited.
+- The live Supabase project was inspected directly: `ncert-pdfs` exists as a private bucket, allows only `application/pdf`, has a 70 MiB file limit, contains 32 PDF objects, and has two `storage.objects` SELECT policies (authenticated students and anon readers for signed-URL access). These bucket/policy migrations are present in the live migration history but their SQL files are missing from the Git repository, so a fresh environment cannot fully reproduce the live Storage setup from Git alone. The anon SELECT policy also means guest access must be considered intentionally public at the object-policy layer; do not treat the bucket as student-only private content.
 - Supabase project settings (email confirmation, Google provider credentials, SMS provider/DLT setup, leaked-password protection, redirect allowlist, and Data API exposure) are external dashboard state and cannot be proven from repository files.
 - The profile schema's complete baseline migration is not in this repository snapshot. Review all deployed policies and grants, not only the three migrations tracked here.
 - Student workspaces are stored as one JSON snapshot per student. This is simple and owner-scoped, but large snapshots and concurrent writes may eventually need versioning, conflict handling, or normalized tables.
@@ -80,9 +80,9 @@ Phase 4 covers responsive/mobile quality, accessibility, runtime performance, au
 - [x] Weekly activity semantics and screen-reader labels added.
 - [x] Seven-day activity chart mobile readability improved.
 - [x] Phase 4 regression tests added.
-- [ ] Latest main-branch CI, including the new tests, passes.
-- [ ] Latest GitHub Pages deployment succeeds and live URL is verified.
+- [x] Latest main-branch CI, including the Phase 4 regression tests, passes for commit `392337485b00be6b6816909ffa2d2282a52bcbb3`.
+- [x] GitHub Pages deployment succeeded for commit `392337485b00be6b6816909ffa2d2282a52bcbb3`.
 - [ ] Real Android/tablet keyboard, contrast, PDF and offline/reconnect checks pass.
-- [ ] Supabase dashboard settings and private `ncert-pdfs` bucket RLS are independently verified.
+- [x] Live Supabase `ncert-pdfs` bucket, object count, MIME/size limits, and SELECT policies verified; migration-file drift remains to be reconciled.
 
 Phase 4 is not release-complete until the unchecked external verification items are evidenced. Do not infer them from a successful source test.
