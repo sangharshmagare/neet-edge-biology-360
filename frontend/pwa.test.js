@@ -30,6 +30,17 @@ describe("NEET EDGE Phase 3 offline PWA shell", () => {
     expect(worker).toMatch(/\/storage\//);
   });
 
+  it("pre-caches local modules used by login and workspace flows", () => {
+    expect(worker).toContain("./frontend/cloud-workspace.js");
+    expect(worker).toContain("./frontend/supabase-client.js");
+  });
+
+  it("revalidates versioned asset URLs instead of serving stale cache entries", () => {
+    expect(worker).toContain("const hasVersionQuery = Boolean(url.search)");
+    expect(worker).toMatch(/if \(!hasVersionQuery && cached\) return cached/);
+    expect(worker).toMatch(/cached \|\| \(await caches\.match\(request, \{ ignoreSearch: true \}\)\)/);
+  });
+
   it("uses a network-first navigation fallback and cleans old app-shell caches", () => {
     expect(worker).toContain('request.mode === "navigate"');
     expect(worker).toContain('caches.match("./index.html")');
