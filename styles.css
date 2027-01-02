@@ -3137,6 +3137,9 @@ pre, code { overflow-wrap: anywhere; }
   border: 1px solid var(--line);
   border-radius: 14px;
   background: rgba(255,255,255,.018);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
 .phase4-day {
   display: flex;
@@ -3180,9 +3183,15 @@ pre, code { overflow-wrap: anywhere; }
   overflow-wrap: anywhere;
 }
 @media (max-width: 520px) {
-  .phase4-weekly-activity { gap: 5px; padding: 10px 6px; }
-  .phase4-day-track { height: 60px; }
-  .phase4-day > small { font-size: 9px; }
-  .phase4-day > span { font-size: 8px; }
+  .phase4-weekly-activity {
+    grid-template-columns: repeat(7, minmax(64px, 1fr));
+    min-width: 0;
+    gap: 7px;
+    padding: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .phase4-day-track { height: 64px; }
+  .phase4-day > small { font-size: 10px; }
+  .phase4-day > span { font-size: 9px; }
 }
 
