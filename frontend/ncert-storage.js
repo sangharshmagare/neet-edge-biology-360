@@ -49,6 +49,21 @@ const PDFS = {
 const style = document.createElement("style");
 style.textContent = `
 #ncert .ncert-pdf-library-card{width:100%;max-width:1180px;margin:0 auto;padding:0;border:0;background:transparent;box-shadow:none}
+.ne-pdf-panel.ne-pdf-fullscreen{position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#0b0e18!important}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-head,.ne-pdf-panel.ne-pdf-fullscreen>.ne-pdf-switch,.ne-pdf-panel.ne-pdf-fullscreen>.ne-pdf-search,.ne-pdf-panel.ne-pdf-fullscreen>.ne-pdf-list-head,.ne-pdf-panel.ne-pdf-fullscreen>.ne-pdf-grid{display:none!important}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-reader{display:flex!important;flex:1!important;min-height:0!important;flex-direction:column!important;margin:0!important;padding:8px!important;border:0!important;overflow:hidden!important}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-reader-head{position:relative;z-index:3;flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:9px;margin:0;padding:8px 10px 10px;background:#111421;border-bottom:1px solid #30334a}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-reader-head strong{font-size:14px}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-actions{display:flex;flex-wrap:wrap;gap:6px}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-actions button{min-height:38px;flex:1 1 auto}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-actions [data-back]{display:block!important;flex:1 0 100%;background:#29223f;border-color:#9a7be9;color:#fff;font-size:13px}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-status{flex:0 0 auto;margin:5px 10px;font-size:10px}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-wrap{display:block!important;flex:1!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 5px 18px;border:0;border-radius:0;background:#242638;touch-action:pan-y pinch-zoom}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-pages{gap:10px}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-page{flex-shrink:0}
+.ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-nav{position:sticky;bottom:0;z-index:4;justify-content:space-between;gap:8px;margin:8px -5px -18px;padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(17,19,33,.97);border-top:1px solid #34364d}
+.ne-pdf-swipe-hint{color:#a9a2c2;font-size:10px}
+body.ne-pdf-lock{overflow:hidden!important}
 .ne-pdf-panel{width:100%;margin:0;padding:clamp(16px,2.5vw,28px);border:1px solid rgba(179,154,255,.2);border-radius:22px;background:radial-gradient(ellipse at 92% 0%,rgba(139,92,246,.12),transparent 32%),linear-gradient(145deg,#111421,#0b0e18);color:#f4f2ff;box-shadow:0 18px 48px rgba(0,0,0,.2)}
 .ne-pdf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
 .ne-pdf-eyebrow{color:#b39aff;font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
@@ -113,8 +128,8 @@ function createReader(host, sourceSelect, title){
   '<label class="ne-pdf-search"><input type="search" placeholder="Search chapter..." aria-label="Search NCERT chapters"></label>',
   '<div class="ne-pdf-list-head"><span data-list-title>Class 11 Biology</span><small data-list-count></small></div><div class="ne-pdf-grid" role="list" aria-label="NCERT chapter PDFs"></div>',
   '<section class="ne-pdf-reader" aria-label="PDF reader"><div class="ne-pdf-reader-head"><strong data-reader-title>Select a chapter PDF</strong><div class="ne-pdf-actions">',
-  '<button type="button" data-open>Open PDF</button><button type="button" data-zoom-out>− Zoom</button><button type="button" data-zoom-in>+ Zoom</button><button type="button" data-fit-width>Fit width</button><button type="button" data-fullscreen>Fullscreen</button><button type="button" data-retry hidden>Retry</button><button type="button" data-download>Download</button><button type="button" data-close>Close</button>',
-  '</div></div><div class="ne-pdf-status" role="status" aria-live="polite">Select a chapter to view its PDF.</div><div class="ne-pdf-wrap"><div class="ne-pdf-pages" aria-label="PDF pages"></div><div class="ne-pdf-nav"><button type="button" data-prev>← Previous</button><label>Page <input data-page-input type="number" min="1" value="0" aria-label="Page number"> / <span data-page-total>0</span></label><button type="button" data-next>Next →</button></div></div></section>'
+  '<button type="button" data-open>Open PDF</button><button type="button" data-back hidden aria-label="Back to NCERT library">← Back</button><button type="button" data-zoom-out>− Zoom</button><button type="button" data-zoom-in>+ Zoom</button><button type="button" data-fit-width>Fit width</button><button type="button" data-retry hidden>Retry</button><button type="button" data-download>Download</button>',
+  '</div></div><div class="ne-pdf-status" role="status" aria-live="polite">Select a chapter to view its PDF.</div><div class="ne-pdf-wrap"><div class="ne-pdf-pages" aria-label="PDF pages"></div><div class="ne-pdf-nav"><span class="ne-pdf-swipe-hint">Swipe ← next page · swipe → previous page</span><label>Page <input data-page-input type="number" min="1" value="0" aria-label="Page number"> / <span data-page-total>0</span></label></div></div></section>'
   ].join("");
   host.append(panel);
   const pick=sourceSelect,grid=panel.querySelector(".ne-pdf-grid"),search=panel.querySelector("input"),status=panel.querySelector(".ne-pdf-status"),wrap=panel.querySelector(".ne-pdf-wrap"),pagesHost=panel.querySelector(".ne-pdf-pages"),reader=panel.querySelector(".ne-pdf-reader");
@@ -122,7 +137,11 @@ function createReader(host, sourceSelect, title){
   const rendered=new Map(),tasks=new Map(),pageShells=new Map(),classButtons=[...panel.querySelectorAll("[data-class]")];
   function chapterInfo(option){const m=(option.textContent||"").match(/^Class\s+(11|12)\s*·\s*Ch\s*(\d+)\s*:\s*(.*)$/i);return m?{cls:m[1],num:m[2],name:m[3].trim()}:null;}
   function setStatus(message,state){status.textContent=message;status.dataset.state=state||"";}
+  function leaveFullscreen(){panel.classList.remove("ne-pdf-fullscreen");panel.querySelector("[data-back]").hidden=true;document.body.classList.remove("ne-pdf-lock");}
+  function enterFullscreen(){panel.classList.add("ne-pdf-fullscreen");panel.querySelector("[data-back]").hidden=false;document.body.classList.add("ne-pdf-lock");}
+  function goToPage(next,behavior="smooth"){if(!doc)return;pageNo=Math.max(1,Math.min(doc.numPages,next));pageShells.get(pageNo)?.scrollIntoView({behavior,block:"start"});updatePageControls();}
   function stopDocument(){
+    leaveFullscreen();
     renderGeneration++;
     if(observer){observer.disconnect();observer=null;}
     tasks.forEach(task=>{try{task.cancel();}catch{}});
@@ -227,29 +246,28 @@ function createReader(host, sourceSelect, title){
         const error=document.createElement("small");error.className="ne-pdf-page-error";error.textContent="Page "+n;
         shell.append(canvas,error);pagesHost.append(shell);pageShells.set(n,shell);
       }
-      wrap.style.display="block";updatePageControls();observePages();setStatus(doc.numPages+" pages loaded. Scroll to read; pages render as they come into view.","success");
+      wrap.style.display="block";enterFullscreen();updatePageControls();observePages();setStatus(doc.numPages+" pages loaded. Swipe left for next page and right for previous page.","success");
       if(pageShells.get(1))pageShells.get(1).scrollIntoView({block:"start",behavior:"auto"});
     }catch(error){
       stopDocument();setStatus("PDF open failed: "+(error?.message||"Unknown error")+". Check connection, then tap Retry.","error");panel.querySelector("[data-retry]").hidden=false;
     }finally{busy=false;open.disabled=false;}
   }
   panel.querySelector("[data-open]").addEventListener("click",openPdf);
+  panel.querySelector("[data-back]").addEventListener("click",()=>{stopDocument();reader.classList.remove("is-open");setStatus("Returned to NCERT Library.");});
   panel.querySelector("[data-retry]").addEventListener("click",()=>{if(doc){const shell=pageShells.get(pageNo);if(shell){shell.classList.remove("has-error");const note=shell.querySelector(".ne-pdf-page-error");if(note)note.textContent="";rendered.delete(pageNo);renderPage(pageNo);}}else openPdf();});
   panel.querySelector("[data-zoom-in]").addEventListener("click",()=>{zoom=Math.min(2.5,+(zoom+.15).toFixed(2));drawAll().catch(e=>setStatus(e.message,"error"));});
   panel.querySelector("[data-zoom-out]").addEventListener("click",()=>{zoom=Math.max(.5,+(zoom-.15).toFixed(2));drawAll().catch(e=>setStatus(e.message,"error"));});
   panel.querySelector("[data-fit-width]").addEventListener("click",()=>{zoom=1;drawAll().catch(e=>setStatus(e.message,"error"));});
-  panel.querySelector("[data-page-input]").addEventListener("change",event=>{if(!doc)return;const next=Math.max(1,Math.min(doc.numPages,Number(event.target.value)||1));pageNo=next;pageShells.get(next)?.scrollIntoView({behavior:"smooth",block:"start"});updatePageControls();});
-  panel.querySelector("[data-prev]").addEventListener("click",()=>{if(doc&&pageNo>1){pageNo--;pageShells.get(pageNo)?.scrollIntoView({behavior:"smooth",block:"start"});updatePageControls();}});
-  panel.querySelector("[data-next]").addEventListener("click",()=>{if(doc&&pageNo<doc.numPages){pageNo++;pageShells.get(pageNo)?.scrollIntoView({behavior:"smooth",block:"start"});updatePageControls();}});
-  panel.querySelector("[data-fullscreen]").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await wrap.requestFullscreen?.();else await document.exitFullscreen?.();}catch(e){setStatus("Fullscreen is not available in this browser.","error");}});
+  panel.querySelector("[data-page-input]").addEventListener("change",event=>{if(!doc)return;goToPage(Number(event.target.value)||1);});
+
   panel.querySelector("[data-download]").addEventListener("click",async()=>{try{const response=await fetch(await getUrl());if(!response.ok)throw Error("Download HTTP "+response.status);const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=selectedName.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);setStatus("Download started.","success");}catch(e){setStatus("Download failed: "+e.message,"error");}});
   panel.querySelector("[data-close]").addEventListener("click",()=>{stopDocument();reader.classList.remove("is-open");setStatus("Reader closed.");});
   classButtons.forEach(button=>button.addEventListener("click",()=>{activeClass=button.dataset.class;classButtons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));selectedName="";zoom=1;stopDocument();reader.classList.remove("is-open");renderList();}));
   search.addEventListener("input",renderList);
-  let pinchStart=0,pinchZoom=1;
-  wrap.addEventListener("touchstart",event=>{if(event.touches.length===2){pinchStart=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);pinchZoom=zoom;}},{passive:true});
+  let pinchStart=0,pinchZoom=1,touchX=0,touchY=0;
+  wrap.addEventListener("touchstart",event=>{if(event.touches.length===1){touchX=event.touches[0].clientX;touchY=event.touches[0].clientY;}if(event.touches.length===2){pinchStart=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);pinchZoom=zoom;}},{passive:true});
   wrap.addEventListener("touchmove",event=>{if(event.touches.length!==2||!doc||!pinchStart)return;event.preventDefault();const distance=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);const next=Math.max(.5,Math.min(2.5,pinchZoom*(distance/pinchStart)));if(Math.abs(next-zoom)>.12){zoom=next;drawAll().catch(e=>setStatus("Zoom failed: "+e.message,"error"));}},{passive:false});
-  wrap.addEventListener("touchend",()=>{pinchStart=0;},{passive:true});
+  wrap.addEventListener("touchend",event=>{if(pinchStart){pinchStart=0;return;}if(event.changedTouches.length===1&&doc){const dx=event.changedTouches[0].clientX-touchX,dy=event.changedTouches[0].clientY-touchY;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25)goToPage(pageNo+(dx<0?1:-1));}},{passive:true});
   window.addEventListener("resize",()=>{if(doc){clearTimeout(window.__neetNcertResize);window.__neetNcertResize=setTimeout(()=>drawAll().catch(e=>setStatus(e.message,"error")),150);}});
   if(pick)new MutationObserver(()=>renderList()).observe(pick,{childList:true,subtree:true});
   renderList();
