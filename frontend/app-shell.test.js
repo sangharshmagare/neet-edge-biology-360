@@ -3,11 +3,19 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const responsive = readFileSync(new URL("./responsive.css", import.meta.url), "utf8");
 
 describe("NEET EDGE Phase 1 app shell", () => {
   it("loads the responsive and guest-session layers before the main app", () => {
     expect(html).toMatch(/frontend\/responsive\.css\?v=/);
     expect(html.indexOf("frontend/guest-session.js")).toBeLessThan(html.indexOf("app.js?v="));
+  });
+
+  it("loads phone and tablet layout safeguards", () => {
+    expect(responsive).toMatch(/@media\s*\(max-width:\s*760px\)/);
+    expect(responsive).toMatch(/@media\s*\(max-width:\s*430px\)/);
+    expect(responsive).toMatch(/touch-action:\s*manipulation/);
+    expect(responsive).toMatch(/overflow-x:\s*auto/);
   });
 
   it("keeps Learning Hub navigation connected to the real page renderer", () => {
