@@ -16,6 +16,12 @@ describe("NCERT in-app PDF reader", () => {
     expect(reader).toMatch(/getDocument\(\{data:source\.data,isEvalSupported:false\}\)/);
   });
 
+  it("supports multiple PDF.js CDNs and resilient mobile-compatible parsing", () => {
+    expect(reader).toContain("unpkg.com/pdfjs-dist@4.10.38/build/pdf.mjs");
+    expect(reader).toContain("disableFontFace:false");
+    expect(reader).toContain("stopAtErrors:false");
+  });
+
   it("keeps opening and downloading inside the app without redirecting students", () => {
     expect(reader).toMatch(/loadPdfDocument\(source,pdfjs\)/);
     expect(reader).toContain("ne-pdf-native-frame");
