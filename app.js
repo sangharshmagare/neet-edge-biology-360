@@ -2952,7 +2952,9 @@ function renderLearning() {
   });
 
   $("authUsernameInput").addEventListener("input", e => {
-    e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 20);
+    const value = e.target.value;
+    // Email addresses must remain intact; sanitize only legacy usernames.
+    if (!value.includes("@")) e.target.value = value.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 20);
     updateUsernameHint();
   });
 
