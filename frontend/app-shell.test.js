@@ -109,4 +109,18 @@ describe("NEET EDGE Phase 1 app shell", () => {
     expect(syncKeys).not.toContain("neet_edge_gemini_api_key_v1");
   });
 
+  it("loads the NCERT PDF reader and keeps the reader cache-busted", () => {
+    expect(html).toMatch(/frontend\\/ncert-storage\\.js\\?v=20270102-pdf-reader-v19/);
+  });
+
+  it("uses resilient PDF.js loading and secure Supabase Storage fallbacks", () => {
+    const reader = readFileSync(new URL("./ncert-storage.js", import.meta.url), "utf8");
+    expect(reader).toMatch(/pdfjs-dist@4\\.10\\.38/);
+    expect(reader).toMatch(/GlobalWorkerOptions\\.workerSrc/);
+    expect(reader).toMatch(/bucket\\.createSignedUrl/);
+    expect(reader).toMatch(/bucket\\.download/);
+    expect(reader).toMatch(/getPublicUrl/);
+    expect(reader).toMatch(/PDF open failed:/);
+  });
+
 });
