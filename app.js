@@ -2629,18 +2629,20 @@ function renderLearning() {
     renderMistakeBank();
 
     const tests = savedAttempts.length;
-    const totalQs = savedAttempts.reduce((s, a) => s + (a.total || 0), 0);
-    const totalCorrect = savedAttempts.reduce((s, a) => s + (a.correct || 0), 0);
-    const totalAttempted = savedAttempts.reduce((s, a) => s + (a.correct || 0) + (a.incorrect || 0), 0);
+    const totalCorrect = savedAttempts.reduce((s, a) => s + (Number(a.correct) || 0), 0);
+    const totalAttempted = savedAttempts.reduce((s, a) => s + (Number(a.correct) || 0) + (Number(a.incorrect) || 0), 0);
     const avgAcc = totalAttempted ? Math.round((totalCorrect / totalAttempted) * 100) : null;
-    const bestScore = tests ? Math.max(...savedAttempts.map(a => a.score)) : null;
+    const bestScorePct = tests ? Math.max(...savedAttempts.map(a => {
+      const maximum = Number(a.maximum) || 0;
+      return maximum > 0 ? (Number(a.score) || 0) / maximum * 100 : 0;
+    })) : null;
 
     $("homeQuestions").textContent = String(totalQs);
     $("homeAccuracy").textContent = avgAcc === null ? "—" : `${avgAcc}%`;
     $("perfAccuracy").textContent = avgAcc === null ? "—" : `${avgAcc}%`;
     $("perfQuestions").textContent = String(totalQs);
     $("perfTests").textContent = String(tests);
-    $("perfBest").textContent = bestScore === null ? "—" : String(bestScore);
+    $("perfBest").textContent = bestScorePct === null ? "—" : `${Math.round(bestScorePct)}%`;
 
     // Mock & Performance History
     const mockHist = $("mockHistory");
@@ -2700,8 +2702,11 @@ function renderLearning() {
     chapList.replaceChildren();
     const ranked = Object.entries(chapAgg)
       .filter(([, st]) => st.total > 0)
-      .map(([name, st]) => ({name, pct: Math.round((st.correct / st.total) * 100), correct: st.correct, total: st.total}))
-      .sort((a, b) => a.pct - b.pct || b.total - a.total)
+      .map(([name, st]) => {
+        const attempted = st.correct + st.wrong;
+        return {name, pct: attempted ? Math.round((st.correct / attempted) * 100) : null, correct: st.correct, total: st.total, attempted};
+      })
+      .sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101) || b.attempted - a.attempted)
       .slice(0, 6);
     if (!ranked.length) {
       chapList.innerHTML = '<div class="empty-state">Solve questions to identify weak chapters automatically.</div>';
@@ -2709,8 +2714,8 @@ function renderLearning() {
       ranked.forEach(c => {
         const row = document.createElement("div");
         row.className = "metric";
-        const color = c.pct < 50 ? "var(--red)" : c.pct < 80 ? "var(--amber)" : "var(--green)";
-        row.innerHTML = `<span>${c.name} (${c.correct}/${c.total})${c.total < 5 ? " · Low sample" : ""}</span><b style="color:${color}">${c.pct}%</b>`;
+        const color = c.pct === null ? "var(--muted)" : c.pct < 50 ? "var(--red)" : c.pct < 80 ? "var(--amber)" : "var(--green)";
+        row.innerHTML = `<span>${c.name} (${c.correct}/${c.total})${c.attempted < 5 ? " · Low sample" : ""}</span><b style="color:${color}">${c.pct === null ? "—" : c.pct + "%"}</b>`;
         chapList.append(row);
       });
     }
@@ -2880,7 +2885,8 @@ function renderLearning() {
       const st = chapAgg[ch.name] || {correct:0, wrong:0, skipped:0, total:0, timeSec:0};
       const studyDone = chapterProgress[ch.id] ? 100 : 0;
       const bankCount = bank.filter(q => q.chapter === ch.name).length;
-      const acc = st.total ? Math.round((st.correct / st.total) * 100) : null;
+      const attempted = (Number(st.correct) || 0) + (Number(st.wrong) || 0);
+      const acc = attempted ? Math.round((st.correct / attempted) * 100) : null;
       const avgSec = st.total && st.timeSec ? Math.round(st.timeSec / st.total) : null;
       const mastery = acc !== null ? Math.round(studyDone * 0.4 + acc * 0.6) : Math.round(studyDone * 0.4);
       return {ch, st, studyDone, bankCount, acc, avgSec, mastery};
