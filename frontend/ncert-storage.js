@@ -128,7 +128,7 @@ function createReader(host, sourceSelect, title){
   '<label class="ne-pdf-search"><input type="search" placeholder="Search chapter..." aria-label="Search NCERT chapters"></label>',
   '<div class="ne-pdf-list-head"><span data-list-title>Class 11 Biology</span><small data-list-count></small></div><div class="ne-pdf-grid" role="list" aria-label="NCERT chapter PDFs"></div>',
   '<section class="ne-pdf-reader" aria-label="PDF reader"><div class="ne-pdf-reader-head"><strong data-reader-title>Select a chapter PDF</strong><div class="ne-pdf-actions">',
-  '<button type="button" data-open>Open PDF</button><button type="button" data-back hidden aria-label="Back to NCERT library">← Back</button><button type="button" data-zoom-out>− Zoom</button><button type="button" data-zoom-in>+ Zoom</button><button type="button" data-fit-width>Fit width</button><button type="button" data-retry hidden>Retry</button><button type="button" data-download>Download</button>',
+  '<button type="button" data-open>Open PDF</button><button type="button" data-back hidden aria-label="Back to NCERT library">← Back</button><button type="button" data-retry hidden>Retry</button><button type="button" data-download>Download</button>',
   '</div></div><div class="ne-pdf-status" role="status" aria-live="polite">Select a chapter to view its PDF.</div><div class="ne-pdf-wrap"><div class="ne-pdf-pages" aria-label="PDF pages"></div><div class="ne-pdf-nav"><span class="ne-pdf-swipe-hint">Swipe ← next page · swipe → previous page</span><label>Page <input data-page-input type="number" min="1" value="0" aria-label="Page number"> / <span data-page-total>0</span></label></div></div></section>'
   ].join("");
   host.append(panel);
@@ -255,9 +255,6 @@ function createReader(host, sourceSelect, title){
   panel.querySelector("[data-open]").addEventListener("click",openPdf);
   panel.querySelector("[data-back]").addEventListener("click",()=>{stopDocument();reader.classList.remove("is-open");setStatus("Returned to NCERT Library.");});
   panel.querySelector("[data-retry]").addEventListener("click",()=>{if(doc){const shell=pageShells.get(pageNo);if(shell){shell.classList.remove("has-error");const note=shell.querySelector(".ne-pdf-page-error");if(note)note.textContent="";rendered.delete(pageNo);renderPage(pageNo);}}else openPdf();});
-  panel.querySelector("[data-zoom-in]").addEventListener("click",()=>{zoom=Math.min(2.5,+(zoom+.15).toFixed(2));drawAll().catch(e=>setStatus(e.message,"error"));});
-  panel.querySelector("[data-zoom-out]").addEventListener("click",()=>{zoom=Math.max(.5,+(zoom-.15).toFixed(2));drawAll().catch(e=>setStatus(e.message,"error"));});
-  panel.querySelector("[data-fit-width]").addEventListener("click",()=>{zoom=1;drawAll().catch(e=>setStatus(e.message,"error"));});
   panel.querySelector("[data-page-input]").addEventListener("change",event=>{if(!doc)return;goToPage(Number(event.target.value)||1);});
 
   panel.querySelector("[data-download]").addEventListener("click",async()=>{try{const response=await fetch(await getUrl());if(!response.ok)throw Error("Download HTTP "+response.status);const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=selectedName.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);setStatus("Download started.","success");}catch(e){setStatus("Download failed: "+e.message,"error");}});
