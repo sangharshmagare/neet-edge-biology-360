@@ -112,13 +112,13 @@ function createReader(host, sourceSelect, title){
   <div class="ne-pdf-list-head"><span data-list-title>Class 11 Biology</span><small data-list-count></small></div>
   <div class="ne-pdf-grid" role="list" aria-label="NCERT chapter PDFs"></div>
   <section class="ne-pdf-reader" aria-label="PDF reader">
-    <div class="ne-pdf-reader-head"><strong data-reader-title>Select a chapter PDF</strong><div class="ne-pdf-actions"><button type="button" data-open>Open PDF</button><button type="button" data-download>Download</button><button type="button" data-close>Close Reader</button></div></div>
+    <div class="ne-pdf-reader-head"><strong data-reader-title>Select a chapter PDF</strong><div class="ne-pdf-actions"><button type="button" data-open>Open PDF</button><button type="button" data-zoom-out aria-label="Zoom out">− Zoom</button><button type="button" data-zoom-in aria-label="Zoom in">+ Zoom</button><button type="button" data-fullscreen>Fullscreen</button><button type="button" data-download>Download</button><button type="button" data-close>Close</button></div></div>
     <div class="ne-pdf-status" role="status" aria-live="polite">Select a chapter to view its PDF.</div>
     <div class="ne-pdf-wrap"><canvas aria-label="NCERT PDF page"></canvas><iframe class="ne-pdf-frame" title="NCERT chapter PDF" loading="lazy"></iframe><div class="ne-pdf-nav"><button type="button" data-prev>← Previous</button><span>Page 0 / 0</span><button type="button" data-next>Next →</button></div></div>
   </section>\`;
   host.append(panel);
   const pick=sourceSelect,grid=panel.querySelector(".ne-pdf-grid"),search=panel.querySelector("input"),status=panel.querySelector(".ne-pdf-status"),wrap=panel.querySelector(".ne-pdf-wrap"),canvas=panel.querySelector("canvas"),frame=panel.querySelector(".ne-pdf-frame"),ctx=canvas.getContext("2d",{alpha:false}),reader=panel.querySelector(".ne-pdf-reader");
-  let doc=null,pageNo=1,renderTask=null,busy=false,activeUrl="",activeClass="11",selectedName="";
+  let doc=null,pageNo=1,renderTask=null,busy=false,activeUrl="",activeClass="11",selectedName="",zoom=1;
   const classButtons=[...panel.querySelectorAll("[data-class]")];
   function chapterInfo(option){const m=(option.textContent||"").match(/^Class\s+(11|12)\s*·\s*Ch\s*(\d+)\s*:\s*(.*)$/i);return m?{cls:m[1],num:m[2],name:m[3].trim()}:null;}
   function clearDocument(){try{renderTask?.cancel();}catch{}try{doc?.destroy?.();}catch{}doc=null;activeUrl="";frame.removeAttribute("src");frame.style.display="none";canvas.style.display="block";panel.querySelector(".ne-pdf-nav").style.display="";wrap.style.display="none";}
@@ -149,7 +149,7 @@ function createReader(host, sourceSelect, title){
     if(renderTask){try{renderTask.cancel();}catch{}}
     const page=await doc.getPage(pageNo),base=page.getViewport({scale:1});
     const width=Math.max(240,Math.min((wrap.clientWidth||innerWidth)-18,1200));
-    const cssScale=Math.min(1.8,width/base.width);
+    const cssScale=Math.min(2.8,Math.max(.45,(width/base.width)*zoom));
     const cssViewport=page.getViewport({scale:cssScale});
     const renderScale=cssScale*Math.min(window.devicePixelRatio||1,2);
     const renderViewport=page.getViewport({scale:renderScale});
@@ -165,12 +165,12 @@ function createReader(host, sourceSelect, title){
     catch(e){clearDocument();setStatus("PDF open failed: "+(e?.message||"Unknown error"),"error");}
     finally{busy=false;open.disabled=false;}
   }
-  panel.querySelector("[data-open]").addEventListener("click",openPdf);
+  panel.querySelector("[data-open]").addEventListener("click",openPdf);\n  panel.querySelector("[data-zoom-in]").addEventListener("click",()=>{zoom=Math.min(2.5,+(zoom+.15).toFixed(2));if(doc)draw().catch(e=>setStatus(e.message,"error"));});\n  panel.querySelector("[data-zoom-out]").addEventListener("click",()=>{zoom=Math.max(.5,+(zoom-.15).toFixed(2));if(doc)draw().catch(e=>setStatus(e.message,"error"));});\n  panel.querySelector("[data-fullscreen]").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await wrap.requestFullscreen?.();else await document.exitFullscreen?.();}catch(e){setStatus("Fullscreen is not available in this browser.","error");}});
   panel.querySelector("[data-download]").addEventListener("click",async()=>{try{const response=await fetch(await getUrl());if(!response.ok)throw Error("Download HTTP "+response.status);const blob=await response.blob(),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=selectedName.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);setStatus("Download started.","success");}catch(e){setStatus("Download failed: "+e.message,"error");}});
   panel.querySelector("[data-close]").addEventListener("click",()=>{clearDocument();reader.classList.remove("is-open");setStatus("Reader closed.");});
   panel.querySelector("[data-prev]").addEventListener("click",async()=>{if(doc&&pageNo>1){pageNo--;try{await draw();}catch(e){setStatus(e.message,"error");}}});
   panel.querySelector("[data-next]").addEventListener("click",async()=>{if(doc&&pageNo<doc.numPages){pageNo++;try{await draw();}catch(e){setStatus(e.message,"error");}}});
-  classButtons.forEach(button=>button.addEventListener("click",()=>{activeClass=button.dataset.class;classButtons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));selectedName="";clearDocument();reader.classList.remove("is-open");renderList();}));
+  classButtons.forEach(button=>button.addEventListener("click",()=>{activeClass=button.dataset.class;classButtons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));selectedName="";zoom=1;clearDocument();reader.classList.remove("is-open");renderList();}));
   search.addEventListener("input",renderList);
   window.addEventListener("resize",()=>{if(doc){clearTimeout(window.__neetNcertResize);window.__neetNcertResize=setTimeout(()=>draw().catch(e=>setStatus(e.message,"error")),120);}});
   if(pick){new MutationObserver(()=>renderList()).observe(pick,{childList:true,subtree:true});}
