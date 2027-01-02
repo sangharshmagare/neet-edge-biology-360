@@ -46,5 +46,5 @@ test("mobile account modal stays inside a 390px viewport and OTP stays in-app", 
   await page.locator("#authPhoneLoginToggle").click();
   await expect(page.locator("#authPhoneLoginWrap")).toBeVisible();
   await expect(page.locator("#authOtpPhoneInput")).toBeVisible();
-  await expect(page).toHaveURL(/127\\.0\\.0\\.1:4173/);
+  await expect(page).toHaveURL("http://127.0.0.1:4173/");
 });
