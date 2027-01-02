@@ -404,10 +404,10 @@ function createReader(host, sourceSelect, title){
 }
 function init(){
  const ncert=document.getElementById("ncert"),ncertSelect=document.getElementById("ncertReaderChapterSelect"),chapterList=document.getElementById("chapterList");
- const learning=document.getElementById("learning"),learningSelect=document.getElementById("learningChapterSelect"),learningList=document.getElementById("learningChapterList");
+ // The Learning Hub has its own chapter summaries, diagrams and practice tools.
+ // Keep the NCERT PDF library exclusively in the dedicated NCERT tab.
  if(ncert&&ncertSelect&&chapterList)createReader(chapterList.parentElement,ncertSelect,"NCERT PDF Library · Class 11 & 12");
- if(learning&&learningSelect&&learningList)createReader(learningList.parentElement,learningSelect,"Learning Hub · Chapter PDF Reader");
- return Boolean(ncert&&learning&&ncertSelect&&learningSelect&&chapterList&&learningList);
+ return Boolean(ncert&&ncertSelect&&chapterList);
 }
 function boot(){if(init())return;const observer=new MutationObserver(()=>{if(init())observer.disconnect();});observer.observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
