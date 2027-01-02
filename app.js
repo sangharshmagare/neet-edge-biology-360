@@ -1623,9 +1623,25 @@ function renderLearning() {
       savedAttempts.unshift(attempt);
       saveStore(KEYS.attempts, savedAttempts); 
 
-      // Update Mistake Bank (remove newly mastered, add/update wrong & skipped)
+      // Phase 4: a correct reattempt advances spaced repetition; it does not
+      // silently delete the question. Only an explicit "Mastered" action archives it.
       const correctIds = new Set(state.questions.filter(q => state.answers[q.id] === q.correct).map(q => q.id));
-      savedMistakes = savedMistakes.filter(m => !correctIds.has(m.id));
+      const reviewNow = Date.now();
+      const reviewIntervals = [2, 4, 7, 14, 30];
+      savedMistakes = savedMistakes.map(item => {
+        if (!correctIds.has(item.id)) return item;
+        const reviewCount = (Number(item.reviewCount) || 0) + 1;
+        const intervalDays = reviewIntervals[Math.min(reviewCount - 1, reviewIntervals.length - 1)];
+        return {
+          ...item,
+          selected: item.correct,
+          unanswered: false,
+          reviewCount,
+          intervalDays,
+          lastReviewedAt: reviewNow,
+          nextReviewAt: reviewNow + intervalDays * 86400000
+        };
+      });
       newMistakes.forEach(nm => {
         const idx = savedMistakes.findIndex(m => m.id === nm.id);
         if (idx >= 0) savedMistakes[idx] = nm;
@@ -2783,6 +2799,51 @@ function renderLearning() {
           priorityList.append(row);
         });
       }
+    }
+
+    // Phase 4: truthful rolling seven-day activity from completed test records.
+    const dayRows = [];
+    const dayStart = new Date();
+    dayStart.setHours(0,0,0,0);
+    for (let offset = 6; offset >= 0; offset--) {
+      const day = new Date(dayStart);
+      day.setDate(dayStart.getDate() - offset);
+      const key = [day.getFullYear(), String(day.getMonth()+1).padStart(2,"0"), String(day.getDate()).padStart(2,"0")].join("-");
+      const entries = savedAttempts.filter(a => {
+        const d = new Date(a.createdAt);
+        return Number.isFinite(d.getTime()) && [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-") === key;
+      });
+      const correct = entries.reduce((sum,a) => sum + (Number(a.correct)||0), 0);
+      const incorrect = entries.reduce((sum,a) => sum + (Number(a.incorrect)||0), 0);
+      dayRows.push({label:day.toLocaleDateString(undefined,{weekday:"short"}),tests:entries.length,questions:correct+incorrect,correct});
+    }
+    const weekTests = dayRows.reduce((sum,d) => sum+d.tests,0);
+    const weekQuestions = dayRows.reduce((sum,d) => sum+d.questions,0);
+    const weekCorrect = dayRows.reduce((sum,d) => sum+d.correct,0);
+    if ($("phase4WeekTests")) $("phase4WeekTests").textContent = String(weekTests);
+    if ($("phase4WeekQuestions")) $("phase4WeekQuestions").textContent = String(weekQuestions);
+    if ($("phase4WeekAccuracy")) $("phase4WeekAccuracy").textContent = weekQuestions ? Math.round(weekCorrect/weekQuestions*100)+"%" : "—";
+    const weeklyActivity = $("phase4WeeklyActivity");
+    if (weeklyActivity) {
+      weeklyActivity.replaceChildren();
+      const maxTests = Math.max(1,...dayRows.map(d=>d.tests));
+      dayRows.forEach(day => {
+        const item = document.createElement("div");
+        item.className = "phase4-day";
+        const count = document.createElement("b");
+        count.textContent = String(day.tests);
+        const track = document.createElement("div");
+        track.className = "phase4-day-track";
+        const fill = document.createElement("i");
+        fill.style.height = Math.max(day.tests ? 10 : 2, day.tests/maxTests*100)+"%";
+        track.append(fill);
+        const label = document.createElement("small");
+        label.textContent = day.label;
+        const detail = document.createElement("span");
+        detail.textContent = day.questions ? day.questions+" Q" : "—";
+        item.append(count,track,label,detail);
+        weeklyActivity.append(item);
+      });
     }
 
     // Revision Queue
