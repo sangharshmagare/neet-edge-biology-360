@@ -616,7 +616,7 @@
     const pageTitle = $("title");
     if (pageTitle) pageTitle.textContent = pageLabels[id];
     closeDrawer();
-    if (id === "learning" && learningSubTab === "diagrams") renderLearning();
+    if (id === "learning") renderLearning();
     if (id === "ncert" && !$("ncertInlineReaderCard").hidden && ncertReaderState.tab === "diagrams") renderNcertReaderContent();
     if (id === "performance") refreshAnalytics();
     if (id === "simulator") { updateSimulator(); renderScoreTracker(); updateGapPlanner(); }
