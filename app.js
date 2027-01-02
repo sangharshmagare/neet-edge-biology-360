@@ -716,6 +716,8 @@
     setText("homeChapterTotalInline", totalChapters);
     setText("homePracticeCount", getQuestionBank().length.toLocaleString());
     setText("homeProgressPercent", `${biologyPct}%`);
+    const progressRing = document.querySelector("#dashboard .progress-ring");
+    if (progressRing) progressRing.style.background = `conic-gradient(#8b5cf6 0 ${biologyPct}%, #24304f ${biologyPct}% 100%)`;
     setText("homeAttemptedCount", questionsAttempted.toLocaleString());
     setText("homeAccuracyValue", accuracy === null ? "—" : `${accuracy}%`);
     setText("homeTestCount", savedAttempts.length);
