@@ -110,7 +110,8 @@
     recall: "neet_edge_recall_v2",
     customQs: "neet_edge_custom_qs_v2",
     doubts: "neet_edge_doubts_v2",
-    mastered: "neet_edge_mastered_mistakes_v1"
+    mastered: "neet_edge_mastered_mistakes_v1",
+    studyByDay: "neet_edge_study_by_day_v1"
   };
 
   function loadStore(key, fallback) {
@@ -132,6 +133,7 @@
   let masteredMistakes = [];
   let studyPlans = [];
   let totalStudyMinutes = 0;
+  let studyByDay = {};
   let recallMastered = {};
   let customQuestions = [];
   let savedDoubts = [];
@@ -143,6 +145,7 @@
     masteredMistakes = loadStore(KEYS.mastered, []);
     studyPlans = loadStore(KEYS.plans, DEFAULT_PLANS.map(p => ({...p})));
     totalStudyMinutes = Number(loadStore(KEYS.studyMins, 0)) || 0;
+    studyByDay = loadStore(KEYS.studyByDay, {});
     recallMastered = loadStore(KEYS.recall, {});
     customQuestions = loadStore(KEYS.customQs, []);
     savedDoubts = loadStore(KEYS.doubts, []);
@@ -676,8 +679,10 @@
         headerSessionSecs++;
         if (headerSessionSecs % 60 === 0) {
           totalStudyMinutes++;
+          const dayKey = new Date().toLocaleDateString("en-CA");
+          studyByDay[dayKey] = (Number(studyByDay[dayKey]) || 0) + 1;
           saveStore(KEYS.studyMins, totalStudyMinutes);
-          
+          saveStore(KEYS.studyByDay, studyByDay);
         }
         updateHeaderTimerUI();
       }, 1000);
@@ -3091,10 +3096,12 @@ function renderLearning() {
     if (!$("nextActionText") || !$("nextActionBtn")) return;
     const txt = $("nextActionText");
     const btn = $("nextActionBtn");
-    if (savedMistakes.length > 0) {
-      txt.textContent = `You have ${savedMistakes.length} question${savedMistakes.length > 1 ? "s" : ""} waiting in your Mistake Bank. Reattempt them to lock in +4 marks.`;
-      btn.textContent = "Open Mistake Bank →";
-      btn.onclick = () => go("mistakes");
+    const now = Date.now();
+    const dueCount = savedMistakes.filter(m => getMistakeDueAt(m) <= now).length;
+    if (dueCount > 0) {
+      txt.textContent = `${dueCount} spaced-revision question${dueCount > 1 ? "s are" : " is"} due. Clear the due queue first.`;
+      btn.textContent = `Start due revision (${dueCount}) →`;
+      btn.onclick = () => startMistakeReattempt(savedMistakes.filter(m => getMistakeDueAt(m) <= now).sort((a,b) => getMistakeDueAt(a)-getMistakeDueAt(b)), "Smart Due Revision");
       return;
     }
     const nextChap = CHAPTERS.find(c => !chapterProgress[c.id]);
