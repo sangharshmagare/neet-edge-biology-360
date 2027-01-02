@@ -216,7 +216,7 @@ function createReader(host, sourceSelect, title){
       const task=page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport});
       tasks.set(number,task);
       await task.promise;
-      if(generation===renderGeneration&&currentDoc===doc)rendered.set(number,true);
+      if(generation===renderGeneration&&currentDoc===doc){rendered.set(number,true);shell.style.minHeight="0";}
     }catch(error){
       if(error?.name!=="RenderingCancelledException"&&generation===renderGeneration&&currentDoc===doc){
         shell?.classList.add("has-error");
@@ -229,14 +229,19 @@ function createReader(host, sourceSelect, title){
     if(observer)observer.disconnect();
     observer=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
+        const number=Number(entry.target.dataset.page);
         if(entry.isIntersecting){
-          const number=Number(entry.target.dataset.page);
-          pageNo=number;updatePageControls();
-          renderPage(number);
-          renderPage(number-1);renderPage(number+1);
+          pageNo=number;updatePageControls();saveProgress();
+          renderPage(number);renderPage(number-1);renderPage(number+1);
+        }else if(Math.abs(number-pageNo)>1){
+          const canvas=entry.target.querySelector("canvas");
+          const task=tasks.get(number);
+          if(task){try{task.cancel();}catch{}}
+          if(canvas){canvas.width=0;canvas.height=0;canvas.style.width="";canvas.style.height="";}
+          rendered.delete(number);
         }
       });
-    },{root:wrap,rootMargin:"0px",threshold:.01});
+    },{root:wrap,rootMargin:"80px 0px",threshold:.01});
     pageShells.forEach(shell=>observer.observe(shell));
   }
   async function drawAll(){
@@ -252,37 +257,63 @@ function createReader(host, sourceSelect, title){
     observePages();
     const current=pageShells.get(pageNo);if(current)current.scrollIntoView({block:"start",behavior:"auto"});
   }
+  function progressKey(){return "neet-edge:ncert-progress:"+selectedName;}
+  function saveProgress(){
+    if(!doc||!selectedName)return;
+    try{localStorage.setItem(progressKey(),JSON.stringify({page:pageNo,zoom,updatedAt:Date.now()}));}catch{}
+  }
+  function buildPageShells(){
+    pagesHost.replaceChildren();pageShells.clear();
+    for(let number=1;number<=doc.numPages;number++){
+      const shell=document.createElement("article");
+      shell.className="ne-pdf-page";shell.dataset.page=String(number);
+      shell.style.minHeight="min(125vw,1100px)";
+      const canvas=document.createElement("canvas");
+      canvas.setAttribute("aria-label","NCERT PDF page "+number);
+      const note=document.createElement("span");note.className="ne-pdf-page-error";
+      shell.append(canvas,note);pagesHost.append(shell);pageShells.set(number,shell);
+    }
+  }
   async function openPdf(){
     if(busy||!selectedName)return;
     busy=true;
     const open=panel.querySelector("[data-open]");
     open.disabled=true;
     panel.querySelector("[data-retry]").hidden=true;
-    enterFullscreen();
-    wrap.style.display="block";
-    setStatus("Opening the original NCERT PDF in the browser viewer…");
+    enterFullscreen();wrap.style.display="block";
+    setStatus("Connecting to secure NCERT storage…");
     try{
-      const url=await getUrl();
+      const [url,pdfjs]=await Promise.all([getUrl(),loadPdfJs()]);
       if(!url||!/^https:\/\//i.test(url))throw Error("Supabase did not return a valid secure PDF URL.");
-      window.location.assign(url);
+      stopDocument();
+      enterFullscreen();wrap.style.display="block";
+      setStatus("Loading PDF metadata…");
+      const loading=pdfjs.getDocument({url,disableAutoFetch:true,disableStream:false,rangeChunkSize:65536});
+      doc=await loading.promise;
+      const saved=(()=>{try{return JSON.parse(localStorage.getItem(progressKey())||"null");}catch{return null;}})();
+      pageNo=Math.max(1,Math.min(doc.numPages,Number(saved?.page)||1));
+      zoom=Math.max(.5,Math.min(2.5,Number(saved?.zoom)||1));
+      buildPageShells();updatePageControls();observePages();
+      setStatus("PDF ready · "+doc.numPages+" pages · nearby pages render on demand.","success");
+      pageShells.get(pageNo)?.scrollIntoView({block:"start",behavior:"auto"});
+      renderPage(pageNo);renderPage(pageNo-1);renderPage(pageNo+1);
     }catch(error){
-      setStatus("PDF link failed: "+(error?.message||"Unknown error")+". Tap Retry or Back.","error");
+      if(doc){try{await doc.destroy();}catch{}doc=null;}
+      setStatus("PDF could not open: "+(error?.message||"Unknown error")+". Check storage access or tap Retry.","error");
       panel.querySelector("[data-retry]").hidden=false;
-      busy=false;
-      open.disabled=false;
-    }
+    }finally{busy=false;open.disabled=false;}
   }
   panel.querySelector("[data-open]").addEventListener("click",openPdf);
   panel.querySelector("[data-back]").addEventListener("click",()=>{stopDocument();reader.classList.remove("is-open");setStatus("Returned to NCERT Library.");});
   panel.querySelector("[data-retry]").addEventListener("click",()=>{if(doc){const shell=pageShells.get(pageNo);if(shell){shell.classList.remove("has-error");const note=shell.querySelector(".ne-pdf-page-error");if(note)note.textContent="";rendered.delete(pageNo);renderPage(pageNo);}}else openPdf();});
-  panel.querySelector("[data-page-input]").addEventListener("change",event=>{if(!doc)return;goToPage(Number(event.target.value)||1);});
+  panel.querySelector("[data-page-input]").addEventListener("change",event=>{if(!doc)return;goToPage(Number(event.target.value)||1);saveProgress();});
 
   panel.querySelector("[data-download]").addEventListener("click",async()=>{try{const response=await fetch(await getUrl());if(!response.ok)throw Error("Download HTTP "+response.status);const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=selectedName.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);setStatus("Download started.","success");}catch(e){setStatus("Download failed: "+e.message,"error");}});
   classButtons.forEach(button=>button.addEventListener("click",()=>{activeClass=button.dataset.class;classButtons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));selectedName="";zoom=1;stopDocument();reader.classList.remove("is-open");renderList();}));
   search.addEventListener("input",renderList);
   let pinchStart=0,pinchZoom=1,touchX=0,touchY=0;
   wrap.addEventListener("touchstart",event=>{if(event.touches.length===1){touchX=event.touches[0].clientX;touchY=event.touches[0].clientY;}if(event.touches.length===2){pinchStart=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);pinchZoom=zoom;}},{passive:true});
-  wrap.addEventListener("touchmove",event=>{if(event.touches.length!==2||!doc||!pinchStart)return;event.preventDefault();const distance=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);const next=Math.max(.5,Math.min(2.5,pinchZoom*(distance/pinchStart)));if(Math.abs(next-zoom)>.12){zoom=next;drawAll().catch(e=>setStatus("Zoom failed: "+e.message,"error"));}},{passive:false});
+  wrap.addEventListener("touchmove",event=>{if(event.touches.length!==2||!doc||!pinchStart)return;event.preventDefault();const distance=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);const next=Math.max(.5,Math.min(2.5,pinchZoom*(distance/pinchStart)));if(Math.abs(next-zoom)>.12){zoom=next;saveProgress();drawAll().catch(e=>setStatus("Zoom failed: "+e.message,"error"));}},{passive:false});
   wrap.addEventListener("touchend",event=>{if(pinchStart){pinchStart=0;return;}if(event.changedTouches.length===1&&doc){const dx=event.changedTouches[0].clientX-touchX,dy=event.changedTouches[0].clientY-touchY;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25)goToPage(pageNo+(dx<0?1:-1));}},{passive:true});
   window.addEventListener("resize",()=>{if(doc){clearTimeout(window.__neetNcertResize);window.__neetNcertResize=setTimeout(()=>drawAll().catch(e=>setStatus(e.message,"error")),150);}});
   if(pick)new MutationObserver(()=>renderList()).observe(pick,{childList:true,subtree:true});
