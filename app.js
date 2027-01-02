@@ -635,7 +635,17 @@
   if ($("drawerBackdrop")) $("drawerBackdrop").addEventListener("click", closeDrawer);
 
   $("dashStartPractice").addEventListener("click", () => go("practice"));
-  $("dashStartMock").addEventListener("click", () => go("mock"));
+  $("dashStartMock").addEventListener("click", () => {
+    // Start a learning session instead of opening the exam simulator.
+    learningFilter = "pending";
+    const pendingChapters = getFilteredLearningChapters();
+    if (!pendingChapters.length) learningFilter = "all";
+    const filterRoot = $("learningFilterPills");
+    if (filterRoot) filterRoot.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.lfilter === learningFilter));
+    learningIndex = 0;
+    go("learning");
+    showToast(pendingChapters.length ? "Continue with your next pending Biology chapter." : "All chapters are marked complete. Review any chapter or start a mock test.");
+  });
   $("dashOpenLearning").addEventListener("click", () => go("learning"));
   if ($("kpiCardPractice")) $("kpiCardPractice")?.addEventListener("click", () => go("practice"));
   if ($("kpiCardPerf")) $("kpiCardPerf")?.addEventListener("click", () => go("performance"));
@@ -1003,7 +1013,12 @@ function renderLearning() {
     setText("class12Count", `${c12} / 13 chapters`);
     setText("learningDone", String(done));
     setText("learningLeft", String(32 - done));
-    setText("learningOverviewSummary", `${done} / 32 completed`);
+    setText("learningOverviewSummary", `${done} / ${CHAPTERS.length} completed`);
+    // Welcome Dashboard figures are derived from the real chapter list and saved progress.
+    setText("homeChapterTotal", String(CHAPTERS.length));
+    setText("homeChapterCompleted", String(done));
+    setText("homePracticeCount", getQuestionBank().length.toLocaleString());
+    setText("homeProgressPercent", `${Math.round((done / Math.max(CHAPTERS.length, 1)) * 100)}%`);
     setText("class11OverviewProgress", `${p11}%`);
     setText("class11OverviewCount", `${c11} / 19 chapters`);
     setText("class12OverviewProgress", `${p12}%`);
