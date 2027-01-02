@@ -1589,7 +1589,7 @@ function renderLearning() {
           unanswered++;
           chapterStats[q.chapter].skipped++;
           newMistakes.push({
-            id: q.id, cls: q.cls, chapter: q.chapter, year: q.year, type: q.type,
+            id: q.id, cls: q.cls, chapter: q.chapter, year: q.year, examLabel: q.examLabel || '', type: q.type,
             question: q.question, options: q.options, selected: null,
             correct: q.correct, explanation: q.explanation,
             timeSec: tSec, unanswered: true, savedAt: Date.now(), reviewCount: 0, intervalDays: 1, nextReviewAt: Date.now() + 24 * 60 * 60 * 1000
@@ -1603,7 +1603,7 @@ function renderLearning() {
           incorrectTime += tSec;
           chapterStats[q.chapter].wrong++;
           newMistakes.push({
-            id: q.id, cls: q.cls, chapter: q.chapter, year: q.year, type: q.type,
+            id: q.id, cls: q.cls, chapter: q.chapter, year: q.year, examLabel: q.examLabel || '', type: q.type,
             question: q.question, options: q.options, selected: chosen,
             correct: q.correct, explanation: q.explanation,
             timeSec: tSec, unanswered: false, savedAt: Date.now(), reviewCount: 0, intervalDays: 1, nextReviewAt: Date.now() + 24 * 60 * 60 * 1000
@@ -1946,7 +1946,7 @@ function renderLearning() {
             const isMrk = !!state.marked[item.id];
             const isVis = !!state.visited[item.id];
             if (hasAns && isMrk) b.classList.add("amr");
-            else if (hasAns) b.classList.add("ans");
+            else if (hasAns) b.classList.add("ans", "answered");
             else if (isMrk) b.classList.add("mr");
             else if (isVis) b.classList.add("na");
             else b.classList.add("nv");
@@ -7804,6 +7804,15 @@ function renderLearning() {
     const chSel = $("aiChatChapterSelect");
     const chatForm = $("aiChatForm");
     const chatInput = $("aiChatInput");
+    if (chatInput && chatForm) {
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          if (typeof chatForm.requestSubmit === "function") chatForm.requestSubmit();
+          else chatForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+        }
+      });
+    }
     const clearBtn = $("aiChatClearBtn");
     const modesWrap = $("aiTutorModes");
     const expandBtn = $("aiExpandDrawerBtn");
