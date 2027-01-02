@@ -1,5 +1,5 @@
 /* NEET EDGE 2027 offline shell. Keep authenticated/cloud requests network-only. */
-const CACHE_NAME = "neet-edge-shell-v2";
+const CACHE_NAME = "neet-edge-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
