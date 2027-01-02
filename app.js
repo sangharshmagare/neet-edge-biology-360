@@ -486,8 +486,12 @@
   let _external10kBank = null;
 
   (async function loadExternal10kPyqDatabase() {
+    // Optional external bank: do not request a file that is not deployed.
+    // Set this URL only when a reviewed, verified dataset is actually published.
+    const externalPyqUrl = window.NEET_EDGE_EXTERNAL_PYQ_URL;
+    if (typeof externalPyqUrl !== "string" || !externalPyqUrl.trim()) return;
     try {
-      const resp = await fetch("./pyq-database-10000.json", { cache: "default" });
+      const resp = await fetch(externalPyqUrl, { cache: "default" });
       if (!resp.ok) return;
       const data = await resp.json();
       const list = Array.isArray(data) ? data : (Array.isArray(data && data.questions) ? data.questions : null);
