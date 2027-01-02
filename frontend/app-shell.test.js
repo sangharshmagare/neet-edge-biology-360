@@ -17,6 +17,14 @@ describe("NEET EDGE Phase 1 app shell", () => {
     expect(app).toMatch(/if\s*\(id\s*===\s*"learning"\)\s*\{[\s\S]{0,300}renderLearning\(\)/);
   });
 
+  it("loads PBKDF2 before app startup and upgrades legacy local password hashes after login", () => {
+    expect(html.indexOf("frontend/password-security.js")).toBeLessThan(html.indexOf("app.js?v="));
+    expect(app).toMatch(/\$\("authForm"\)\.addEventListener\("submit",\s*async\s+e\s*=>/);
+    expect(app).toMatch(/passwordSecurity\.hashPassword\(password\)/);
+    expect(app).toMatch(/passwordSecurity\.verifyPassword\(password,\s*acct\.pwHash\)/);
+    expect(app).toMatch(/One-time compatibility path for accounts created before PBKDF2 hardening/);
+  });
+
   it("does not ship a fake static chapter total", () => {
     expect(html).not.toMatch(/id="homeChapterTotal">\s*32/);
     expect(html).not.toMatch(/id="homeChapterTotalInline">\s*32/);
