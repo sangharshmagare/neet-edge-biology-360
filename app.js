@@ -2832,11 +2832,16 @@ function renderLearning() {
       dayRows.forEach(day => {
         const item = document.createElement("div");
         item.className = "phase4-day";
+        item.setAttribute("role", "listitem");
         const count = document.createElement("b");
         count.textContent = String(day.tests);
+        count.setAttribute("aria-label", day.tests + " completed tests");
         const track = document.createElement("div");
         track.className = "phase4-day-track";
+        track.setAttribute("role", "img");
+        track.setAttribute("aria-label", day.label + ": " + day.tests + " completed tests, " + day.questions + " questions attempted, " + day.studyMinutes + " study minutes");
         const fill = document.createElement("i");
+        fill.setAttribute("aria-hidden", "true");
         fill.style.height = Math.max(day.tests ? 10 : 2, day.tests/maxTests*100)+"%";
         track.append(fill);
         const label = document.createElement("small");
