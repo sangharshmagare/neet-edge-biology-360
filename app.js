@@ -1462,8 +1462,16 @@ function renderLearning() {
       savedMistakes = savedMistakes.filter(m => !correctIds.has(m.id));
       newMistakes.forEach(nm => {
         const idx = savedMistakes.findIndex(m => m.id === nm.id);
-        if (idx >= 0) savedMistakes[idx] = nm;
-        else savedMistakes.unshift(nm);
+        const previous = idx >= 0 ? savedMistakes[idx] : null;
+        const record = {
+          ...nm,
+          savedAt: nm.savedAt || Date.now(),
+          // A fresh mistake is due tomorrow. Repeated mistakes keep the earlier due date.
+          dueAt: previous && previous.dueAt ? previous.dueAt : (Date.now() + 24 * 60 * 60 * 1000),
+          reviewCount: previous ? (Number(previous.reviewCount) || 0) : 0
+        };
+        if (idx >= 0) savedMistakes[idx] = record;
+        else savedMistakes.unshift(record);
       });
       saveStore(KEYS.mistakes, savedMistakes);
 
@@ -2380,18 +2388,37 @@ function renderLearning() {
       tag.className = m.unanswered ? "tag amber" : "tag red";
       tag.textContent = m.unanswered ? "Skipped" : "Incorrect";
 
+      const dueAt = Number(m.dueAt) || (Number(m.savedAt) || Date.now()) + 24 * 60 * 60 * 1000;
+      const dueLabel = document.createElement("small");
+      dueLabel.className = "tag " + (dueAt <= Date.now() ? "amber" : "violet");
+      dueLabel.textContent = dueAt <= Date.now()
+        ? "Due for review"
+        : "Review " + new Date(dueAt).toLocaleDateString(undefined, {month:"short", day:"numeric"});
+
+      const scheduleBtn = document.createElement("button");
+      scheduleBtn.className = "ghost sm-btn";
+      scheduleBtn.textContent = "Review tomorrow";
+      scheduleBtn.addEventListener("click", () => {
+        const current = savedMistakes.find(x => x.id === m.id);
+        if (!current) return;
+        current.dueAt = Date.now() + 24 * 60 * 60 * 1000;
+        current.reviewCount = (Number(current.reviewCount) || 0) + 1;
+        saveStore(KEYS.mistakes, savedMistakes);
+        refreshAnalytics();
+        showToast("Review scheduled for tomorrow.");
+      });
+
       const resolveBtn = document.createElement("button");
       resolveBtn.className = "ghost sm-btn";
       resolveBtn.textContent = "Mark mastered";
       resolveBtn.addEventListener("click", () => {
         savedMistakes = savedMistakes.filter(x => x.id !== m.id);
         saveStore(KEYS.mistakes, savedMistakes);
-        
         refreshAnalytics();
         showToast("Removed from Mistake Bank.");
       });
 
-      actions.append(tag, resolveBtn);
+      actions.append(tag, dueLabel, scheduleBtn, resolveBtn);
       row.append(icon, body, actions);
       list.append(row);
     });
@@ -2489,13 +2516,18 @@ function renderLearning() {
     // Revision Queue
     const revQ = $("revisionQueue");
     revQ.replaceChildren();
+    const dueMistakes = savedMistakes
+      .filter(m => (Number(m.dueAt) || (Number(m.savedAt) || 0) + 24 * 60 * 60 * 1000) <= Date.now())
+      .sort((a, b) => (Number(a.dueAt) || 0) - (Number(b.dueAt) || 0));
     if (!savedMistakes.length) {
       revQ.innerHTML = '<div class="empty-state">Your revision queue is clear.</div>';
+    } else if (!dueMistakes.length) {
+      revQ.innerHTML = `<div class="empty-state">${savedMistakes.length} saved mistake(s) scheduled for later. Open Mistake Bank to review or reschedule them.</div>`;
     } else {
-      savedMistakes.slice(0, 5).forEach(m => {
+      dueMistakes.slice(0, 5).forEach(m => {
         const row = document.createElement("div");
         row.className = "task";
-        row.innerHTML = `<span class="dot"></span><div class="tasktext"><b>${m.chapter}</b><small>${m.unanswered ? "Reattempt skipped question" : "Review incorrect answer"}</small></div><span class="tag ${m.unanswered ? "amber" : "red"}">${m.unanswered ? "Skipped" : "Review"}</span>`;
+        row.innerHTML = `<span class="dot"></span><div class="tasktext"><b>${escapeHtml(m.chapter)}</b><small>${m.unanswered ? "Reattempt skipped question" : "Review incorrect answer"}</small></div><span class="tag ${m.unanswered ? "amber" : "red"}">Due now</span>`;
         revQ.append(row);
       });
     }
