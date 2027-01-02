@@ -218,14 +218,9 @@ function createReader(host, sourceSelect, title){
     if(!AVAILABLE_PDFS.has(filename))throw Error("This chapter PDF is not uploaded yet.");
     if(!supabase)throw Error("Secure NCERT Storage is not configured. Check the Supabase URL and publishable key.");
     const bucket=supabase.storage.from(NCERT_BUCKET);
-    let signedError=null;
-    try{
-      const {data,error}=await bucket.createSignedUrl(filename,3600);
-      if(!error&&data?.signedUrl)return {url:data.signedUrl};
-      signedError=error||new Error("Storage did not return a signed URL.");
-    }catch(error){signedError=error;}
-    // A direct Storage download is a reliable fallback when signed-URL creation
-    // or PDF.js range requests fail. It stays inside the app and never redirects.
+    // Prefer the Supabase SDK download so PDF.js receives bytes directly.
+    // This avoids browser PDF.js range/worker CORS failures on signed Storage URLs.
+    let downloadError=null;
     try{
       const {data,error}=await bucket.download(filename);
       if(error)throw error;
@@ -234,15 +229,21 @@ function createReader(host, sourceSelect, title){
       if(bytes.length<8)throw new Error("The stored PDF is empty or incomplete.");
       if(new TextDecoder().decode(bytes.subarray(0,8)).indexOf("%PDF-")!==0)throw new Error("The stored file does not have a valid PDF header.");
       return {data:bytes};
-    }catch(downloadError){
-      // Public-bucket fallback: supports deployments where the textbook bucket
-      // is public but signed URL creation is disabled by the current RLS policy.
-      try{
-        const {data}=bucket.getPublicUrl(filename);
-        if(data?.publicUrl)return {url:data.publicUrl};
-      }catch(publicUrlError){}
-      throw new Error("Could not read this NCERT PDF from Supabase Storage. Check that the file exists and that the ncert-pdfs bucket permits student read access. Signed URL: "+(signedError?.message||"unavailable")+"; direct download: "+(downloadError?.message||"failed"));
-    }
+    }catch(error){downloadError=error;}
+    // If direct download is denied, try a short-lived signed URL. The reader
+    // still stays inside the app; it never navigates the student away.
+    let signedError=null;
+    try{
+      const {data,error}=await bucket.createSignedUrl(filename,3600);
+      if(!error&&data?.signedUrl)return {url:data.signedUrl};
+      signedError=error||new Error("Storage did not return a signed URL.");
+    }catch(error){signedError=error;}
+    // Public-bucket fallback for deployments configured with public read access.
+    try{
+      const {data}=bucket.getPublicUrl(filename);
+      if(data?.publicUrl)return {url:data.publicUrl};
+    }catch(publicUrlError){}
+    throw new Error("Could not read this NCERT PDF from Supabase Storage. Check that the file exists and that the ncert-pdfs bucket permits student read access. Direct download: "+(downloadError?.message||"failed")+"; signed URL: "+(signedError?.message||"unavailable"));
   }
   function updatePageControls(){
     panel.querySelector("[data-page-input]").value=String(pageNo);
