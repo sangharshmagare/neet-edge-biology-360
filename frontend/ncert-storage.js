@@ -73,6 +73,16 @@ style.textContent = `
 .ne-pdf-panel.ne-pdf-fullscreen .ne-pdf-nav{position:sticky;bottom:0;z-index:4;justify-content:space-between;gap:8px;margin:8px -5px -18px;padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(17,19,33,.97);border-top:1px solid #34364d}
 .ne-pdf-swipe-hint{color:#a9a2c2;font-size:10px}
 body.ne-pdf-lock{overflow:hidden!important}
+.ne-hl-btn[data-hl-mode="yellow"]{background:rgba(250,204,21,.22)!important;border-color:#facc15!important;color:#fef08a!important}
+.ne-hl-btn[data-hl-mode="red"]{background:rgba(248,113,113,.22)!important;border-color:#f87171!important;color:#fecaca!important}
+.ne-pdf-page{position:relative}
+.ne-hl-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ne-hl-layer.active{pointer-events:auto;cursor:crosshair}
+.ne-hl-box{position:absolute;border-radius:3px;pointer-events:auto}
+.ne-hl-box.yellow{background:rgba(250,204,21,.34);outline:1px solid rgba(250,204,21,.7)}
+.ne-hl-box.red{background:rgba(248,113,113,.32);outline:1px solid rgba(248,113,113,.75)}
+.ne-hl-del{position:absolute;top:-9px;right:-9px;width:18px;height:18px;border:0;border-radius:999px;background:#111827;color:#fff;font-size:11px;line-height:18px;padding:0;cursor:pointer;display:none}
+.ne-hl-box:hover .ne-hl-del,.ne-hl-box:focus-within .ne-hl-del{display:block}
 .ne-pdf-panel{width:100%;margin:0;padding:clamp(16px,2.5vw,28px);border:1px solid rgba(179,154,255,.2);border-radius:22px;background:radial-gradient(ellipse at 92% 0%,rgba(139,92,246,.12),transparent 32%),linear-gradient(145deg,#111421,#0b0e18);color:#f4f2ff;box-shadow:0 18px 48px rgba(0,0,0,.2)}
 .ne-pdf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
 .ne-pdf-eyebrow{color:#b39aff;font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
@@ -155,7 +165,7 @@ function createReader(host, sourceSelect, title){
   '<label class="ne-pdf-search"><input type="search" placeholder="Search chapter..." aria-label="Search NCERT chapters"></label>',
   '<div class="ne-pdf-list-head"><span data-list-title>Class 11 Biology</span><small data-list-count></small></div><div class="ne-pdf-grid" role="list" aria-label="NCERT chapter PDFs"></div>',
   '<section class="ne-pdf-reader" aria-label="PDF reader"><div class="ne-pdf-reader-head"><strong data-reader-title>Select a chapter PDF</strong><div class="ne-pdf-actions">',
-  '<button type="button" data-open>Open PDF</button><button type="button" data-back hidden aria-label="Back to NCERT library">← Back</button><button type="button" data-retry hidden>Retry</button><button type="button" data-download>Download</button>',
+  '<button type="button" data-open>Open PDF</button><button type="button" data-back hidden aria-label="Back to NCERT library">← Back</button><button type="button" data-retry hidden>Retry</button><button type="button" class="ne-hl-btn" data-hl-toggle data-hl-mode="off" title="Toggle 2-color highlight mode (Key Line / NEET Trap)">Highlight: Off</button><button type="button" data-download>Download</button>',
   '</div></div><div class="ne-pdf-status" role="status" aria-live="polite">Select a chapter to view its PDF.</div><div class="ne-pdf-wrap"><div class="ne-pdf-pages" aria-label="PDF pages"></div><div class="ne-pdf-nav"><span class="ne-pdf-swipe-hint">Swipe ← next page · swipe → previous page</span><label>Page <input data-page-input type="number" min="1" value="0" aria-label="Page number"> / <span data-page-total>0</span></label></div></div></section>'
   ].join("");
   host.append(panel);
@@ -164,6 +174,17 @@ function createReader(host, sourceSelect, title){
   const rendered=new Map(),tasks=new Map(),pageShells=new Map(),classButtons=[...panel.querySelectorAll("[data-class]")];
   function chapterInfo(option){const m=(option.textContent||"").match(/^Class\s+(11|12)\s*·\s*Ch\s*(\d+)\s*:\s*(.*)$/i);return m?{cls:m[1],num:m[2],name:m[3].trim()}:null;}
   function setStatus(message,state){status.textContent=message;status.dataset.state=state||"";}
+  const HL_KEY="ne_pdf_highlights_v1";
+  let hlMode="off";
+  const hlBtn=panel.querySelector("[data-hl-toggle]");
+  function readHighlights(){try{return JSON.parse(localStorage.getItem(HL_KEY)||"{}");}catch{return {};}}
+  function writeHighlights(all){try{localStorage.setItem(HL_KEY,JSON.stringify(all));}catch{}}
+  function hlChapterKey(){return selectedName||panel.querySelector("[data-reader-title]")?.textContent?.trim()||"chapter";}
+  function renderPageHighlights(pageEl,pNum){if(!pageEl)return;let layer=pageEl.querySelector(".ne-hl-layer");if(!layer){layer=document.createElement("div");layer.className="ne-hl-layer";layer.dataset.page=String(pNum);pageEl.appendChild(layer);let start=null,ghost=null;layer.addEventListener("pointerdown",e=>{if(hlMode==="off"||e.target!==layer)return;const r=layer.getBoundingClientRect();start={x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};ghost=document.createElement("div");ghost.className="ne-hl-box "+hlMode;layer.appendChild(ghost);layer.setPointerCapture(e.pointerId);});layer.addEventListener("pointermove",e=>{if(!start||!ghost)return;const r=layer.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));ghost.style.left=Math.min(start.x,x)*100+"%";ghost.style.top=Math.min(start.y,y)*100+"%";ghost.style.width=Math.abs(x-start.x)*100+"%";ghost.style.height=Math.abs(y-start.y)*100+"%";});layer.addEventListener("pointerup",e=>{if(!start||!ghost)return;const r=layer.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),left=Math.min(start.x,x),top=Math.min(start.y,y),w=Math.abs(x-start.x),h=Math.abs(y-start.y);ghost.remove();ghost=null;start=null;if(w<.02||h<.01)return;const all=readHighlights(),key=hlChapterKey();all[key]??={};all[key][pNum]??=[];all[key][pNum].push({id:Date.now().toString(36),x:+left.toFixed(4),y:+top.toFixed(4),w:+w.toFixed(4),h:+h.toFixed(4),color:hlMode});writeHighlights(all);renderPageHighlights(pageEl,pNum);});}
+    layer.classList.toggle("active",hlMode!=="off");layer.replaceChildren();(readHighlights()?.[hlChapterKey()]?.[pNum]||[]).forEach(item=>{const box=document.createElement("div");box.className="ne-hl-box "+(item.color==="red"?"red":"yellow");box.style.left=item.x*100+"%";box.style.top=item.y*100+"%";box.style.width=item.w*100+"%";box.style.height=item.h*100+"%";const del=document.createElement("button");del.type="button";del.className="ne-hl-del";del.textContent="×";del.setAttribute("aria-label","Delete highlight");del.addEventListener("click",e=>{e.stopPropagation();const all=readHighlights(),key=hlChapterKey();all[key][pNum]=all[key][pNum].filter(v=>v.id!==item.id);writeHighlights(all);renderPageHighlights(pageEl,pNum);});box.appendChild(del);layer.appendChild(box);});}
+  function refreshAllHighlights(){pagesHost.querySelectorAll(".ne-pdf-page").forEach((el,i)=>renderPageHighlights(el,Number(el.dataset.page||i+1)));}
+  if(hlBtn)hlBtn.addEventListener("click",()=>{hlMode=hlMode==="off"?"yellow":hlMode==="yellow"?"red":"off";hlBtn.dataset.hlMode=hlMode;hlBtn.textContent=hlMode==="off"?"Highlight: Off":hlMode==="yellow"?"Highlight: Key Line":"Highlight: Trap";refreshAllHighlights();});
+  const hlObs=new MutationObserver(refreshAllHighlights);hlObs.observe(pagesHost,{childList:true});
   let fsAnchor=null;
   function leaveFullscreen(){
     panel.classList.remove("ne-pdf-fullscreen");
