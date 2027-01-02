@@ -74,6 +74,17 @@ describe("NEET EDGE Phase 1 app shell", () => {
     expect(app).not.toMatch(/service_role|SUPABASE_SERVICE_ROLE_KEY/i);
   });
 
+
+  it("starts Phase 2 NCERT-backed active recall on three validated pilot chapters", () => {
+    expect(app).toMatch(/ACTIVE_RECALL_PILOT_CHAPTERS = new Set\(\["The Living World", "Biological Classification", "Cell: The Unit of Life"\]\)/);
+    expect(app).toMatch(/function buildActiveRecallCards\(chapter, analysis\)/);
+    expect(app).toMatch(/analysis\?\.keyTerms/);
+    expect(app).toMatch(/note\.slice\(0, at\) \+ "____________"/);
+    expect(app).toMatch(/function renderActiveRecallPanel\(container, chapter, analysis\)/);
+    expect(app).toMatch(/learningSubTab === "recall"/);
+    expect(app).toMatch(/saveStore\(KEYS\.recall, recallMastered\)/);
+  });
+
   it("syncs safe study records but excludes private API credentials", () => {
     expect(app).toMatch(/neet_edge_score_tracker_v1/);
     expect(app).toMatch(/neet_edge_daily30_v1/);
