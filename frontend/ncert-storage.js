@@ -142,7 +142,7 @@ function createReader(host, sourceSelect, title){
   ].join("");
   host.append(panel);
   const pick=sourceSelect,grid=panel.querySelector(".ne-pdf-grid"),search=panel.querySelector("input"),status=panel.querySelector(".ne-pdf-status"),wrap=panel.querySelector(".ne-pdf-wrap"),pagesHost=panel.querySelector(".ne-pdf-pages"),reader=panel.querySelector(".ne-pdf-reader");
-  let doc=null,busy=false,activeClass="11",selectedName="",zoom=1,pageNo=1,observer=null,renderGeneration=0;
+  let doc=null,busy=false,activeClass="11",selectedName="",zoom=1,pageNo=1,observer=null,renderGeneration=0,selectionGeneration=0;
   const rendered=new Map(),tasks=new Map(),pageShells=new Map(),classButtons=[...panel.querySelectorAll("[data-class]")];
   function chapterInfo(option){const m=(option.textContent||"").match(/^Class\s+(11|12)\s*·\s*Ch\s*(\d+)\s*:\s*(.*)$/i);return m?{cls:m[1],num:m[2],name:m[3].trim()}:null;}
   function setStatus(message,state){status.textContent=message;status.dataset.state=state||"";}
@@ -179,6 +179,7 @@ function createReader(host, sourceSelect, title){
       if(isAvailable)item.addEventListener("click",()=>{
         const option=[...(pick?.options||[])].find(o=>chapterInfo(o)?.name===info.name);
         if(option)pick.value=option.value;
+        selectionGeneration++;
         selectedName=info.name;
         panel.querySelector("[data-reader-title]").textContent=info.name;
         reader.classList.add("is-open");
@@ -227,6 +228,7 @@ function createReader(host, sourceSelect, title){
     const shell=pageShells.get(number),canvas=shell?.querySelector("canvas");
     if(!canvas||rendered.has(number)||tasks.has(number))return;
     const generation=renderGeneration,currentDoc=doc;
+    let task=null;
     try{
       const page=await currentDoc.getPage(number);
       if(generation!==renderGeneration||currentDoc!==doc)return;
@@ -238,7 +240,7 @@ function createReader(host, sourceSelect, title){
       const viewport=page.getViewport({scale:scale*ratio});
       canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
       canvas.style.width=Math.floor(cssViewport.width)+"px";canvas.style.height=Math.floor(cssViewport.height)+"px";
-      const task=page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport});
+      task=page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport});
       tasks.set(number,task);
       await task.promise;
       if(generation===renderGeneration&&currentDoc===doc){rendered.set(number,true);shell.style.minHeight="0";}
@@ -248,7 +250,9 @@ function createReader(host, sourceSelect, title){
         const note=shell?.querySelector(".ne-pdf-page-error");if(note)note.textContent="Page "+number+" failed to render. Scroll away and back, or tap Retry.";
         setStatus("Page "+number+" could not render. Use Retry to try again.","error");
       }
-    }finally{tasks.delete(number);}
+    }finally{
+      if(task&&tasks.get(number)===task)tasks.delete(number);
+    }
   }
   function observePages(){
     if(observer)observer.disconnect();
@@ -347,6 +351,8 @@ function createReader(host, sourceSelect, title){
   }
   async function openPdf(){
     if(busy||!selectedName)return;
+    const openingName=selectedName;
+    const openingGeneration=selectionGeneration;
     busy=true;
     const open=panel.querySelector("[data-open]");
     open.disabled=true;
@@ -356,10 +362,12 @@ function createReader(host, sourceSelect, title){
     setStatus("Connecting to secure NCERT storage…");
     try{
       const [source,pdfjs]=await Promise.all([getPdfSource(),loadPdfJs()]);
+      if(openingGeneration!==selectionGeneration||openingName!==selectedName)return;
       if(source.url&&!/^https:\/\//i.test(source.url))throw Error("Supabase did not return a valid secure PDF URL.");
       stopDocument();
       enterFullscreen();wrap.style.display="block";
       const loadedDoc=await loadPdfDocument(source,pdfjs);
+      if(openingGeneration!==selectionGeneration||openingName!==selectedName){try{await loadedDoc.destroy();}catch{}return;}
       doc=loadedDoc;
       const saved=(()=>{try{return JSON.parse(localStorage.getItem(progressKey())||"null");}catch{return null;}})();
       pageNo=Math.max(1,Math.min(doc.numPages,Number(saved?.page)||1));
@@ -372,15 +380,19 @@ function createReader(host, sourceSelect, title){
       if(doc){try{await doc.destroy();}catch{}doc=null;}
       setStatus("PDF open failed: "+(error?.message||"Unknown error"),"error");
       panel.querySelector("[data-retry]").hidden=false;
-    }finally{busy=false;open.disabled=false;}
+    }finally{
+      busy=false;
+      open.disabled=false;
+      if(openingGeneration!==selectionGeneration&&selectedName&&reader.classList.contains("is-open"))openPdf();
+    }
   }
   panel.querySelector("[data-open]").addEventListener("click",openPdf);
-  panel.querySelector("[data-back]").addEventListener("click",()=>{stopDocument();reader.classList.remove("is-open");setStatus("Returned to NCERT Library.");});
+  panel.querySelector("[data-back]").addEventListener("click",()=>{selectionGeneration++;stopDocument();reader.classList.remove("is-open");setStatus("Returned to NCERT Library.");});
   panel.querySelector("[data-retry]").addEventListener("click",()=>{if(doc){const shell=pageShells.get(pageNo);if(shell){shell.classList.remove("has-error");const note=shell.querySelector(".ne-pdf-page-error");if(note)note.textContent="";rendered.delete(pageNo);renderPage(pageNo);}}else openPdf();});
   panel.querySelector("[data-page-input]").addEventListener("change",event=>{if(!doc)return;goToPage(Number(event.target.value)||1);saveProgress();});
 
   panel.querySelector("[data-download]").addEventListener("click",async()=>{try{const source=await getPdfSource();let blob;if(source.data)blob=new Blob([source.data],{type:"application/pdf"});else{const response=await fetch(source.url,{method:"GET",cache:"no-store",credentials:"omit"});if(!response.ok)throw Error("Download HTTP "+response.status);blob=await response.blob();}const objectUrl=URL.createObjectURL(blob),link=document.createElement("a");link.href=objectUrl;link.download=selectedName.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);setStatus("Download started.","success");}catch(e){setStatus("Download failed: "+e.message,"error");}});
-  classButtons.forEach(button=>button.addEventListener("click",()=>{activeClass=button.dataset.class;classButtons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));selectedName="";zoom=1;stopDocument();reader.classList.remove("is-open");renderList();}));
+  classButtons.forEach(button=>button.addEventListener("click",()=>{selectionGeneration++;activeClass=button.dataset.class;classButtons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));selectedName="";zoom=1;stopDocument();reader.classList.remove("is-open");renderList();}));
   search.addEventListener("input",renderList);
   let pinchStart=0,pinchZoom=1,touchX=0,touchY=0;
   wrap.addEventListener("touchstart",event=>{if(event.touches.length===1){touchX=event.touches[0].clientX;touchY=event.touches[0].clientY;}if(event.touches.length===2){pinchStart=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);pinchZoom=zoom;}},{passive:true});
