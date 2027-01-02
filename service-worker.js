@@ -11,6 +11,8 @@ const APP_SHELL = [
   "./frontend/password-security.js",
   "./frontend/responsive.css",
   "./frontend/ncert-storage.js",
+  "./frontend/cloud-workspace.js",
+  "./frontend/supabase-client.js",
   "./manifest.json",
   "./assets/pwa-icon.svg"
 ];
@@ -60,8 +62,9 @@ self.addEventListener("fetch", event => {
   }
 
   event.respondWith((async () => {
-    const cached = await caches.match(request, { ignoreSearch: true });
-    if (cached) return cached;
+    const hasVersionQuery = Boolean(url.search);
+    const cached = await caches.match(request);
+    if (!hasVersionQuery && cached) return cached;
     try {
       const response = await fetch(request);
       if (response.ok && response.type === "basic") {
@@ -70,7 +73,9 @@ self.addEventListener("fetch", event => {
       }
       return response;
     } catch (_) {
-      return Response.error();
+      // A versioned request may use the unversioned shell copy only as an
+      // offline fallback; online clients always receive the requested build.
+      return cached || (await caches.match(request, { ignoreSearch: true })) || Response.error();
     }
   })());
 });
