@@ -36,162 +36,221 @@ const PDFS = {
   "Biodiversity and Conservation": "13.BIODIVERSITY-AND-CONSERVATION.pdf"
 };
 
-const styles = `
-#ncertStoragePanel{margin:14px 0;padding:18px;border:1px solid #34304c;border-radius:16px;background:linear-gradient(145deg,#151629,#10131f);color:#f4f2ff}
-#ncertStoragePanel .nsp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-#ncertStoragePanel h3{margin:0 0 4px;font-size:15px}
-#ncertStoragePanel p{margin:0;color:#a7abc0;font-size:11px}
-#ncertStoragePanel .nsp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-#ncertStoragePanel button{border:1px solid #514276;border-radius:10px;padding:9px 13px;background:#754bd2;color:#fff;font-weight:700;font-size:11px;cursor:pointer}
-#ncertStoragePanel button.secondary{background:#171a29;border-color:#34384e;color:#ded9f2}
-#ncertStorageFrame{width:100%;height:min(75vh,850px);margin-top:14px;border:1px solid #34384e;border-radius:12px;background:#fff}
-#ncertStorageStatus{margin-top:10px;color:#b7b0d1;font-size:11px}
-`;
 const style = document.createElement("style");
-style.textContent = styles;
+style.textContent = `
+#ncertStoragePanel{margin:16px 0;padding:16px;border:1px solid #39334f;border-radius:16px;background:linear-gradient(145deg,#151629,#10131f);color:#f4f2ff}
+#ncertStoragePanel .nsp-head,#ncertStoragePanel .nsp-actions,#ncertStoragePanel .nsp-nav{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#ncertStoragePanel h3{margin:0 0 4px;font-size:15px}#ncertStoragePanel p{margin:0;color:#a7abc0;font-size:11px}
+#ncertStoragePanel select,#ncertStoragePanel button{min-height:40px;border:1px solid #514276;border-radius:10px;padding:9px 12px;background:#171a29;color:#f5f2ff;font:600 12px system-ui}
+#ncertStoragePanel button{background:#754bd2;cursor:pointer}#ncertStoragePanel button:disabled{opacity:.45;cursor:not-allowed}
+#ncertStoragePanel .nsp-actions{justify-content:flex-start;margin-top:13px}
+#ncertStorageStatus{margin:10px 0;color:#b7b0d1;font-size:11px}
+#ncertStorageCanvasWrap{display:none;margin-top:12px;overflow:auto;max-height:78vh;padding:8px;border:1px solid #34384e;border-radius:12px;background:#252638;text-align:center}
+#ncertStorageCanvas{display:block;max-width:100%;height:auto;margin:0 auto;background:#fff;box-shadow:0 4px 24px #0008}
+#ncertStoragePanel .nsp-nav{justify-content:center;margin-top:10px}
+#ncertStoragePanel .nsp-nav span{min-width:90px;text-align:center;color:#c8c2dc;font-size:11px}
+@media(max-width:600px){#ncertStoragePanel{padding:12px}#ncertStoragePanel select{width:100%}#ncertStorageCanvasWrap{max-height:70vh}}
+`;
 document.head.append(style);
 
+let pdfjsPromise;
+function loadPdfJs() {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs")
+      .then(pdfjs => {
+        pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+        return pdfjs;
+      });
+  }
+  return pdfjsPromise;
+}
+
 function init() {
-  const select = document.getElementById("learningChapterSelect");
-  const host = document.getElementById("learningChapterList");
-  if (!select || !host || document.getElementById("ncertStoragePanel")) return false;
+  const ncertPage = document.getElementById("ncert");
+  const select = document.getElementById("ncertReaderChapterSelect");
+  const chapterHost = document.getElementById("chapterList");
+  if (!ncertPage || !select || !chapterHost || document.getElementById("ncertStoragePanel")) return false;
 
   const panel = document.createElement("section");
   panel.id = "ncertStoragePanel";
   panel.innerHTML = `
     <div class="nsp-head">
-      <div><h3>NCERT PDF Library</h3><p>Supabase Storage · Chapter-wise PDF reader</p></div>
-      <span class="tag" id="ncertStorageBadge">32 PDFs</span>
+      <div><h3>NCERT PDF Library · 2026–27</h3><p>All 32 Biology chapter PDFs · Secure in-page reader</p></div>
+      <span class="tag">32 PDFs</span>
     </div>
     <div class="nsp-actions">
-      <button type="button" id="ncertStorageOpen">Open selected chapter PDF</button>
-      <button type="button" class="secondary" id="ncertStorageDownload">Download PDF</button>
-      <button type="button" class="secondary" id="ncertStorageClose">Close reader</button>
+      <select id="ncertStorageSelect" aria-label="Select NCERT PDF chapter"></select>
+      <button type="button" id="ncertStorageOpen">Open PDF</button>
+      <button type="button" id="ncertStorageDownload">Download</button>
+      <button type="button" id="ncertStorageClose">Close</button>
     </div>
-    <div id="ncertStorageStatus" role="status">Select a chapter, then open its PDF.</div>
-    <iframe id="ncertStorageFrame" title="NCERT chapter PDF reader" hidden></iframe>`;
-  host.parentNode.insertBefore(panel, host);
+    <div id="ncertStorageStatus" role="status" aria-live="polite">Choose a chapter and tap Open PDF.</div>
+    <div id="ncertStorageCanvasWrap">
+      <canvas id="ncertStorageCanvas" aria-label="NCERT PDF page"></canvas>
+      <div class="nsp-nav">
+        <button type="button" id="ncertStoragePrev">Previous</button>
+        <span id="ncertStoragePage">Page 0 / 0</span>
+        <button type="button" id="ncertStorageNext">Next</button>
+      </div>
+    </div>`;
+  chapterHost.insertAdjacentElement("afterend", panel);
 
-  const frame = panel.querySelector("#ncertStorageFrame");
+  const pdfSelect = panel.querySelector("#ncertStorageSelect");
   const status = panel.querySelector("#ncertStorageStatus");
-  let activeUrl = "";
+  const wrap = panel.querySelector("#ncertStorageCanvasWrap");
+  const canvas = panel.querySelector("#ncertStorageCanvas");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  let pdfDoc = null, pageNumber = 1, renderTask = null, activeUrl = "", busy = false;
 
-  function selectedChapter() {
-    const option = select.options[select.selectedIndex];
+  function chapterName(option) {
     return (option?.textContent || "")
       .replace(/^\s*✓\s*/, "")
       .replace(/^Class\s+\d+\s*·\s*Ch\s*\d+\s*:\s*/i, "")
       .trim();
   }
 
-  async function getPdfUrl() {
-    if (!isSupabaseConfigured || !supabase) throw new Error("Supabase configuration is missing.");
-    const userResult = await supabase.auth.getUser();
-    if (userResult.error) throw userResult.error;
-    if (!userResult.data.user) throw new Error("Please log in to read NCERT PDFs.");
-    const chapter = selectedChapter();
-    const filename = PDFS[chapter];
-    if (!filename) throw new Error("A PDF mapping was not found for this chapter: " + chapter);
+  function syncChapterOptions() {
+    const previous = pdfSelect.value;
+    pdfSelect.replaceChildren();
+    [...select.options].forEach(option => {
+      const name = chapterName(option);
+      if (!PDFS[name]) return;
+      const item = document.createElement("option");
+      item.value = name;
+      item.textContent = option.textContent.trim();
+      pdfSelect.append(item);
+    });
+    if (PDFS[previous]) pdfSelect.value = previous;
+    if (!pdfSelect.value && pdfSelect.options.length) pdfSelect.selectedIndex = 0;
+    if (!pdfSelect.options.length) status.textContent = "Chapter list is loading. Please wait a moment.";
+  }
+
+  async function signedPdfUrl() {
+    if (!isSupabaseConfigured || !supabase) throw new Error("Secure PDF storage is not configured.");
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError) throw userError;
+    if (!userData.user) throw new Error("Log in to access the NCERT PDF library.");
+    const name = pdfSelect.value;
+    const filename = PDFS[name];
+    if (!filename) throw new Error("PDF not mapped for " + (name || "this chapter") + ".");
     const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(filename, 3600);
     if (error) throw error;
-    if (!data?.signedUrl) throw new Error("Supabase did not return a PDF URL.");
+    if (!data?.signedUrl) throw new Error("Secure PDF link was not created.");
     return data.signedUrl;
   }
 
-  panel.querySelector("#ncertStorageOpen").addEventListener("click", async () => {
-    status.textContent = "Loading secure PDF link…";
-    try {
-      activeUrl = await getPdfUrl();
-      frame.src = activeUrl;
-      frame.hidden = false;
-      status.textContent = "PDF ready. Secure link expires in 1 hour.";
-    } catch (error) {
-      status.textContent = error.message || "Could not open this PDF.";
-    }
-  });
+  async function renderPage() {
+    if (!pdfDoc) return;
+    if (renderTask) { try { renderTask.cancel(); } catch {} }
+    const page = await pdfDoc.getPage(pageNumber);
+    const base = page.getViewport({ scale: 1 });
+    const maxWidth = Math.max(280, Math.min(wrap.clientWidth - 18, 1100));
+    const scale = Math.min(2.2, Math.max(0.7, maxWidth / base.width)) * Math.min(window.devicePixelRatio || 1, 1.6);
+    const viewport = page.getViewport({ scale });
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    canvas.style.width = Math.floor(viewport.width) + "px";
+    canvas.style.height = Math.floor(viewport.height) + "px";
+    renderTask = page.render({ canvasContext: ctx, viewport });
+    await renderTask.promise;
+    panel.querySelector("#ncertStoragePage").textContent = "Page " + pageNumber + " / " + pdfDoc.numPages;
+    panel.querySelector("#ncertStoragePrev").disabled = pageNumber <= 1;
+    panel.querySelector("#ncertStorageNext").disabled = pageNumber >= pdfDoc.numPages;
+  }
 
-  panel.querySelector("#ncertStorageDownload").addEventListener("click", async () => {
-    status.textContent = "Preparing download…";
+  async function openPdf() {
+    if (busy) return;
+    busy = true;
+    panel.querySelector("#ncertStorageOpen").disabled = true;
+    status.textContent = "Checking student session and loading secure PDF…";
     try {
-      activeUrl = await getPdfUrl();
-      const response = await fetch(activeUrl);
-      if (!response.ok) throw new Error("PDF download failed (" + response.status + ").");
+      pdfDoc = null; activeUrl = "";
+      const url = await signedPdfUrl();
+      activeUrl = url;
+      const pdfjs = await loadPdfJs();
+      const task = pdfjs.getDocument({ url, withCredentials: false, disableRange: false, disableStream: false });
+      pdfDoc = await task.promise;
+      pageNumber = 1;
+      wrap.style.display = "block";
+      await renderPage();
+      status.textContent = "PDF opened inside NEET EDGE. Use Previous / Next to turn pages.";
+    } catch (error) {
+      pdfDoc = null;
+      wrap.style.display = "none";
+      status.textContent = "Could not open PDF: " + (error?.message || "Unknown error") + ". Check internet and login, then retry.";
+    } finally {
+      busy = false;
+      panel.querySelector("#ncertStorageOpen").disabled = false;
+    }
+  }
+
+  panel.querySelector("#ncertStorageOpen").addEventListener("click", openPdf);
+  panel.querySelector("#ncertStorageDownload").addEventListener("click", async () => {
+    try {
+      status.textContent = "Preparing secure download…";
+      const url = await signedPdfUrl();
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Download failed (" + response.status + ").");
       const blob = await response.blob();
       const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = selectedChapter().replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".pdf";
-      link.hidden = true;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
-      status.textContent = "PDF downloaded without leaving NEET EDGE.";
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = pdfSelect.value.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".pdf";
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      status.textContent = "PDF downloaded. You are still on NEET EDGE.";
     } catch (error) {
-      status.textContent = error.message || "Could not download this PDF.";
+      status.textContent = "Download failed: " + (error?.message || "Please retry.");
     }
   });
-
   panel.querySelector("#ncertStorageClose").addEventListener("click", () => {
-    frame.removeAttribute("src");
-    frame.hidden = true;
-    activeUrl = "";
-    status.textContent = "Reader closed.";
+    if (renderTask) { try { renderTask.cancel(); } catch {} }
+    pdfDoc?.destroy?.(); pdfDoc = null; activeUrl = "";
+    wrap.style.display = "none";
+    status.textContent = "PDF reader closed.";
   });
-
+  panel.querySelector("#ncertStoragePrev").addEventListener("click", async () => {
+    if (!pdfDoc || pageNumber <= 1) return;
+    pageNumber--; try { await renderPage(); } catch (e) { status.textContent = e.message; }
+  });
+  panel.querySelector("#ncertStorageNext").addEventListener("click", async () => {
+    if (!pdfDoc || pageNumber >= pdfDoc.numPages) return;
+    pageNumber++; try { await renderPage(); } catch (e) { status.textContent = e.message; }
+  });
   select.addEventListener("change", () => {
-    frame.removeAttribute("src");
-    frame.hidden = true;
-    activeUrl = "";
-    status.textContent = "Chapter changed. Open the selected chapter PDF.";
+    syncChapterOptions();
+    if (pdfDoc) { pdfDoc.destroy?.(); pdfDoc = null; wrap.style.display = "none"; }
+    status.textContent = "Chapter changed. Tap Open PDF.";
   });
+  syncChapterOptions();
+  const observer = new MutationObserver(() => syncChapterOptions());
+  observer.observe(select, { childList: true, subtree: true });
   return true;
 }
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     if (!init()) {
-      const observer = new MutationObserver(() => {
-        if (init()) observer.disconnect();
-      });
+      const observer = new MutationObserver(() => { if (init()) observer.disconnect(); });
       observer.observe(document.body, { childList: true, subtree: true });
     }
   });
 } else if (!init()) {
-  const observer = new MutationObserver(() => {
-    if (init()) observer.disconnect();
-  });
+  const observer = new MutationObserver(() => { if (init()) observer.disconnect(); });
   observer.observe(document.body, { childList: true, subtree: true });
 }
 
-
-// Keep students inside NEET EDGE: block ordinary links that navigate to another website.
-// Authentication is handled separately by Supabase and returns to this same app URL.
-document.addEventListener("click", (event) => {
+// Prevent ordinary external links from navigating away from the learning app.
+document.addEventListener("click", event => {
   const link = event.target.closest?.("a[href]");
   if (!link) return;
   const href = link.getAttribute("href") || "";
   if (!href || href.startsWith("#") || href.startsWith("blob:") || href.startsWith("data:")) return;
   let destination;
-  try { destination = new URL(href, window.location.href); } catch { return; }
-  if (destination.origin === window.location.origin) return;
+  try { destination = new URL(href, location.href); } catch { return; }
+  if (destination.origin === location.origin) return;
   event.preventDefault();
   event.stopPropagation();
   const status = document.getElementById("ncertStorageStatus");
-  if (status) {
-    status.textContent = "External navigation is disabled. You can continue studying inside NEET EDGE.";
-  } else {
-    let notice = document.getElementById("neetEdgeNavigationNotice");
-    if (!notice) {
-      notice = document.createElement("div");
-      notice.id = "neetEdgeNavigationNotice";
-      notice.setAttribute("role", "status");
-      notice.style.cssText = "position:fixed;z-index:99999;left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:12px 16px;border:1px solid #514276;border-radius:12px;background:#171329;color:#f4f0ff;box-shadow:0 12px 35px #0009;font:600 12px/1.5 system-ui;text-align:center";
-      document.body.append(notice);
-    }
-    notice.textContent = "External navigation is disabled. Continue studying inside NEET EDGE.";
-    notice.hidden = false;
-    window.clearTimeout(window.__neetEdgeNoticeTimer);
-    window.__neetEdgeNoticeTimer = window.setTimeout(() => { notice.hidden = true; }, 3200);
-  }
+  if (status) status.textContent = "External navigation is disabled. Continue studying inside NEET EDGE.";
 }, true);
