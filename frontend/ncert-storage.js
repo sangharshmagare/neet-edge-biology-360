@@ -274,6 +274,45 @@ function createReader(host, sourceSelect, title){
       shell.append(canvas,note);pagesHost.append(shell);pageShells.set(number,shell);
     }
   }
+  async function loadPdfDocument(url,pdfjs){
+    let streamingError=null;
+    try{
+      setStatus("Opening PDF stream from secure storage…");
+      const task=pdfjs.getDocument({
+        url,
+        rangeChunkSize:65536,
+        disableAutoFetch:false,
+        disableStream:false,
+        isEvalSupported:false
+      });
+      task.onProgress=progress=>{
+        if(progress?.total){
+          const pct=Math.min(99,Math.round(progress.loaded/progress.total*100));
+          setStatus("Loading PDF… "+pct+"%");
+        }
+      };
+      return await task.promise;
+    }catch(error){
+      streamingError=error;
+      setStatus("Stream reader failed. Switching to direct PDF loading…");
+    }
+    const response=await fetch(url,{method:"GET",cache:"no-store",credentials:"omit"});
+    if(!response.ok)throw Error("PDF download returned HTTP "+response.status+" after stream error: "+(streamingError?.message||"unknown"));
+    const type=(response.headers.get("content-type")||"").toLowerCase();
+    if(type&&!type.includes("pdf")&&!type.includes("octet-stream"))throw Error("Storage returned "+type+" instead of a PDF.");
+    const buffer=await response.arrayBuffer();
+    if(buffer.byteLength<8)throw Error("The downloaded PDF is empty or incomplete.");
+    const bytes=new Uint8Array(buffer);
+    const signature=new TextDecoder().decode(bytes.subarray(0,Math.min(1024,bytes.length)));
+    if(!signature.includes("%PDF-"))throw Error("The downloaded file does not contain a valid PDF header.");
+    setStatus("PDF downloaded · preparing pages…");
+    try{
+      const task=pdfjs.getDocument({data:bytes,isEvalSupported:false});
+      return await task.promise;
+    }catch(parseError){
+      throw Error("PDF.js could not parse the file. Stream: "+(streamingError?.message||"failed")+"; direct load: "+(parseError?.message||"failed"));
+    }
+  }
   async function openPdf(){
     if(busy||!selectedName)return;
     busy=true;
@@ -281,25 +320,25 @@ function createReader(host, sourceSelect, title){
     open.disabled=true;
     panel.querySelector("[data-retry]").hidden=true;
     enterFullscreen();wrap.style.display="block";
+    pagesHost.replaceChildren();
     setStatus("Connecting to secure NCERT storage…");
     try{
       const [url,pdfjs]=await Promise.all([getUrl(),loadPdfJs()]);
       if(!url||!/^https:\/\//i.test(url))throw Error("Supabase did not return a valid secure PDF URL.");
       stopDocument();
       enterFullscreen();wrap.style.display="block";
-      setStatus("Loading PDF metadata…");
-      const loading=pdfjs.getDocument({url,disableAutoFetch:true,disableStream:false,rangeChunkSize:65536});
-      doc=await loading.promise;
+      const loadedDoc=await loadPdfDocument(url,pdfjs);
+      doc=loadedDoc;
       const saved=(()=>{try{return JSON.parse(localStorage.getItem(progressKey())||"null");}catch{return null;}})();
       pageNo=Math.max(1,Math.min(doc.numPages,Number(saved?.page)||1));
       zoom=Math.max(.5,Math.min(2.5,Number(saved?.zoom)||1));
       buildPageShells();updatePageControls();observePages();
-      setStatus("PDF ready · "+doc.numPages+" pages · nearby pages render on demand.","success");
+      setStatus("PDF opened successfully · "+doc.numPages+" pages.","success");
       pageShells.get(pageNo)?.scrollIntoView({block:"start",behavior:"auto"});
       renderPage(pageNo);renderPage(pageNo-1);renderPage(pageNo+1);
     }catch(error){
       if(doc){try{await doc.destroy();}catch{}doc=null;}
-      setStatus("PDF could not open: "+(error?.message||"Unknown error")+". Check storage access or tap Retry.","error");
+      setStatus("PDF open failed: "+(error?.message||"Unknown error"),"error");
       panel.querySelector("[data-retry]").hidden=false;
     }finally{busy=false;open.disabled=false;}
   }
