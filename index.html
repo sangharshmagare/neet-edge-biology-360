@@ -5032,6 +5032,15 @@ textarea:focus-visible {
         <button class="btn sm-btn" id="phase4StartRevisionBtn" disabled>Start due revision</button>
         <button class="ghost sm-btn" id="phase4ReviewAllBtn" disabled>Review all mistakes</button>
       </div>
+      <div class="head" style="margin-top:18px"><h4>Last 7 days activity</h4><span>Based on completed tests</span></div>
+      <div class="grid stats" style="margin-top:8px">
+        <div class="card"><div class="stathead">Tests this week</div><div class="statvalue" id="phase4WeekTests">0</div><div class="statfoot">Last 7 calendar days</div></div>
+        <div class="card"><div class="stathead">Questions attempted</div><div class="statvalue" id="phase4WeekQuestions">0</div><div class="statfoot">Correct + incorrect</div></div>
+        <div class="card"><div class="stathead">Weekly accuracy</div><div class="statvalue" id="phase4WeekAccuracy">—</div><div class="statfoot">Answered questions only</div></div>
+      </div>
+      <div id="phase4WeeklyActivity" class="phase4-weekly-activity" aria-label="Completed tests over the last seven days">
+        <div class="empty-state">Complete a test to start your weekly activity history.</div>
+      </div>
     </div>
     <div class="card" style="margin-top:14px">
       <div class="head">
