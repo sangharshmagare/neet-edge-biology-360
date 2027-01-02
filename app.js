@@ -2858,7 +2858,7 @@ function renderLearning() {
     if (acct) {
       $("accountAvatar").textContent = getInitials(acct.name);
       $("accountNameLabel").textContent = acct.name;
-      $("accountHandleLabel").textContent = `@${acct.username}`;
+      $("accountHandleLabel").textContent = acct.studentId ? `ID ${acct.studentId}` : acct.email ? acct.email : `@${acct.username}`;
     } else {
       $("accountAvatar").textContent = "S";
       $("accountNameLabel").textContent = "Log In / Sign Up";
@@ -2908,7 +2908,7 @@ function renderLearning() {
       $("authModalTitle").textContent = "Your Profile";
       $("profileModalAvatar").textContent = getInitials(acct.name);
       $("profileModalName").textContent = acct.name;
-      $("profileModalHandle").textContent = `@${acct.username}`;
+      $("profileModalHandle").textContent = acct.studentId ? `Student ID: ${acct.studentId}` : acct.email ? acct.email : `@${acct.username}`;
       $("profileModalTarget").textContent = acct.targetYear || "NEET UG 2027";
       $("profileEditName").value = acct.name;
     } else {
@@ -2980,10 +2980,22 @@ function renderLearning() {
     return cloudModulePromise;
   }
 
+  function cloudWorkspaceKeys() {
+    return [...new Set([
+      ...Object.values(KEYS),
+      "neet_edge_score_tracker_v1",
+      "neet_edge_daily30_v1",
+      "neet_edge_mock_series_done",
+      "neet_edge_ai_chat_clean_v1",
+      "neet_edge_ai_user_notes_v1",
+      "neet_edge_online_learned_kb_v1"
+    ])];
+  }
+
   function readLocalWorkspace(username) {
     const snapshot = {};
     if (!username) return snapshot;
-    Object.values(KEYS).forEach(key => {
+    cloudWorkspaceKeys().forEach(key => {
       try {
         const raw = localStorage.getItem(`${key}_u_${username}`);
         if (raw !== null) snapshot[key] = JSON.parse(raw);
@@ -2995,7 +3007,7 @@ function renderLearning() {
   function writeLocalWorkspace(username, snapshot) {
     if (!username || !snapshot || typeof snapshot !== "object") return;
     Object.entries(snapshot).forEach(([key, value]) => {
-      if (!Object.values(KEYS).includes(key)) return;
+      if (!cloudWorkspaceKeys().includes(key)) return;
       try { localStorage.setItem(`${key}_u_${username}`, JSON.stringify(value)); } catch {}
     });
   }
@@ -3004,7 +3016,7 @@ function renderLearning() {
     if (!cloudUserId || !currentUsername) return;
     const cloud = await getCloudModule();
     const snapshot = readLocalWorkspace(currentUsername);
-    cloudSyncInFlight = cloudSyncInFlight.then(() => cloud.saveStudentWorkspace(cloudUserId, snapshot));
+    cloudSyncInFlight = cloudSyncInFlight.catch(() => {}).then(() => cloud.saveStudentWorkspace(cloudUserId, snapshot));
     await cloudSyncInFlight;
   }
 
