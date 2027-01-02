@@ -109,7 +109,8 @@
     studyMins: "neet_edge_study_mins_v2",
     recall: "neet_edge_recall_v2",
     customQs: "neet_edge_custom_qs_v2",
-    doubts: "neet_edge_doubts_v2"
+    doubts: "neet_edge_doubts_v2",
+    mastered: "neet_edge_mastered_mistakes_v1"
   };
 
   function loadStore(key, fallback) {
@@ -128,6 +129,7 @@
   let chapterProgress = {};
   let savedAttempts = [];
   let savedMistakes = [];
+  let masteredMistakes = [];
   let studyPlans = [];
   let totalStudyMinutes = 0;
   let recallMastered = {};
@@ -138,6 +140,7 @@
     chapterProgress = loadStore(KEYS.progress, {});
     savedAttempts = loadStore(KEYS.attempts, []);
     savedMistakes = loadStore(KEYS.mistakes, []);
+    masteredMistakes = loadStore(KEYS.mastered, []);
     studyPlans = loadStore(KEYS.plans, DEFAULT_PLANS.map(p => ({...p})));
     totalStudyMinutes = Number(loadStore(KEYS.studyMins, 0)) || 0;
     recallMastered = loadStore(KEYS.recall, {});
@@ -2491,10 +2494,15 @@ function renderLearning() {
     const total = savedMistakes.length;
     const wrong = savedMistakes.filter(m => !m.unanswered).length;
     const blank = savedMistakes.filter(m => m.unanswered).length;
+    const due = savedMistakes.filter(m => (Number(m.nextReviewAt) || Number(m.savedAt) + 86400000) <= Date.now()).length;
+    const upcoming = total - due;
 
     $("mistakeTotal").textContent = String(total);
     $("mistakeWrong").textContent = String(wrong);
     $("mistakeBlank").textContent = String(blank);
+    if ($("mistakeDue")) $("mistakeDue").textContent = String(due);
+    if ($("mistakeUpcoming")) $("mistakeUpcoming").textContent = String(upcoming);
+    if ($("mistakeMastered")) $("mistakeMastered").textContent = String(masteredMistakes.length);
     $("homeMistakes").textContent = String(total);
     $("reattemptMistakesBtn").disabled = total === 0;
 
@@ -2503,6 +2511,8 @@ function renderLearning() {
     const filtered = savedMistakes.filter(m => {
       if (mistakeFilter === "wrong") return !m.unanswered;
       if (mistakeFilter === "blank") return m.unanswered;
+      if (mistakeFilter === "due") return (Number(m.nextReviewAt) || Number(m.savedAt) + 86400000) <= Date.now();
+      if (mistakeFilter === "upcoming") return (Number(m.nextReviewAt) || Number(m.savedAt) + 86400000) > Date.now();
       return true;
     });
     if (!filtered.length) {
@@ -2565,10 +2575,13 @@ function renderLearning() {
       masterBtn.className = "ghost sm-btn";
       masterBtn.textContent = "Mastered";
       masterBtn.addEventListener("click", () => {
+        masteredMistakes.unshift({...m, masteredAt:Date.now(), masteryStatus:"mastered"});
+        masteredMistakes = masteredMistakes.slice(0, 5000);
         savedMistakes = savedMistakes.filter(x => x.id !== m.id);
+        saveStore(KEYS.mastered, masteredMistakes);
         saveStore(KEYS.mistakes, savedMistakes);
         refreshAnalytics();
-        showToast("Marked as mastered.");
+        showToast("Marked as mastered and archived.");
       });
 
       actions.append(tag, resolveBtn, masterBtn);
@@ -7480,7 +7493,7 @@ function renderLearning() {
       app: "NEET EDGE 2027 Biology 360",
       exportedAt: new Date().toISOString(),
       username: currentUsername || "guest",
-      chapterProgress, savedAttempts, savedMistakes, studyPlans,
+      chapterProgress, savedAttempts, savedMistakes, masteredMistakes, studyPlans,
       totalStudyMinutes, recallMastered, customQuestions, savedDoubts,
       scoreTrackerLogs
     };
@@ -7507,6 +7520,7 @@ function renderLearning() {
           saveStore(KEYS.progress, d.chapterProgress || {});
           saveStore(KEYS.attempts, d.savedAttempts || []);
           saveStore(KEYS.mistakes, d.savedMistakes || []);
+          saveStore(KEYS.mastered, d.masteredMistakes || []);
           saveStore(KEYS.plans, d.studyPlans || DEFAULT_PLANS);
           saveStore(KEYS.studyMins, Number(d.totalStudyMinutes) || 0);
           saveStore(KEYS.recall, d.recallMastered || {});
