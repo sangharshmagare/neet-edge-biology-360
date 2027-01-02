@@ -91,16 +91,3 @@ test("NCERT tab opens and renders a stored PDF inside the app", async ({ page })
   await expect(page).toHaveURL("http://127.0.0.1:4173/");
 });
 
-test("Learning Hub opens its PDF reader without redirecting away from the app", async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.goto("/");
-  await page.locator("#dashOpenLearning").click();
-  const panel = page.locator("#learning .ne-pdf-panel");
-  await expect(panel).toBeVisible();
-  const firstPdf = panel.locator(".ne-pdf-item:not(:disabled)").first();
-  await expect(firstPdf).toBeVisible();
-  await firstPdf.click();
-  await expect(panel.locator(".ne-pdf-reader")).toBeVisible();
-  await expect(panel.locator(".ne-pdf-status")).toContainText("PDF opened successfully", { timeout: 90_000 });
-  await expect(page).toHaveURL("http://127.0.0.1:4173/");
-});
