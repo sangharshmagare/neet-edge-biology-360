@@ -1000,6 +1000,11 @@ function renderLearning() {
     setText("class12Count", `${c12} / 13 chapters`);
     setText("learningDone", String(done));
     setText("learningLeft", String(32 - done));
+    setText("learningOverviewSummary", `${done} / 32 completed`);
+    setText("class11OverviewProgress", `${p11}%`);
+    setText("class11OverviewCount", `${c11} / 19 chapters`);
+    setText("class12OverviewProgress", `${p12}%`);
+    setText("class12OverviewCount", `${c12} / 13 chapters`);
 
     // Dashboard widgets are optional in the current compact layout.
     const dashboardProgress = $("dashboardProgress");
