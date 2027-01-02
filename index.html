@@ -3643,6 +3643,178 @@ body{font-family:'DM Sans',Inter,system-ui,sans-serif!important;background:#0308
 .reference-hero{background-image:linear-gradient(90deg,rgba(3,8,26,.3),rgba(3,8,26,.02)),url('./assets/neet-edge-hero.svg')!important;background-size:cover!important;background-position:center!important}
 .reference-hero:before{opacity:.12!important}
 @media(max-width:600px){#learning .learning-overview-grid{grid-template-columns:1fr;gap:7px}#learning .learning-overview-card{padding:10px}#learning .learning-browser-head h3{font-size:15px}#learning .learning-chapter-nav{gap:5px}#learning .learning-chapter-nav button{padding:7px 8px!important;font-size:9px!important}}
+
+/* ==========================================================
+   NEET EDGE 2027 — MOTION DESIGN SYSTEM / ALL TABS
+   Visual-only enhancement. Existing app structure and handlers
+   remain intact; animations respect reduced-motion preferences.
+   ========================================================== */
+:root {
+  --edge-ease: cubic-bezier(.2,.75,.25,1);
+  --edge-glow: 0 12px 34px rgba(139,92,246,.16);
+}
+@keyframes edgePageReveal {
+  0% { opacity: 0; transform: translate3d(0,13px,0) scale(.995); filter: blur(3px); }
+  65% { filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); }
+}
+@keyframes edgeCardReveal {
+  from { opacity: 0; transform: translate3d(0,15px,0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+}
+@keyframes edgeNavPulse {
+  0% { box-shadow: 0 0 0 0 rgba(139,92,246,.32); }
+  100% { box-shadow: 0 0 0 9px rgba(139,92,246,0); }
+}
+@keyframes edgeShimmer {
+  0% { background-position: -180% 0; }
+  100% { background-position: 180% 0; }
+}
+@keyframes edgeFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+/* Every primary tab gets a clean, consistent entrance. */
+.page { isolation: isolate; }
+.page.active {
+  animation: edgePageReveal .46s var(--edge-ease) both !important;
+}
+.page.active > * {
+  animation: edgeCardReveal .48s var(--edge-ease) both;
+}
+.page.active > :nth-child(1) { animation-delay: 25ms; }
+.page.active > :nth-child(2) { animation-delay: 65ms; }
+.page.active > :nth-child(3) { animation-delay: 105ms; }
+.page.active > :nth-child(4) { animation-delay: 145ms; }
+.page.active > :nth-child(5) { animation-delay: 185ms; }
+.page.active > :nth-child(6) { animation-delay: 225ms; }
+/* Unified depth and responsive hover/press feedback for learning surfaces. */
+.page .card,
+.page .panel,
+.page .rowitem,
+.page .chapter-card,
+.page .book-card,
+.page .ppt-card,
+.page .ncert-note-block,
+.page .ncert-info-card,
+.page .ncert-pyq-card,
+.page .chart-panel,
+.page .trk-test-row {
+  transition:
+    transform .24s var(--edge-ease),
+    border-color .24s ease,
+    box-shadow .24s ease,
+    background-color .24s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .page .card:hover,
+  .page .panel:hover,
+  .page .chapter-card:hover,
+  .page .book-card:hover,
+  .page .ppt-card:hover,
+  .page .chart-panel:hover {
+    transform: translateY(-3px);
+    border-color: rgba(179,154,255,.34);
+    box-shadow: var(--edge-glow), 0 16px 36px rgba(0,0,0,.2);
+  }
+  .bottom-dock button:not(.active):hover,
+  [data-page]:not(.active):hover {
+    transform: translateY(-2px);
+  }
+}
+button,
+.btn,
+.ghost,
+.ncert-tab,
+.bottom-dock button,
+input,
+select,
+textarea {
+  transition:
+    color .18s ease,
+    background-color .18s ease,
+    border-color .18s ease,
+    box-shadow .22s ease,
+    transform .18s var(--edge-ease);
+}
+button:active:not(:disabled),
+.btn:active:not(:disabled),
+.ghost:active:not(:disabled) {
+  transform: scale(.97);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--violet-2);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(139,92,246,.12);
+}
+/* Active navigation receives a clear animated marker, without shifting layout. */
+.bottom-dock button {
+  overflow: hidden;
+  transform: translateZ(0);
+}
+.bottom-dock button.active {
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(179,154,255,.08), 0 5px 18px rgba(139,92,246,.12);
+}
+.bottom-dock button.active::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, var(--violet-2), transparent);
+  animation: edgeNavPulse .8s ease-out both;
+}
+.bottom-dock button.active .ico {
+  color: #fff;
+  filter: drop-shadow(0 0 7px rgba(179,154,255,.5));
+}
+.page-title {
+  text-wrap: balance;
+}
+.page .progress-fill,
+.page .progress-bar > span,
+.page [role="progressbar"] > span {
+  transition: width .65s var(--edge-ease);
+}
+.welcome::before {
+  animation: edgeFloat 7s ease-in-out infinite;
+}
+@media (max-width: 700px) {
+  .page.active { animation-duration: .36s !important; }
+  .page.active > * { animation-duration: .38s; }
+  .page .card:hover,
+  .page .panel:hover,
+  .page .chapter-card:hover,
+  .page .book-card:hover,
+  .page .ppt-card:hover { transform: none; }
+  .bottom-dock button.active::after { bottom: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page.active,
+  .page.active > *,
+  .welcome::before,
+  .bottom-dock button.active::after {
+    animation: none !important;
+  }
+  .page .card,
+  .page .panel,
+  .page .rowitem,
+  .page .chapter-card,
+  .page .book-card,
+  .page .ppt-card,
+  button,
+  .btn,
+  .ghost {
+    transition: none !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -4579,6 +4751,6 @@ body{font-family:'DM Sans',Inter,system-ui,sans-serif!important;background:#0308
 
 </script>
 <script src="frontend/guest-session.js?v=20270102-guest-reset" defer></script>
-<script src="app.js?v=20270102-learning-fix-2" defer></script>
+<script src="app.js?v=20270102-all-tabs-motion" defer></script>
 </body>
 </html>
