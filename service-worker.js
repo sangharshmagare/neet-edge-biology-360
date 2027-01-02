@@ -1,5 +1,5 @@
 /* NEET EDGE 2027 offline shell. Keep authenticated/cloud requests network-only. */
-const CACHE_NAME = "neet-edge-shell-v4";
+const CACHE_NAME = "neet-edge-shell-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,7 +10,7 @@ const APP_SHELL = [
   "./frontend/guest-session.js",
   "./frontend/password-security.js",
   "./frontend/responsive.css",
-  "./frontend/ncert-storage.js?v=20270102-pdf-reader-v23",
+  "./frontend/ncert-storage.js?v=20270102-pdf-reader-v24",
   "./frontend/cloud-workspace.js",
   "./frontend/supabase-client.js",
   "./manifest.json",
