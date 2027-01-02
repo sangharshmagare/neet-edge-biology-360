@@ -182,9 +182,8 @@ function createReader(host, sourceSelect, title){
         selectedName=info.name;
         panel.querySelector("[data-reader-title]").textContent=info.name;
         reader.classList.add("is-open");
-        setStatus("Ready to open "+info.name+".");
         renderList();
-        reader.scrollIntoView({behavior:"smooth",block:"nearest"});
+        openPdf();
       });
       grid.append(item);
     });
