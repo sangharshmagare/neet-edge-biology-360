@@ -811,6 +811,92 @@
 
   let learningSubTab = "summary";
   let learningDiagQuiz = false;
+  let recallCardIndex = 0;
+  let recallAnswerVisible = false;
+
+  // Phase 2 pilot: build cloze cards only from the chapter's existing NCERT
+  // analysis notes and key terms. No generated or unverified Biology facts.
+  const ACTIVE_RECALL_PILOT_CHAPTERS = new Set(["The Living World", "Biological Classification", "Cell: The Unit of Life"]);
+
+  function buildActiveRecallCards(chapter, analysis) {
+    if (!ACTIVE_RECALL_PILOT_CHAPTERS.has(chapter.name)) return [];
+    const terms = (analysis?.keyTerms || [])
+      .filter(term => typeof term === "string" && term.trim().length >= 3)
+      .sort((a, b) => b.length - a.length);
+    const notes = Array.isArray(chapter.notes) ? chapter.notes : [];
+    const cards = [];
+    notes.forEach((note, index) => {
+      if (typeof note !== "string" || !note.trim()) return;
+      const lower = note.toLowerCase();
+      const term = terms.find(candidate => lower.includes(candidate.toLowerCase()));
+      if (!term) return;
+      const at = lower.indexOf(term.toLowerCase());
+      const cloze = note.slice(0, at) + "____________" + note.slice(at + term.length);
+      cards.push({ id: String(chapter.id) + "_" + index, prompt: cloze, answer: note.slice(at, at + term.length), source: "Chapter key terms + revision note" });
+    });
+    return cards;
+  }
+
+  function renderActiveRecallPanel(container, chapter, analysis) {
+    const cards = buildActiveRecallCards(chapter, analysis);
+    if (!ACTIVE_RECALL_PILOT_CHAPTERS.has(chapter.name)) {
+      container.innerHTML = '<div class="ncert-note-block"><h4>Active Recall pilot</h4><p>This module is being validated first on The Living World, Biological Classification and Cell: The Unit of Life. Other chapters will be added after their source terms and recall prompts are checked.</p></div>';
+      return;
+    }
+    if (!cards.length) {
+      container.innerHTML = '<div class="empty-state">No validated cloze cards are available for this chapter yet. The source notes are kept unchanged.</div>';
+      return;
+    }
+    recallCardIndex = Math.max(0, Math.min(recallCardIndex, cards.length - 1));
+    const card = cards[recallCardIndex];
+    const mastered = Array.isArray(recallMastered[chapter.id]) ? recallMastered[chapter.id] : [];
+    const isMastered = mastered.includes(card.id);
+    container.innerHTML = `
+      <div class="ncert-note-block" style="border-color:rgba(139,92,246,.4)">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+          <h4 style="margin:0;color:#c4b5fd">NCERT Active Recall · ${escapeHtml(chapter.name)}</h4>
+          <span class="tag">${recallCardIndex + 1} / ${cards.length}</span>
+        </div>
+        <div style="height:6px;background:#24263a;border-radius:8px;margin:12px 0;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(((recallCardIndex + 1) / cards.length) * 100)}%;background:var(--violet);border-radius:8px"></i></div>
+        <p style="font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:10px 0">Complete the NCERT statement</p>
+        <p style="font-size:16px;line-height:1.7;color:#f8fafc;font-weight:650">${escapeHtml(card.prompt)}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
+          <button class="btn sm-btn" type="button" id="recallRevealBtn">${recallAnswerVisible ? "Hide answer" : "Reveal answer"}</button>
+          <button class="ghost sm-btn" type="button" id="recallPrevBtn" ${recallCardIndex === 0 ? "disabled" : ""}>← Previous</button>
+          <button class="ghost sm-btn" type="button" id="recallNextBtn" ${recallCardIndex === cards.length - 1 ? "disabled" : ""}>Next →</button>
+        </div>
+        <div id="recallAnswerBox" ${recallAnswerVisible ? "" : "hidden"} style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.3)">
+          <b style="color:#86efac">Answer: ${escapeHtml(card.answer)}</b>
+          <p style="font-size:11px;color:var(--muted);margin:6px 0 0">${escapeHtml(card.source)}</p>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px">
+          <small style="color:var(--muted)">Mastered ${mastered.length} / ${cards.length}</small>
+          <button class="ghost sm-btn" type="button" id="recallMasterBtn">${isMastered ? "✓ Mastered" : "Mark as mastered"}</button>
+        </div>
+      </div>`;
+    container.querySelector("#recallRevealBtn")?.addEventListener("click", () => {
+      recallAnswerVisible = !recallAnswerVisible;
+      renderActiveRecallPanel(container, chapter, analysis);
+    });
+    container.querySelector("#recallPrevBtn")?.addEventListener("click", () => {
+      recallCardIndex = Math.max(0, recallCardIndex - 1);
+      recallAnswerVisible = false;
+      renderActiveRecallPanel(container, chapter, analysis);
+    });
+    container.querySelector("#recallNextBtn")?.addEventListener("click", () => {
+      recallCardIndex = Math.min(cards.length - 1, recallCardIndex + 1);
+      recallAnswerVisible = false;
+      renderActiveRecallPanel(container, chapter, analysis);
+    });
+    container.querySelector("#recallMasterBtn")?.addEventListener("click", () => {
+      const next = new Set(mastered);
+      if (next.has(card.id)) next.delete(card.id); else next.add(card.id);
+      recallMastered[chapter.id] = [...next];
+      saveStore(KEYS.recall, recallMastered);
+      recallAnswerVisible = true;
+      renderActiveRecallPanel(container, chapter, analysis);
+    });
+  }
 
   function extractNcertSummaryText(chapterId) {
     const full = NCERT_FULL_TEXT[String(chapterId)];
@@ -1161,7 +1247,17 @@ function renderLearning() {
       renderLearning();
     });
 
-    tabBar.append(sumTabBtn, diagTabBtn, mcqTabBtn);
+    const recallTabBtn = document.createElement("button");
+    recallTabBtn.className = "ncert-tab" + (learningSubTab === "recall" ? " active" : "");
+    recallTabBtn.textContent = "Active Recall";
+    recallTabBtn.addEventListener("click", () => {
+      learningSubTab = "recall";
+      recallCardIndex = 0;
+      recallAnswerVisible = false;
+      renderLearning();
+    });
+
+    tabBar.append(sumTabBtn, diagTabBtn, mcqTabBtn, recallTabBtn);
     studyPanel.append(tabBar);
 
     const panelBody = document.createElement("div");
@@ -1182,6 +1278,9 @@ function renderLearning() {
     } else if (learningSubTab === "mcqs") {
       cleanup3DDiagrams();
       renderTopicWiseMcqPanel(panelBody, ch, chMcqs);
+    } else if (learningSubTab === "recall") {
+      cleanup3DDiagrams();
+      renderActiveRecallPanel(panelBody, ch, ana);
     } else {
       cleanup3DDiagrams();
       const prevMode = (typeof diagViewMode !== "undefined") ? diagViewMode : "2d";
