@@ -2867,11 +2867,13 @@ function renderLearning() {
       });
       const correct = entries.reduce((sum,a) => sum + (Number(a.correct)||0), 0);
       const incorrect = entries.reduce((sum,a) => sum + (Number(a.incorrect)||0), 0);
-      dayRows.push({label:day.toLocaleDateString(undefined,{weekday:"short"}),tests:entries.length,questions:correct+incorrect,correct});
+      dayRows.push({label:day.toLocaleDateString(undefined,{weekday:"short"}),tests:entries.length,questions:correct+incorrect,correct,studyMinutes:Math.max(0,Number(studyByDay[key])||0)});
     }
     const weekTests = dayRows.reduce((sum,d) => sum+d.tests,0);
     const weekQuestions = dayRows.reduce((sum,d) => sum+d.questions,0);
     const weekCorrect = dayRows.reduce((sum,d) => sum+d.correct,0);
+    const weekStudyMinutes = dayRows.reduce((sum,d) => sum+d.studyMinutes,0);
+    if ($("phase4WeekStudyMins")) $("phase4WeekStudyMins").textContent = formatStudyTime(weekStudyMinutes);
     if ($("phase4WeekTests")) $("phase4WeekTests").textContent = String(weekTests);
     if ($("phase4WeekQuestions")) $("phase4WeekQuestions").textContent = String(weekQuestions);
     if ($("phase4WeekAccuracy")) $("phase4WeekAccuracy").textContent = weekQuestions ? Math.round(weekCorrect/weekQuestions*100)+"%" : "—";
@@ -2892,7 +2894,7 @@ function renderLearning() {
         const label = document.createElement("small");
         label.textContent = day.label;
         const detail = document.createElement("span");
-        detail.textContent = day.questions ? day.questions+" Q" : "—";
+        detail.textContent = day.questions + " Q · " + day.studyMinutes + " min";
         item.append(count,track,label,detail);
         weeklyActivity.append(item);
       });
