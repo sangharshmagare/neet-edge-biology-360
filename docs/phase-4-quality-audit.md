@@ -89,8 +89,8 @@ Phase 4 covers responsive/mobile quality, accessibility, runtime performance, au
 - [x] Weekly activity semantics and screen-reader labels added.
 - [x] Seven-day activity chart mobile readability improved.
 - [x] Phase 4 regression tests added.
-- [x] Baseline main-branch CI passed for commit `392337485b00be6b6816909ffa2d2282a52bcbb3`; the latest guest/PDF follow-up changes are awaiting a fresh CI run.
-- [x] Baseline GitHub Pages deployment succeeded for commit `392337485b00be6b6816909ffa2d2282a52bcbb3`; the latest follow-up deployment is awaiting verification.
+- [x] Main-branch syntax, Vitest, and Playwright regression workflow passed for application commit `bf8a14639716a5973fae94104f61e5ae687bb304`, including the cached-Supabase-session guest refresh test.
+- [x] GitHub Pages build and deployment succeeded for application commit `bf8a14639716a5973fae94104f61e5ae687bb304`.
 - [ ] Real Android/tablet keyboard, contrast, PDF and offline/reconnect checks pass.
 - [x] Live Supabase `ncert-pdfs` bucket, object count, MIME/size limits, and SELECT policies verified; the three Storage migration files are now tracked.
 - [ ] Supabase Auth dashboard warnings (leaked-password protection and email OTP length) corrected.
