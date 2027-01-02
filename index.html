@@ -4757,15 +4757,12 @@ textarea:focus-visible {
     </div>
   </section>
 
-  <!-- NCERT PDF-ONLY LIBRARY -->
-  <section class="page" id="ncert">
-    <h2 class="page-title">NCERT Biology PDFs</h2>
-    <p class="sub">Class 11 &amp; Class 12 chapter PDFs. Select a chapter and read it here.</p>
-    <div class="card ncert-pdf-library-card" id="ncertPdfLibraryCard">
-      <div id="chapterList" class="chapter-library" hidden></div>
+  <!-- NCERT TAB: PDF READER ONLY -->
+  <section class="page ncert-pdf-only-page" id="ncert">
+    <div class="ncert-pdf-library-card" id="ncertPdfLibraryCard">
+      <div id="chapterList" hidden></div>
     </div>
-
-    <!-- Hidden legacy hooks retained for app.js compatibility. -->
+    <!-- Hidden compatibility hooks used by the existing chapter engine. -->
     <div class="ncert-legacy-hooks" aria-hidden="true">
       <select id="ncertReaderChapterSelect" aria-label="NCERT chapter"></select>
       <button id="readBook11Btn" type="button"></button>
@@ -4775,8 +4772,7 @@ textarea:focus-visible {
       <input id="chapterSearch" type="search">
       <div id="ncertFilterPills"></div>
       <div class="card" id="ncertInlineReaderCard" hidden>
-        <h3 id="ncertReaderTitle"></h3>
-        <span id="ncertReaderBadge"></span>
+        <h3 id="ncertReaderTitle"></h3><span id="ncertReaderBadge"></span>
         <button id="ncertReaderCloseBtn" type="button"></button>
         <div id="ncertReaderTabs">
           <button class="ncert-tab" data-ntab="text" type="button"></button>
