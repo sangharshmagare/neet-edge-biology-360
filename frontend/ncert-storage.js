@@ -253,24 +253,40 @@ function createReader(host, sourceSelect, title){
     const current=pageShells.get(pageNo);if(current)current.scrollIntoView({block:"start",behavior:"auto"});
   }
   async function openPdf(){
-    if(busy||!selectedName)return;busy=true;const open=panel.querySelector("[data-open]");open.disabled=true;stopDocument();setStatus("Loading chapter PDF…");
+    if(busy||!selectedName)return;
+    busy=true;
+    const open=panel.querySelector("[data-open]");
+    open.disabled=true;
+    stopDocument();
+    panel.querySelector("[data-retry]").hidden=true;
+    enterFullscreen();
+    wrap.style.display="block";
+    pagesHost.replaceChildren();
+    setStatus("Connecting to NCERT Storage…");
     try{
-      panel.querySelector("[data-retry]").hidden=true;
-      const url=await getUrl(),pdfjs=await loadPdfJs();
-      doc=await pdfjs.getDocument({url,disableRange:true,disableStream:true}).promise;
+      const url=await getUrl();
+      setStatus("Loading PDF pages…");
+      const pdfjs=await loadPdfJs();
+      doc=await pdfjs.getDocument({url,rangeChunkSize:65536}).promise;
       pagesHost.replaceChildren();pageShells.clear();pageNo=1;
+      const firstPage=await doc.getPage(1);
+      const base=firstPage.getViewport({scale:1});
       for(let n=1;n<=doc.numPages;n++){
-        const page=await doc.getPage(n),base=page.getViewport({scale:1});
         const shell=document.createElement("section");shell.className="ne-pdf-page";shell.dataset.page=String(n);
         shell.style.aspectRatio=base.width+" / "+base.height;
         const canvas=document.createElement("canvas");canvas.setAttribute("aria-label","PDF page "+n);
-        const error=document.createElement("small");error.className="ne-pdf-page-error";error.textContent="Page "+n;
+        const error=document.createElement("small");error.className="ne-pdf-page-error";error.textContent="";
         shell.append(canvas,error);pagesHost.append(shell);pageShells.set(n,shell);
       }
-      wrap.style.display="block";enterFullscreen();updatePageControls();observePages();setStatus(doc.numPages+" pages loaded. Swipe left for next page and right for previous page.","success");
-      if(pageShells.get(1))pageShells.get(1).scrollIntoView({block:"start",behavior:"auto"});
+      updatePageControls();observePages();
+      pageShells.get(1)?.scrollIntoView({block:"start",behavior:"auto"});
+      await renderPage(1);
+      if(!rendered.has(1))throw Error("The first page could not be rendered. Check PDF access and connection.");
+      renderPage(2);
+      setStatus(doc.numPages+" pages ready. Swipe left for next page and right for previous page.","success");
     }catch(error){
-      stopDocument();setStatus("PDF open failed: "+(error?.message||"Unknown error")+". Check connection, then tap Retry.","error");panel.querySelector("[data-retry]").hidden=false;
+      setStatus("PDF failed to load: "+(error?.message||"Unknown error")+". Tap Retry or Back.","error");
+      panel.querySelector("[data-retry]").hidden=false;
     }finally{busy=false;open.disabled=false;}
   }
   panel.querySelector("[data-open]").addEventListener("click",openPdf);
