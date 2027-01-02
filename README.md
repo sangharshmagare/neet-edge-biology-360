@@ -1,6 +1,6 @@
 # NEET EDGE 2027 | BIOLOGY 360
 
-A zero-backend, mobile-first **NEET UG 2027 Biology** preparation platform built with embedded official NCERT Class 11 & 12 textbooks, interactive 3D/2D diagrams, a 5,000-MCQ question bank, daily tasks, AI chapter DPPs, and an NCERT AI Mentor.
+A mobile-first **NEET UG 2027 Biology** preparation platform with NCERT resources, interactive diagrams, practice and mock-test workflows, and Supabase-backed authenticated student workspaces. Question-bank totals, source provenance, answer-key verification, AI tutoring accuracy, and offline PDF coverage are subject to the validation gates documented below; feature labels are not proof of official NTA verification.
 
 ## Files in This Repository
 
@@ -11,7 +11,7 @@ A zero-backend, mobile-first **NEET UG 2027 Biology** preparation platform built
 
 ## Key Features
 
-- **5,000-MCQ NCERT Question Bank**: NEET PYQs, NTA Statement I & II, Assertion–Reason, NCERT Line Fill-in-the-Blank, and Diagram-based MCQs across all 32 chapters.
+- **Question bank**: Practice content and PYQ-labelled records are maintained in the app. Do not treat a record as an official verified PYQ unless its source and answer-key status have been checked.
 - **Daily Task (30 MCQs / Day)**: 3 chapters × 10 MCQs per day across an 11-day full-syllabus revision cycle with `+4 / −1` scoring and streak tracking.
 - **NCERT Highlighted Reader & 76 3D/2D Diagrams**: Embedded Class 11 & 12 chapters with interactive Three.js 3D models and labelled 2D SVGs.
 - **AI Chapter DPP Decks (32 Chapters)**: 7-slide NCERT revision decks per chapter with inline 16:9 viewer and `.PPTX` download.
@@ -42,3 +42,18 @@ Required one-time Dashboard configuration:
 5. Set email OTP length to at least 8 digits in Auth security settings. This affects the project's email OTP configuration.
 
 Do not put Google OAuth client secrets, SMS provider credentials, or Supabase service-role keys in this repository or browser code. The app only uses the public Supabase publishable key.
+
+
+## Engineering validation status
+
+The repository includes a CI workflow for syntax, question-bank structure, unit/regression, and browser smoke checks. The question-bank validator reports source-reference and verification-status gaps separately from hard schema errors. A successful structural check does **not** prove that a question is an authentic NEET PYQ or that its answer key is correct.
+
+The staged upgrade plan is in [docs/advanced-upgrade-research-plan.md](docs/advanced-upgrade-research-plan.md). Planned work includes:
+- explicit question provenance and human answer-key review;
+- adaptive FSRS revision with guest/authenticated data isolation;
+- NCERT-grounded AI retrieval with page-level citations and privacy controls;
+- user-controlled offline PDF downloads with integrity checks;
+- incremental Vite modularization and measured performance budgets;
+- OMR only after a representative labelled validation corpus exists.
+
+Do not describe the platform as fully offline, NCERT-verified AI, or complete OMR/rank prediction until the corresponding acceptance tests pass.
