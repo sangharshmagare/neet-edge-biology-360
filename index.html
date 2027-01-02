@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEET EDGE 2027 | BIOLOGY 360</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#08090f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="./assets/pwa-icon.svg" type="image/svg+xml">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <style>
@@ -5779,5 +5784,10 @@ textarea:focus-visible {
 }
 </style>
 <script type="module" src="frontend/ncert-storage.js?v=20270102-pdf-fallback-v18"></script>
+<script>
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).catch(error => console.warn("NEET EDGE offline setup unavailable:", error)));
+}
+</script>
 </body>
 </html>
