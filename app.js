@@ -697,7 +697,13 @@
       go("learning");
       return;
     }
-    go("mock");
+    // Completing the chapter checklist is not a reason to launch a mock
+    // automatically. Keep the primary study action inside the Learning Hub.
+    learningFilter = "all";
+    learningIndex = 0;
+    const filterRoot = $("learningFilterPills");
+    if (filterRoot) filterRoot.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.lfilter === "all"));
+    go("learning");
   }
 
   function renderHomeDashboard() {
@@ -714,7 +720,7 @@
     setText("homeChapterCompleted", completed);
     setText("homeChapterCompletedInline", completed);
     setText("homeChapterTotalInline", totalChapters);
-    setText("homePracticeCount", getQuestionBank().length.toLocaleString());
+    setText("homePracticeCount", "—");
     setText("homeProgressPercent", `${biologyPct}%`);
     const progressRing = document.querySelector("#dashboard .progress-ring");
     if (progressRing) progressRing.style.background = `conic-gradient(#8b5cf6 0 ${biologyPct}%, #24304f ${biologyPct}% 100%)`;
