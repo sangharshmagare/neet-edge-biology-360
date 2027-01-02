@@ -3861,6 +3861,558 @@ textarea:focus-visible {
   .reference-hero-copy{width:72%!important}
   .reference-hero-actions{gap:13px!important;margin-top:22px!important}
 }
+
+/* ==========================================================
+   NEET EDGE 2027 — TAB INTERFACE REDESIGN / FUTURE DOCTOR UI
+   A visual system for every major tab. Existing IDs, controls,
+   navigation, data and JavaScript behaviour are intentionally
+   preserved. Midnight / violet / clinical cyan visual language.
+   ========================================================== */
+:root {
+  --edge-bg-card: linear-gradient(145deg, rgba(22,25,43,.96), rgba(12,15,28,.98));
+  --edge-stroke: rgba(153,139,216,.19);
+  --edge-stroke-hot: rgba(167,139,250,.42);
+  --edge-text: #f5f4ff;
+  --edge-muted: #9ca7c4;
+  --edge-violet: #9b7aff;
+  --edge-cyan: #5ee4ed;
+}
+.main { isolation:isolate; }
+.page {
+  width:100%;
+  max-width:1480px;
+  margin-inline:auto;
+  padding-bottom:30px;
+}
+.page > .page-title {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0 0 9px !important;
+  color:var(--edge-text) !important;
+  font-size:clamp(25px,3vw,35px) !important;
+  font-weight:850 !important;
+  letter-spacing:-1.1px !important;
+  line-height:1.15 !important;
+}
+.page > .page-title::before {
+  content:"";
+  width:5px;
+  height:29px;
+  flex:0 0 5px;
+  border-radius:99px;
+  background:linear-gradient(180deg,#c4b5fd,#6d4ce8 70%,#43d5e5);
+  box-shadow:0 0 20px rgba(139,92,246,.36);
+}
+.page > .sub {
+  max-width:900px !important;
+  margin:0 0 23px !important;
+  color:var(--edge-muted) !important;
+  font-size:13px !important;
+  line-height:1.75 !important;
+}
+.page > .card,
+.page .grid > .card,
+.page .chart-panel,
+.page .book-card,
+.page .learning-overview-card,
+.page .ppt-card,
+.page .chapter-card,
+.page .reference-hero,
+.page .motivation-card,
+.page .mock-hero-mot-card {
+  position:relative;
+  border:1px solid var(--edge-stroke) !important;
+  border-radius:20px !important;
+  background:var(--edge-bg-card) !important;
+  box-shadow:0 16px 42px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.025) !important;
+}
+.page .card { padding:clamp(15px,2vw,23px); }
+.page .head {
+  align-items:center;
+  gap:12px;
+  padding-bottom:13px;
+  margin-bottom:17px;
+  border-bottom:1px solid rgba(148,163,184,.11);
+}
+.page .head h3,
+.page .card > h3,
+.page .chart-panel h4 {
+  color:#f4f2ff;
+  font-weight:800;
+  letter-spacing:-.25px;
+}
+.page .head small,
+.page .head span:not(.tag) { color:#98a4c1; }
+.page .tag,
+.page .ncert-status-pill {
+  border:1px solid rgba(167,139,250,.25);
+  border-radius:999px;
+  background:rgba(139,92,246,.12);
+  color:#d9ceff;
+  font-weight:750;
+}
+.page .pill {
+  min-height:35px;
+  padding:7px 13px;
+  border:1px solid rgba(148,163,184,.16);
+  border-radius:10px;
+  background:rgba(8,11,23,.7);
+  color:#aab3ca;
+  font-weight:750;
+  transition:all .2s ease;
+}
+.page .pill.active {
+  border-color:rgba(167,139,250,.5);
+  background:linear-gradient(135deg,rgba(139,92,246,.26),rgba(67,56,202,.16));
+  color:#f4efff;
+  box-shadow:0 5px 16px rgba(91,65,190,.15);
+}
+.page input:not([type=checkbox]):not([type=radio]),
+.page select,
+.page textarea {
+  border:1px solid rgba(148,163,184,.2) !important;
+  border-radius:12px !important;
+  background:rgba(7,10,21,.82) !important;
+  color:#f1f4ff !important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.18);
+}
+.page input:focus,
+.page select:focus,
+.page textarea:focus {
+  border-color:rgba(167,139,250,.7) !important;
+  box-shadow:0 0 0 4px rgba(139,92,246,.12) !important;
+}
+.page .btn {
+  border:1px solid rgba(196,181,253,.22);
+  border-radius:12px;
+  background:linear-gradient(135deg,#8b5cf6,#6841d8);
+  box-shadow:0 8px 20px rgba(105,70,218,.2);
+  font-weight:800;
+}
+.page .ghost {
+  border:1px solid rgba(148,163,184,.2);
+  border-radius:12px;
+  background:rgba(255,255,255,.035);
+  color:#d8def0;
+}
+.page .btn:hover { filter:brightness(1.1); box-shadow:0 11px 25px rgba(105,70,218,.28); }
+.page .ghost:hover { border-color:rgba(167,139,250,.42); background:rgba(139,92,246,.09); }
+
+/* Dashboard: medical-campus identity and stronger hierarchy. */
+#dashboard .reference-hero {
+  min-height:320px;
+  padding:clamp(24px,4vw,48px);
+  overflow:hidden;
+  border-color:rgba(167,139,250,.28) !important;
+  background:
+    radial-gradient(ellipse at 82% 25%,rgba(94,75,190,.25),transparent 38%),
+    radial-gradient(ellipse at 8% 100%,rgba(33,145,170,.12),transparent 36%),
+    linear-gradient(118deg,#15182b 0%,#101426 54%,#0c1020 100%) !important;
+}
+#dashboard .reference-hero::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.025) 50%,transparent 65%);
+}
+#dashboard .reference-script {
+  color:#f7f5ff;
+  text-shadow:0 5px 30px rgba(139,92,246,.2);
+  letter-spacing:-1.5px;
+}
+#dashboard .reference-script em { color:#bba7ff; }
+#dashboard .reference-hero-actions { gap:10px; }
+#dashboard .reference-start { min-height:49px; padding-inline:19px; }
+#dashboard .reference-target {
+  border:1px solid rgba(196,181,253,.3);
+  background:rgba(11,13,27,.72);
+  box-shadow:0 12px 35px rgba(0,0,0,.25);
+  backdrop-filter:blur(12px);
+}
+#dashboard .motivation-card {
+  margin-top:17px;
+  padding:clamp(18px,3vw,28px);
+  border-color:rgba(94,228,237,.18) !important;
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(34,211,238,.09),transparent 42%),
+    linear-gradient(145deg,#121b2b,#111323) !important;
+}
+#dashboard .motivation-content h2 { max-width:900px; color:#f5f3ff; line-height:1.45; }
+#dashboard .mot-nav-btn {
+  width:38px;height:38px;border-radius:12px;
+  border:1px solid rgba(167,139,250,.25);
+  background:rgba(139,92,246,.1);color:#e8e0ff;
+}
+#dashboard .grid.stats > .card {
+  min-height:125px;
+  background:linear-gradient(145deg,rgba(23,27,47,.98),rgba(13,16,30,.98)) !important;
+}
+#dashboard .statvalue { color:#f5f1ff; }
+
+/* Learning Hub: overview tiles, chapter browser and DPP library. */
+#learning .learning-overview-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:16px;
+}
+#learning .learning-overview-card {
+  min-height:94px;
+  display:flex;align-items:center;gap:13px;
+  padding:17px;
+  border:1px solid var(--edge-stroke);
+  border-radius:17px;
+  background:linear-gradient(145deg,rgba(23,27,48,.98),rgba(12,15,28,.98));
+}
+#learning .learning-overview-card > span {
+  display:grid;place-items:center;
+  width:43px;height:43px;flex:0 0 43px;
+  border-radius:14px;
+  background:rgba(139,92,246,.15);
+  border:1px solid rgba(167,139,250,.2);
+  font-size:20px;
+}
+#learning .learning-overview-card b { display:block;color:#f5f2ff;font-size:19px; }
+#learning .learning-overview-card small { display:block;color:#9da8c3;margin-top:4px; }
+#learning .learning-chapter-browser { padding:clamp(16px,2.5vw,26px); }
+#learning .learning-browser-head {
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+}
+#learning .learning-kicker {
+  display:inline-block;margin-bottom:7px;
+  color:#9d83ff;font-size:10px;font-weight:850;letter-spacing:1.8px;
+}
+#learning .learning-browser-head h3 { font-size:clamp(18px,2vw,23px); }
+#learning .learning-position {
+  padding:8px 12px;border:1px solid rgba(167,139,250,.25);
+  border-radius:11px;background:rgba(139,92,246,.12);
+  color:#e0d6ff;font-size:12px;font-weight:850;white-space:nowrap;
+}
+#learning .learning-filter-pills { gap:7px; }
+#learning .chapter-library { gap:12px; }
+#learning .chapter-library > * {
+  min-width:0;
+  border:1px solid rgba(148,163,184,.15);
+  border-radius:15px;
+  background:linear-gradient(145deg,rgba(24,28,49,.92),rgba(13,16,29,.98));
+  transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+#learning .chapter-library > *:hover {
+  border-color:rgba(167,139,250,.45);
+  transform:translateY(-2px);
+  box-shadow:0 12px 24px rgba(0,0,0,.2);
+}
+#learning .learning-chapter-nav {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:17px;padding-top:15px;border-top:1px solid rgba(148,163,184,.12);
+}
+#learning #aiPptHubCard { margin-top:18px !important; }
+#learning .ppt-viewer {
+  border:1px solid rgba(167,139,250,.25);
+  border-radius:17px;
+  background:linear-gradient(145deg,#171a2d,#0d1120);
+}
+#learning .ppt-stage {
+  border-radius:13px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+}
+
+/* NCERT library and embedded reading workspace. */
+#ncert .books-grid { gap:16px; }
+#ncert .book-card {
+  align-items:center;
+  min-height:205px;
+  padding:19px;
+  background:linear-gradient(145deg,rgba(22,28,46,.98),rgba(12,16,29,.98)) !important;
+}
+#ncert .book-cover {
+  flex:0 0 112px;
+  min-height:154px;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:13px;
+  box-shadow:8px 12px 22px rgba(0,0,0,.3);
+}
+#ncert .book-info h3 { color:#f5f3ff;font-size:17px; }
+#ncert .book-info p { color:#a5aec6;line-height:1.7; }
+#ncert .ncert-reader-shell { display:flex;flex-direction:column;gap:15px; }
+#ncert .ncert-tabs {
+  display:flex;flex-wrap:wrap;gap:7px;
+  padding:8px;border:1px solid rgba(148,163,184,.12);
+  border-radius:14px;background:rgba(5,8,18,.5);
+}
+#ncert .ncert-tab {
+  min-height:40px;padding:8px 13px;
+  border:1px solid transparent;border-radius:10px;
+  background:transparent;color:#aab4ce;font-weight:750;
+}
+#ncert .ncert-tab.active {
+  border-color:rgba(167,139,250,.35);
+  background:rgba(139,92,246,.16);color:#f4efff;
+}
+#ncert #ncertReaderBody {
+  min-height:220px;
+  padding:clamp(14px,2.4vw,25px);
+  border:1px solid rgba(148,163,184,.12);
+  border-radius:16px;
+  background:rgba(6,9,20,.55);
+}
+#ncert #chapterList { margin-top:17px; }
+
+/* Practice / PYQ: exam workstation layout. */
+#practice .pyq-toolbar {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr)) auto;
+  align-items:end;gap:11px;
+  padding:17px;
+  border-color:rgba(94,228,237,.18) !important;
+  background:linear-gradient(145deg,rgba(17,27,42,.98),rgba(12,15,28,.98)) !important;
+}
+#practice .pyq-toolbar label {
+  display:flex;flex-direction:column;gap:7px;
+  color:#aeb8d0;font-size:11px;font-weight:800;letter-spacing:.4px;
+}
+#practice .pyq-toolbar select { width:100%;min-width:0; }
+#practice .grid.cols { align-items:start;gap:15px; }
+#practice .grid.cols > .card:first-child {
+  min-height:490px;
+  border-color:rgba(167,139,250,.23) !important;
+}
+#practice .question {
+  min-height:105px;
+  margin:16px 0;
+  padding:20px;
+  border:1px solid rgba(167,139,250,.17);
+  border-radius:15px;
+  background:linear-gradient(145deg,rgba(139,92,246,.08),rgba(7,10,22,.4));
+  color:#f4f3ff;
+  font-size:16px;line-height:1.75;
+}
+#practice #pyqOptions { display:grid;gap:10px; }
+#practice .pyq-option {
+  min-height:55px;
+  border:1px solid rgba(148,163,184,.16);
+  border-radius:13px;
+  background:rgba(7,11,23,.68);
+}
+#practice .pyq-option:hover:not(:disabled) {
+  border-color:rgba(167,139,250,.55);
+  background:rgba(139,92,246,.1);
+}
+#practice .palette {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;
+  padding:13px;border:1px solid rgba(148,163,184,.12);
+  border-radius:14px;background:rgba(5,8,18,.5);
+}
+
+/* CBT Mock: serious exam console, less visual clutter. */
+#mock .mock-hero-mot-card {
+  padding:20px 23px;
+  margin-bottom:20px;
+  border-color:rgba(94,228,237,.2) !important;
+  background:
+    radial-gradient(ellipse at 88% 10%,rgba(34,211,238,.09),transparent 36%),
+    linear-gradient(130deg,#151a2c,#101425) !important;
+}
+#mock .mhm-quote { color:#f5f3ff;line-height:1.5; }
+#mock .mock-series-grid { gap:10px; }
+#mock .ms-btn {
+  border:1px solid rgba(148,163,184,.17);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(26,30,52,.96),rgba(12,16,30,.98));
+  transition:all .2s ease;
+}
+#mock .ms-btn:hover { border-color:rgba(167,139,250,.55);transform:translateY(-2px); }
+#mock .cbt-bar {
+  position:sticky;top:10px;z-index:8;
+  border:1px solid rgba(94,228,237,.2);
+  border-radius:15px;
+  background:rgba(12,18,32,.92);
+  box-shadow:0 12px 32px rgba(0,0,0,.22);
+  backdrop-filter:blur(16px);
+}
+#mock .grid.cols { align-items:start;gap:15px; }
+#mock .grid.cols > .card:first-child { min-height:520px; }
+#mock .question {
+  min-height:110px;margin:16px 0;padding:20px;
+  border:1px solid rgba(167,139,250,.18);
+  border-radius:15px;background:rgba(139,92,246,.07);
+  color:#f4f3ff;font-size:16px;line-height:1.75;
+}
+#mock .cbt-actions { display:flex;flex-wrap:wrap;gap:8px; }
+#mock .cbt-actions > button { flex:1 1 135px; }
+#mock .palette {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;
+  padding:13px;border:1px solid rgba(148,163,184,.12);
+  border-radius:14px;background:rgba(5,8,18,.5);
+}
+
+/* Mistake Bank: revision queue as clear action cards. */
+#mistakes .grid.stats { gap:12px; }
+#mistakes .grid.stats > .card {
+  min-height:120px;
+  background:linear-gradient(145deg,rgba(25,27,47,.98),rgba(13,15,28,.98)) !important;
+}
+#mistakes .grid.stats > .card:nth-child(2) .statvalue { color:#fb7185; }
+#mistakes .grid.stats > .card:nth-child(3) .statvalue { color:#fbbf24; }
+#mistakes #mistakeList { display:grid;gap:10px; }
+#mistakes #mistakeList > * {
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:14px;
+  background:rgba(7,11,23,.58);
+}
+
+/* Performance: analytics-first dashboard. */
+#performance .grid.stats > .card {
+  min-height:124px;
+  background:linear-gradient(145deg,rgba(23,27,48,.98),rgba(12,15,28,.98)) !important;
+}
+#performance .grid.stats > .card:nth-child(1) .statvalue { color:#67e8f9; }
+#performance .grid.stats > .card:nth-child(2) .statvalue { color:#c4b5fd; }
+#performance .grid.stats > .card:nth-child(3) .statvalue { color:#86efac; }
+#performance .grid.stats > .card:nth-child(4) .statvalue { color:#fcd34d; }
+#performance .chart,
+#performance .chart-box-tall,
+#performance .chart-box-unit {
+  border:1px solid rgba(148,163,184,.12);
+  border-radius:14px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(139,92,246,.07),transparent 65%),rgba(5,8,18,.38);
+  padding:10px;
+}
+#performance .chart-panel {
+  padding:17px;
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:16px;
+  background:rgba(7,10,22,.58);
+}
+#performance .graphic-grid { gap:13px; }
+
+/* Score Tracker: KPI cards, chart panels and progress hierarchy. */
+#simulator .tracker-kpis {
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:12px !important;
+}
+#simulator .tracker-kpis > .card {
+  min-height:92px;
+  display:flex;flex-direction:column;justify-content:center;
+  border:1px solid rgba(148,163,184,.16) !important;
+  border-radius:16px !important;
+  background:linear-gradient(145deg,rgba(24,28,49,.98),rgba(12,15,29,.98)) !important;
+}
+#simulator .tracker-kpis > .card b { font-size:clamp(19px,2vw,26px) !important; }
+#simulator > .card {
+  border-color:rgba(148,163,184,.15) !important;
+  background:linear-gradient(145deg,rgba(18,22,39,.98),rgba(10,13,25,.98)) !important;
+}
+#simulator canvas { max-width:100%; }
+#simulator #dashboardProgress {
+  padding:15px;border:1px solid rgba(148,163,184,.12);
+  border-radius:14px;background:rgba(5,8,18,.42);
+}
+#simulator #trkAttemptedList > * {
+  border:1px solid rgba(148,163,184,.13);
+  border-radius:13px;
+}
+
+/* Shared polish for dynamic content generated by the app. */
+.page .rowitem,
+.page .chapter-item,
+.page .chapter-card,
+.page .ppt-card,
+.page .book-card,
+.page .analysis-mini,
+.page .ncert-note-block,
+.page .ncert-info-card,
+.page .ncert-pyq-card,
+.page .ncert-ref-card {
+  border-color:rgba(148,163,184,.16);
+  border-radius:14px;
+}
+.page .bar,
+.page .progress-track {
+  overflow:hidden;border-radius:999px;background:rgba(148,163,184,.13);
+}
+.page .bar i,
+.page .progress-track > span {
+  border-radius:inherit;
+  background:linear-gradient(90deg,#6d4ce8,#a78bfa 65%,#5ee4ed);
+  box-shadow:0 0 14px rgba(139,92,246,.25);
+}
+.page .empty-state {
+  padding:25px 18px;
+  border:1px dashed rgba(148,163,184,.2);
+  border-radius:14px;
+  color:#9ca7c4;
+  background:rgba(7,10,22,.35);
+}
+.page .table-wrap,
+.page .chap-analysis-wrap {
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:14px;
+  background:rgba(6,9,20,.45);
+}
+.page table th {
+  background:rgba(139,92,246,.1);
+  color:#dcd4ff;
+}
+.page table td { border-color:rgba(148,163,184,.1); }
+
+/* Tablet and phone layouts: keep every control readable and tappable. */
+@media (max-width:900px) {
+  #practice .pyq-toolbar { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #learning .learning-overview-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #simulator .tracker-kpis { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  #mock .cbt-bar { position:relative;top:auto; }
+}
+@media (max-width:700px) {
+  .page { padding-bottom:18px; }
+  .page > .page-title { font-size:25px !important; }
+  .page > .sub { font-size:12px !important;margin-bottom:16px !important; }
+  .page .card { border-radius:16px !important; }
+  #dashboard .reference-hero { min-height:300px;padding:22px 18px; }
+  #dashboard .reference-script { font-size:clamp(30px,8vw,43px); }
+  #learning .learning-overview-grid { grid-template-columns:1fr;gap:8px; }
+  #learning .learning-overview-card { min-height:72px;padding:12px; }
+  #learning .learning-overview-card > span { width:37px;height:37px;flex-basis:37px; }
+  #learning .learning-browser-head { align-items:flex-start; }
+  #learning .learning-filter-pills { display:flex;overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px; }
+  #learning .learning-filter-pills .pill { flex:0 0 auto; }
+  #learning .learning-chapter-nav { flex-wrap:wrap; }
+  #learning .learning-chapter-nav > span { order:-1;flex:1 0 100%;text-align:center; }
+  #ncert .book-card { align-items:flex-start;gap:13px;padding:13px; }
+  #ncert .book-cover { flex-basis:82px;width:82px;min-width:82px;min-height:120px; }
+  #ncert .book-info h3 { font-size:14px; }
+  #ncert .book-info p { font-size:11px; }
+  #ncert .book-info .item-actions { flex-direction:column;align-items:stretch; }
+  #ncert .ncert-tabs { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #ncert .ncert-tab { min-width:0;white-space:normal; }
+  #practice .pyq-toolbar { grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:13px; }
+  #practice .pyq-toolbar > button { grid-column:1/-1;width:100%; }
+  #practice .grid.cols { grid-template-columns:1fr !important; }
+  #practice .question,#mock .question { padding:15px;font-size:14px; }
+  #practice .palette,#mock .palette { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  #mock .mock-hero-mot-card { padding:16px; }
+  #mock .cbt-actions > button { flex:1 1 calc(50% - 8px); }
+  #mock .grid.cols { grid-template-columns:1fr !important; }
+  #mistakes .grid.stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  #performance .grid.cols { grid-template-columns:1fr !important; }
+  #performance .graphic-grid { grid-template-columns:1fr !important; }
+  #simulator .tracker-kpis { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width:390px) {
+  #practice .pyq-toolbar { grid-template-columns:1fr; }
+  #practice .pyq-toolbar > button { grid-column:auto; }
+  #mistakes .grid.stats { grid-template-columns:1fr 1fr !important; }
+  #simulator .tracker-kpis { gap:8px !important; }
+  #simulator .tracker-kpis > .card { padding:12px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .page .card,.page .chapter-library > *, .page .ms-btn,
+  .page button,.page input,.page select,.page textarea { transition:none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -4797,6 +5349,6 @@ textarea:focus-visible {
 
 </script>
 <script src="frontend/guest-session.js?v=20270102-guest-reset" defer></script>
-<script src="app.js?v=20270102-all-tabs-motion" defer></script>
+<script src="app.js?v=20270102-tab-ui-redesign" defer></script>
 </body>
 </html>
