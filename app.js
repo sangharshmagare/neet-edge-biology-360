@@ -2476,6 +2476,13 @@ function renderLearning() {
     });
   });
 
+  function getMistakeDueAt(m) {
+    const next = Number(m?.nextReviewAt);
+    if (Number.isFinite(next) && next > 0) return next;
+    const saved = Number(m?.savedAt);
+    return Number.isFinite(saved) && saved > 0 ? saved + 86400000 : Date.now();
+  }
+
   function startMistakeReattempt(items, heading) {
     if (!items.length) {
       showToast("No questions are available in this revision group.");
@@ -2500,10 +2507,22 @@ function renderLearning() {
   $("reattemptMistakesBtn").addEventListener("click", () => {
     startMistakeReattempt(savedMistakes, "Mistake Bank Reattempt");
   });
+  const phase4StartBtn = $("phase4StartRevisionBtn");
+  if (phase4StartBtn) phase4StartBtn.addEventListener("click", () => {
+    const now = Date.now();
+    const due = savedMistakes.filter(m => getMistakeDueAt(m) <= now)
+      .sort((x,y) => getMistakeDueAt(x)-getMistakeDueAt(y));
+    startMistakeReattempt(due, "Phase 4 · Smart Due Revision");
+  });
+  const phase4AllBtn = $("phase4ReviewAllBtn");
+  if (phase4AllBtn) phase4AllBtn.addEventListener("click", () => {
+    startMistakeReattempt([...savedMistakes].sort((x,y) => getMistakeDueAt(x)-getMistakeDueAt(y)), "Phase 4 · Complete Mistake Review");
+  });
+
   const reattemptDueBtn = $("reattemptDueMistakesBtn");
   if (reattemptDueBtn) reattemptDueBtn.addEventListener("click", () => {
     const now = Date.now();
-    const due = savedMistakes.filter(m => (Number(m.nextReviewAt) || (Number(m.savedAt) + 86400000)) <= now);
+    const due = savedMistakes.filter(m => getMistakeDueAt(m) <= now);
     startMistakeReattempt(due, "Due Revision Reattempt");
   });
 
@@ -2511,7 +2530,7 @@ function renderLearning() {
     const total = savedMistakes.length;
     const wrong = savedMistakes.filter(m => !m.unanswered).length;
     const blank = savedMistakes.filter(m => m.unanswered).length;
-    const due = savedMistakes.filter(m => (Number(m.nextReviewAt) || Number(m.savedAt) + 86400000) <= Date.now()).length;
+    const due = savedMistakes.filter(m => getMistakeDueAt(m) <= Date.now()).length;
     const upcoming = total - due;
 
     $("mistakeTotal").textContent = String(total);
@@ -2531,8 +2550,8 @@ function renderLearning() {
     const filtered = savedMistakes.filter(m => {
       if (mistakeFilter === "wrong") return !m.unanswered;
       if (mistakeFilter === "blank") return m.unanswered;
-      if (mistakeFilter === "due") return (Number(m.nextReviewAt) || Number(m.savedAt) + 86400000) <= Date.now();
-      if (mistakeFilter === "upcoming") return (Number(m.nextReviewAt) || Number(m.savedAt) + 86400000) > Date.now();
+      if (mistakeFilter === "due") return getMistakeDueAt(m) <= Date.now();
+      if (mistakeFilter === "upcoming") return getMistakeDueAt(m) > Date.now();
       return true;
     });
     if (!filtered.length) {
@@ -2561,7 +2580,7 @@ function renderLearning() {
       const timeTxt = m.timeSec ? ` · Time spent: ${m.timeSec}s` : "";
       ans.textContent = `Your answer: ${m.selected || "Unanswered"} · Correct: ${m.correct}${timeTxt}`;
       const schedule = document.createElement("small");
-      const dueAt = Number(m.nextReviewAt) || Number(m.savedAt) + 86400000;
+      const dueAt = getMistakeDueAt(m);
       const dueNow = dueAt <= Date.now();
       schedule.className = "mistake-review-due";
       schedule.textContent = `Revision: ${dueNow ? "Due now" : "Due " + new Date(dueAt).toLocaleDateString()} · Interval: ${Math.max(1, Number(m.intervalDays) || 1)} day(s) · Reviews: ${Number(m.reviewCount) || 0}`;
@@ -2721,17 +2740,61 @@ function renderLearning() {
       });
     }
 
+    // Phase 4: Smart Revision Planner
+    const nowForRevision = Date.now();
+    const dueForRevision = savedMistakes.filter(m => getMistakeDueAt(m) <= nowForRevision);
+    const upcomingForRevision = savedMistakes.length - dueForRevision.length;
+    if ($("phase4DueCount")) $("phase4DueCount").textContent = String(dueForRevision.length);
+    if ($("phase4UpcomingCount")) $("phase4UpcomingCount").textContent = String(upcomingForRevision);
+    if ($("phase4MasteredCount")) $("phase4MasteredCount").textContent = String(masteredMistakes.length);
+    const phase4Start = $("phase4StartRevisionBtn");
+    const phase4All = $("phase4ReviewAllBtn");
+    if (phase4Start) {
+      phase4Start.disabled = dueForRevision.length === 0;
+      phase4Start.textContent = dueForRevision.length ? `Start due revision (${dueForRevision.length}) →` : "No questions due today";
+    }
+    if (phase4All) phase4All.disabled = savedMistakes.length === 0;
+    const priorityList = $("phase4PriorityList");
+    if (priorityList) {
+      priorityList.replaceChildren();
+      const chapterCounts = {};
+      savedMistakes.forEach(m => {
+        const key = String(m.chapter || "Uncategorised");
+        if (!chapterCounts[key]) chapterCounts[key] = {total:0,due:0};
+        chapterCounts[key].total++;
+        if (getMistakeDueAt(m) <= nowForRevision) chapterCounts[key].due++;
+      });
+      const priorities = Object.entries(chapterCounts)
+        .map(([chapter, counts]) => ({chapter, ...counts}))
+        .sort((x,y) => y.due-x.due || y.total-x.total || x.chapter.localeCompare(y.chapter))
+        .slice(0,5);
+      if (!priorities.length) {
+        priorityList.innerHTML = '<div class="empty-state">No open mistakes. Keep practising to build useful revision data.</div>';
+      } else {
+        priorities.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "metric";
+          const label = document.createElement("span");
+          label.textContent = item.chapter;
+          const value = document.createElement("b");
+          value.textContent = `${item.due} due · ${item.total} total`;
+          row.append(label,value);
+          priorityList.append(row);
+        });
+      }
+    }
+
     // Revision Queue
     const revQ = $("revisionQueue");
     revQ.replaceChildren();
     if (!savedMistakes.length) {
       revQ.innerHTML = '<div class="empty-state">Your revision queue is clear.</div>';
     } else {
-      const dueMistakes = [...savedMistakes].sort((a,b) => (Number(a.nextReviewAt) || Number(a.savedAt) || 0) - (Number(b.nextReviewAt) || Number(b.savedAt) || 0));
+      const dueMistakes = [...savedMistakes].sort((a,b) => getMistakeDueAt(a) - getMistakeDueAt(b));
       dueMistakes.slice(0, 5).forEach(m => {
         const row = document.createElement("div");
         row.className = "task";
-        const due = (Number(m.nextReviewAt) || Number(m.savedAt) + 86400000) <= Date.now();
+        const due = getMistakeDueAt(m) <= Date.now();
         row.innerHTML = `<span class="dot"></span><div class="tasktext"><b>${m.chapter}</b><small>${m.unanswered ? "Reattempt skipped question" : "Review incorrect answer"} · ${due ? "Due now" : "Upcoming"}</small></div><span class="tag ${due ? "red" : "amber"}">${due ? "Due" : "Scheduled"}</span>`;
         revQ.append(row);
       });
