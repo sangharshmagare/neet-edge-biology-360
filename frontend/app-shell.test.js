@@ -1,0 +1,33 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+
+describe("NEET EDGE Phase 1 app shell", () => {
+  it("loads the responsive and guest-session layers before the main app", () => {
+    expect(html).toMatch(/frontend\/responsive\.css\?v=/);
+    expect(html.indexOf("frontend/guest-session.js")).toBeLessThan(html.indexOf("app.js?v="));
+  });
+
+  it("keeps Learning Hub navigation connected to the real page renderer", () => {
+    expect(html).toMatch(/id="learning"/);
+    expect(html).toMatch(/id="dashOpenLearning"/);
+    expect(app).toMatch(/\$\("dashOpenLearning"\)\.addEventListener\("click",\s*\(\)\s*=>\s*go\("learning"\)\)/);
+    expect(app).toMatch(/if\s*\(id\s*===\s*"learning"\)\s*\{[\s\S]{0,300}renderLearning\(\)/);
+  });
+
+  it("does not ship a fake static chapter total", () => {
+    expect(html).not.toMatch(/id="homeChapterTotal">\s*32/);
+    expect(html).not.toMatch(/id="homeChapterTotalInline">\s*32/);
+    expect(app).toMatch(/setText\("homeChapterTotal",\s*totalChapters\)/);
+    expect(app).toMatch(/const totalChapters = CHAPTERS\.length/);
+  });
+
+  it("uses guest memory storage and account-scoped persistence in the app runtime", () => {
+    expect(app).toMatch(/const guestDataStore = new Map\(\)/);
+    expect(app).toMatch(/if\s*\(!currentUsername\)\s*\{\s*guestDataStore\.set\(key, serialized\);\s*return;\s*\}/);
+    expect(app).toMatch(/localStorage\.setItem\(appStorageKey\(key\), serialized\)/);
+    expect(app).toMatch(/_u_\$\{currentUsername\}/);
+  });
+});
