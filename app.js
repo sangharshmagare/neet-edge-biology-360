@@ -2974,7 +2974,7 @@ function renderLearning() {
     renderScoreTracker();
   }
 
-  $("authForm").addEventListener("submit", e => {
+  $("authForm").addEventListener("submit", async e => {
     e.preventDefault();
     const username = $("authUsernameInput").value.trim().toLowerCase();
     const password = $("authPasswordInput").value;
@@ -2989,7 +2989,11 @@ function renderLearning() {
       return;
     }
 
-    const pwHash = simpleHash(username + ":" + password);
+    const passwordSecurity = window.NEET_EDGE_PASSWORD_SECURITY;
+    if (!passwordSecurity) {
+      $("authError").textContent = "Secure password hashing is unavailable. Reload the page over HTTPS and try again.";
+      return;
+    }
 
     if (authMode === "signup") {
       const fullName = $("authNameInput").value.trim();
@@ -3004,6 +3008,13 @@ function renderLearning() {
       }
       if (accountsMap[username]) {
         $("authError").textContent = `@${username} already exists. Switch to Log In.`;
+        return;
+      }
+      let pwHash;
+      try {
+        pwHash = await passwordSecurity.hashPassword(password);
+      } catch (error) {
+        $("authError").textContent = error.message || "Could not secure this password on this device.";
         return;
       }
       accountsMap[username] = {
@@ -3026,7 +3037,23 @@ function renderLearning() {
         $("authError").textContent = `No account found for @${username}. Switch to Sign Up to create one.`;
         return;
       }
-      if (acct.pwHash !== pwHash) {
+      let passwordMatches = false;
+      if (String(acct.pwHash || "").startsWith("PBKDF2-SHA256$")) {
+        passwordMatches = await passwordSecurity.verifyPassword(password, acct.pwHash);
+      } else {
+        // One-time compatibility path for accounts created before PBKDF2 hardening.
+        passwordMatches = acct.pwHash === simpleHash(username + ":" + password);
+        if (passwordMatches) {
+          try {
+            acct.pwHash = await passwordSecurity.hashPassword(password);
+            saveRawStore(AUTH_KEYS.accounts, accountsMap);
+          } catch (error) {
+            $("authError").textContent = error.message || "Could not upgrade this account's password protection.";
+            return;
+          }
+        }
+      }
+      if (!passwordMatches) {
         $("authError").textContent = "Incorrect password. Please try again.";
         return;
       }
