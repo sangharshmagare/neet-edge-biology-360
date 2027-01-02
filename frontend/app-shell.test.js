@@ -122,6 +122,9 @@ describe("NEET EDGE Phase 1 app shell", () => {
     expect(reader).toContain("bucket.createSignedUrl");
     expect(reader).toContain("bucket.download");
     expect(reader).toMatch(/getPublicUrl/);
+    expect(reader.indexOf("bucket.download")).toBeLessThan(reader.indexOf("bucket.createSignedUrl"));
+    expect(reader).toContain("ne-pdf-native-frame");
+    expect(reader).toContain("Advanced reader fallback was used.");
     expect(reader).toMatch(/PDF open failed:/);
   });
 
