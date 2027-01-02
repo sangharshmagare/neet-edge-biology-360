@@ -48,6 +48,7 @@ Phase 4 covers responsive/mobile quality, accessibility, runtime performance, au
 ## Performance review
 
 - The primary `app.js` and `index.html` are unusually large, and NCERT data is embedded in a separate large JS payload. This increases initial parse/compile and memory costs on lower-end Android devices.
+- Static scan found 80 `innerHTML` assignments in `app.js`, including dynamic templates. Several known question/NCERT paths use `escapeHtml`, and no `eval`/`new Function` usage was found, but there is no single centralized safe-rendering boundary. Keep user-entered text and third-party AI output out of raw HTML interpolation; continue a targeted XSS review of each dynamic template.
 - Chart.js and Three.js are loaded from external CDNs. Their availability is not guaranteed offline; the service worker only caches same-origin app-shell resources.
 - Three.js diagram animation loops need lifecycle cleanup when views change. Existing navigation calls `cleanup3DDiagrams()`, but long-session GPU/memory behaviour still requires device profiling.
 - The NCERT PDF reader lazy-renders nearby pages with `IntersectionObserver`, cancels off-screen render tasks, and caps canvas pixel ratio. This is a useful safeguard, but private-bucket policy, CDN availability, PDF.js worker loading, and actual Android PDF rendering still require end-to-end validation.
