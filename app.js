@@ -704,7 +704,7 @@
     const totalChapters = CHAPTERS.length;
     const completed = CHAPTERS.filter(ch => !!chapterProgress[ch.id]).length;
     const biologyPct = totalChapters ? Math.round((completed / totalChapters) * 100) : 0;
-    const questionsAttempted = savedAttempts.reduce((sum, attempt) => sum + Number(attempt.total || 0), 0);
+    const questionsAttempted = savedAttempts.reduce((sum, attempt) => sum + Number(attempt.correct || 0) + Number(attempt.incorrect || 0), 0);
     const correct = savedAttempts.reduce((sum, attempt) => sum + Number(attempt.correct || 0), 0);
     const attempted = savedAttempts.reduce((sum, attempt) => sum + Number(attempt.correct || 0) + Number(attempt.incorrect || 0), 0);
     const accuracy = attempted ? Math.round((correct / attempted) * 100) : null;
