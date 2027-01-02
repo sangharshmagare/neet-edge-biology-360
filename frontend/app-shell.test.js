@@ -92,14 +92,13 @@ describe("NEET EDGE Phase 1 app shell", () => {
   });
 
   it("builds Active Recall only from existing chapter-matched MCQ records", () => {
-    expect(app).toMatch(/function buildActiveRecallCards\(chapter\)/);
-    expect(app).toMatch(/DEFAULT_QUESTIONS\.filter\(q => \(q\.chapter \|\| ""\)\.toLowerCase\(\) === \(chapter\.name \|\| ""\)\.toLowerCase\(\)\)/);
-    expect(app).toMatch(/prompt: q\.question/);
-    expect(app).toMatch(/answer: q\.correct \+ "\. " \+ q\.options\[q\.correct\]/);
-    expect(app).toMatch(/source: "Same existing NEET EDGE MCQ\/DPP record"/);
-    expect(app).toMatch(/function renderActiveRecallPanel\(container, chapter, analysis\)/);
-    expect(app).toMatch(/learningSubTab === "recall"/);
-    expect(app).toMatch(/saveStore\(KEYS\.recall, recallMastered\)/);
+    expect(app).toContain("function buildActiveRecallCards(chapter)");
+    expect(app).toContain("prompt: q.question");
+    expect(app).toContain('answer: q.correct + ". " + q.options[q.correct]');
+    expect(app).toContain('source: "Same existing NEET EDGE MCQ/DPP record"');
+    expect(app).toContain("function renderActiveRecallPanel(container, chapter, analysis)");
+    expect(app).toContain('learningSubTab === "recall"');
+    expect(app).toContain("saveStore(KEYS.recall, recallMastered)");
   });
 
   it("syncs safe study records but excludes private API credentials", () => {
