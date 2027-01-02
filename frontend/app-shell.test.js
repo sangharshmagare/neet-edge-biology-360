@@ -47,6 +47,16 @@ describe("NEET EDGE Phase 1 app shell", () => {
     expect(app).toMatch(/_u_\$\{currentUsername\}/);
   });
 
+  it("keeps explicit guest mode across refresh without restoring a cached Supabase session", () => {
+    expect(html.indexOf("frontend/guest-session.js")).toBeLessThan(html.indexOf("app.js?v="));
+    expect(app).not.toContain("sessionStorage.clear()");
+    expect(app).toContain("if (window.NEET_EDGE_STORAGE?.isGuest?.()) return;");
+    expect(app).toContain('sessionStorage.removeItem("neet_edge_guest_workspace_v1")');
+    expect(app).toContain('url.searchParams.delete("mode")');
+    expect(app).toMatch(/clearGuestModeFlag\(\);\s*currentUsername = cloudUsername/);
+    expect(app).toMatch(/clearGuestModeFlag\(\);\s*currentUsername = username/);
+  });
+
   it("uses Supabase Auth for email signup/login, Google OAuth, and phone OTP", () => {
     expect(html).toMatch(/id="authGoogleBtn"/);
     expect(html).toMatch(/id="authPhoneLoginToggle"/);
