@@ -22,7 +22,7 @@ const PDFS = {
   "Neural Control and Coordination": "18.Neural-Control-and-Coordination.pdf",
   "Chemical Coordination and Integration": "19.Chemical-Coordination-and-Integration.pdf",
   "Sexual Reproduction in Flowering Plants": "1.-SEXUAL-REPRODUCTION-IN-FLOWERING-PLANTS.pdf",
-  "Human Reproduction": "2.HUMAN-REPRODUCTION.pdf",
+  "Human Reproduction": "class-12-biology-ncert-book-chapter-2-human-reproduction-1779570556.pdf",
   "Reproductive Health": "3.REPRODUCTIVE-HEALTH.pdf",
   "Principles of Inheritance and Variation": "4.PRINCIPLES-OF-INHERITANCE-AND-VARIATION.pdf",
   "Molecular Basis of Inheritance": "5.MOLECULAR-BASIS-OF-INHERITANCE.pdf",
