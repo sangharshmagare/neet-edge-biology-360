@@ -160,3 +160,35 @@ if (document.readyState === "loading") {
   });
   observer.observe(document.body, { childList: true, subtree: true });
 }
+
+
+// Keep students inside NEET EDGE: block ordinary links that navigate to another website.
+// Authentication is handled separately by Supabase and returns to this same app URL.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("a[href]");
+  if (!link) return;
+  const href = link.getAttribute("href") || "";
+  if (!href || href.startsWith("#") || href.startsWith("blob:") || href.startsWith("data:")) return;
+  let destination;
+  try { destination = new URL(href, window.location.href); } catch { return; }
+  if (destination.origin === window.location.origin) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const status = document.getElementById("ncertStorageStatus");
+  if (status) {
+    status.textContent = "External navigation is disabled. You can continue studying inside NEET EDGE.";
+  } else {
+    let notice = document.getElementById("neetEdgeNavigationNotice");
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.id = "neetEdgeNavigationNotice";
+      notice.setAttribute("role", "status");
+      notice.style.cssText = "position:fixed;z-index:99999;left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:12px 16px;border:1px solid #514276;border-radius:12px;background:#171329;color:#f4f0ff;box-shadow:0 12px 35px #0009;font:600 12px/1.5 system-ui;text-align:center";
+      document.body.append(notice);
+    }
+    notice.textContent = "External navigation is disabled. Continue studying inside NEET EDGE.";
+    notice.hidden = false;
+    window.clearTimeout(window.__neetEdgeNoticeTimer);
+    window.__neetEdgeNoticeTimer = window.setTimeout(() => { notice.hidden = true; }, 3200);
+  }
+}, true);
