@@ -3050,9 +3050,7 @@ function renderLearning() {
     let legacySnapshot = null;
 
     if (!hasRemoteData && previousUsername && !previousUsername.startsWith("sb_") && accountsMap[previousUsername]) {
-      const shouldImport = options.silent
-        ? false
-        : window.confirm("A saved local account was found (@"+previousUsername+"). Copy its study progress into this cloud account? The old local data will not be deleted.");
+      const shouldImport = window.confirm("A saved local account was found (@"+previousUsername+"). Copy its study progress into this cloud account? The old local data will not be deleted.");
       if (shouldImport) legacySnapshot = readLocalWorkspace(previousUsername);
     }
 
