@@ -162,7 +162,7 @@ function createReader(host, sourceSelect, title){
   ].join("");
   host.append(panel);
   const pick=sourceSelect,grid=panel.querySelector(".ne-pdf-grid"),search=panel.querySelector("input"),status=panel.querySelector(".ne-pdf-status"),wrap=panel.querySelector(".ne-pdf-wrap"),pagesHost=panel.querySelector(".ne-pdf-pages"),reader=panel.querySelector(".ne-pdf-reader");
-  let doc=null,busy=false,activeClass="11",selectedName="",zoom=1,pageNo=1,observer=null,renderGeneration=0,selectionGeneration=0;
+  let doc=null,busy=false,activeClass="11",selectedName="",zoom=1,pageNo=1,observer=null,renderGeneration=0,selectionGeneration=0,activePdfObjectUrl=null;
   const rendered=new Map(),tasks=new Map(),pageShells=new Map(),classButtons=[...panel.querySelectorAll("[data-class]")];
   function chapterInfo(option){const m=(option.textContent||"").match(/^Class\s+(11|12)\s*·\s*Ch\s*(\d+)\s*:\s*(.*)$/i);return m?{cls:m[1],num:m[2],name:m[3].trim()}:null;}
   function setStatus(message,state){status.textContent=message;status.dataset.state=state||"";}
@@ -176,7 +176,11 @@ function createReader(host, sourceSelect, title){
     tasks.forEach(task=>{try{task.cancel();}catch{}});
     tasks.clear();rendered.clear();pageShells.clear();
     const old=doc;doc=null;
-    pagesHost.replaceChildren();wrap.style.display="none";
+    pagesHost.replaceChildren();
+    const nativeFrame=wrap.querySelector(".ne-pdf-native-frame");if(nativeFrame)nativeFrame.remove();
+    const nav=wrap.querySelector(".ne-pdf-nav");if(nav)nav.style.display="";
+    if(activePdfObjectUrl){URL.revokeObjectURL(activePdfObjectUrl);activePdfObjectUrl=null;}
+    wrap.style.display="none";
     if(old){try{old.destroy();}catch{}}
   }
   function renderList(){
@@ -218,32 +222,28 @@ function createReader(host, sourceSelect, title){
     if(!AVAILABLE_PDFS.has(filename))throw Error("This chapter PDF is not uploaded yet.");
     if(!supabase)throw Error("Secure NCERT Storage is not configured. Check the Supabase URL and publishable key.");
     const bucket=supabase.storage.from(NCERT_BUCKET);
-    // Prefer the Supabase SDK download so PDF.js receives bytes directly.
-    // This avoids browser PDF.js range/worker CORS failures on signed Storage URLs.
     let downloadError=null;
+    // Prefer authenticated Storage download to avoid PDF.js range/CORS failures.
     try{
       const {data,error}=await bucket.download(filename);
       if(error)throw error;
       if(!(data instanceof Blob))throw new Error("Storage returned an invalid PDF file.");
       const bytes=new Uint8Array(await data.arrayBuffer());
       if(bytes.length<8)throw new Error("The stored PDF is empty or incomplete.");
-      if(new TextDecoder().decode(bytes.subarray(0,8)).indexOf("%PDF-")!==0)throw new Error("The stored file does not have a valid PDF header.");
+      const header=new TextDecoder().decode(bytes.subarray(0,1024));
+      if(!header.includes("%PDF-"))throw new Error("The stored file does not contain a valid PDF header.");
       return {data:bytes};
     }catch(error){downloadError=error;}
-    // If direct download is denied, try a short-lived signed URL. The reader
-    // still stays inside the app; it never navigates the student away.
-    let signedError=null;
+    // Signed URL is a fallback for browsers where Blob download is blocked.
     try{
       const {data,error}=await bucket.createSignedUrl(filename,3600);
-      if(!error&&data?.signedUrl)return {url:data.signedUrl};
-      signedError=error||new Error("Storage did not return a signed URL.");
-    }catch(error){signedError=error;}
-    // Public-bucket fallback for deployments configured with public read access.
-    try{
-      const {data}=bucket.getPublicUrl(filename);
-      if(data?.publicUrl)return {url:data.publicUrl};
-    }catch(publicUrlError){}
-    throw new Error("Could not read this NCERT PDF from Supabase Storage. Check that the file exists and that the ncert-pdfs bucket permits student read access. Direct download: "+(downloadError?.message||"failed")+"; signed URL: "+(signedError?.message||"unavailable"));
+      if(error)throw error;
+      if(data?.signedUrl)return {url:data.signedUrl};
+      throw new Error("Storage did not return a signed URL.");
+    }catch(signedError){
+      try{const {data}=bucket.getPublicUrl(filename);if(data?.publicUrl)return {url:data.publicUrl};}catch(publicUrlError){}
+      throw new Error("Could not load this NCERT PDF from Supabase Storage. Confirm that the file exists in the ncert-pdfs bucket and student read access is allowed. Download: "+(downloadError?.message||"failed")+"; signed URL: "+(signedError?.message||"failed"));
+    }
   }
   function updatePageControls(){
     panel.querySelector("[data-page-input]").value=String(pageNo);
@@ -388,11 +388,24 @@ function createReader(host, sourceSelect, title){
     pagesHost.replaceChildren();
     setStatus("Connecting to secure NCERT storage…");
     try{
-      const [source,pdfjs]=await Promise.all([getPdfSource(),loadPdfJs()]);
+      const source=await getPdfSource();
       if(openingGeneration!==selectionGeneration||openingName!==selectedName)return;
       if(source.url&&!/^https:\/\//i.test(source.url))throw Error("Supabase did not return a valid secure PDF URL.");
       stopDocument();
       enterFullscreen();wrap.style.display="block";
+      let pdfjs=null;
+      try{pdfjs=await loadPdfJs();}catch(libraryError){
+        const pdfBlob=source.data?new Blob([source.data],{type:"application/pdf"}):null;
+        const frameUrl=source.url||(pdfBlob?(activePdfObjectUrl=URL.createObjectURL(pdfBlob)):null);
+        if(!frameUrl)throw libraryError;
+        const frame=document.createElement("iframe");frame.className="ne-pdf-native-frame";
+        frame.title="NCERT PDF: "+openingName;frame.src=frameUrl;
+        frame.style.cssText="display:block;width:100%;height:calc(100dvh - 220px);min-height:420px;border:0;border-radius:9px;background:#fff";
+        pagesHost.replaceChildren(frame);
+        const nav=wrap.querySelector(".ne-pdf-nav");if(nav)nav.style.display="none";
+        setStatus("PDF opened in the device built-in reader. PDF.js was unavailable.","success");
+        return;
+      }
       const loadedDoc=await loadPdfDocument(source,pdfjs);
       if(openingGeneration!==selectionGeneration||openingName!==selectedName){try{await loadedDoc.destroy();}catch{}return;}
       doc=loadedDoc;
