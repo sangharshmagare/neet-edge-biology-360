@@ -197,8 +197,6 @@ function createReader(host, sourceSelect, title){
     panel.querySelector("[data-page-input]").value=String(pageNo);
     panel.querySelector("[data-page-input]").max=String(doc?.numPages||1);
     panel.querySelector("[data-page-total]").textContent=String(doc?.numPages||0);
-    panel.querySelector("[data-prev]").disabled=!doc||pageNo<=1;
-    panel.querySelector("[data-next]").disabled=!doc||pageNo>=doc.numPages;
   }
   async function renderPage(number){
     if(!doc||!observer)return;
@@ -282,7 +280,6 @@ function createReader(host, sourceSelect, title){
   panel.querySelector("[data-page-input]").addEventListener("change",event=>{if(!doc)return;goToPage(Number(event.target.value)||1);});
 
   panel.querySelector("[data-download]").addEventListener("click",async()=>{try{const response=await fetch(await getUrl());if(!response.ok)throw Error("Download HTTP "+response.status);const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=selectedName.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);setStatus("Download started.","success");}catch(e){setStatus("Download failed: "+e.message,"error");}});
-  panel.querySelector("[data-close]").addEventListener("click",()=>{stopDocument();reader.classList.remove("is-open");setStatus("Reader closed.");});
   classButtons.forEach(button=>button.addEventListener("click",()=>{activeClass=button.dataset.class;classButtons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));selectedName="";zoom=1;stopDocument();reader.classList.remove("is-open");renderList();}));
   search.addEventListener("input",renderList);
   let pinchStart=0,pinchZoom=1,touchX=0,touchY=0;
