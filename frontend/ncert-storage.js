@@ -123,7 +123,27 @@ document.head.append(style);
 
 let pdfjsPromise;
 function loadPdfJs(){
-  if(!pdfjsPromise) pdfjsPromise=import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs").then(pdfjs=>{pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";return pdfjs;}).catch(error=>{pdfjsPromise=null;throw new Error("PDF reader library could not load. Check internet/CDN access. "+error.message);});
+  if(!pdfjsPromise) pdfjsPromise=(async()=>{
+    const builds=[
+      {entry:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs",worker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs"},
+      {entry:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs",worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"},
+      {entry:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",worker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"}
+    ];
+    const failures=[];
+    for(const build of builds){
+      try{
+        let pdfjs;
+        if(build.entry.endsWith(".js")){
+          const mod=await import("https://esm.sh/pdfjs-dist@3.11.174/build/pdf.js");
+          pdfjs=mod.default||mod;
+        }else pdfjs=await import(build.entry);
+        if(!pdfjs?.getDocument)throw new Error("PDF.js loaded without getDocument().");
+        pdfjs.GlobalWorkerOptions.workerSrc=build.worker;
+        return pdfjs;
+      }catch(error){failures.push(error?.message||String(error));}
+    }
+    throw new Error("PDF reader library could not load from the available CDNs. "+failures.join(" | "));
+  })().catch(error=>{pdfjsPromise=null;throw error;});
   return pdfjsPromise;
 }
 function cleanChapter(label){return (label||"").replace(/^\s*✓\s*/,"").replace(/^Class\s+\d+\s*·\s*Ch\s*\d+\s*:\s*/i,"").trim();}
@@ -215,7 +235,13 @@ function createReader(host, sourceSelect, title){
       if(new TextDecoder().decode(bytes.subarray(0,8)).indexOf("%PDF-")!==0)throw new Error("The stored file does not have a valid PDF header.");
       return {data:bytes};
     }catch(downloadError){
-      throw new Error("Could not read this NCERT PDF from Supabase Storage. Signed URL: "+(signedError?.message||"unavailable")+"; direct download: "+(downloadError?.message||"failed"));
+      // Public-bucket fallback: supports deployments where the textbook bucket
+      // is public but signed URL creation is disabled by the current RLS policy.
+      try{
+        const {data}=bucket.getPublicUrl(filename);
+        if(data?.publicUrl)return {url:data.publicUrl};
+      }catch(publicUrlError){}
+      throw new Error("Could not read this NCERT PDF from Supabase Storage. Check that the file exists and that the ncert-pdfs bucket permits student read access. Signed URL: "+(signedError?.message||"unavailable")+"; direct download: "+(downloadError?.message||"failed"));
     }
   }
   function updatePageControls(){
@@ -333,7 +359,7 @@ function createReader(host, sourceSelect, title){
       setStatus("Stream reader failed. Switching to direct PDF loading…");
     }
     const response=await fetch(url,{method:"GET",cache:"no-store",credentials:"omit"});
-    if(!response.ok)throw Error("PDF download returned HTTP "+response.status+" after stream error: "+(streamingError?.message||"unknown"));
+    if(!response.ok)throw Error("PDF download returned HTTP "+response.status+" after stream error: "+(streamingError?.message||"unknown")+". Verify the Supabase Storage object and read policy.");
     const type=(response.headers.get("content-type")||"").toLowerCase();
     if(type&&!type.includes("pdf")&&!type.includes("octet-stream"))throw Error("Storage returned "+type+" instead of a PDF.");
     const buffer=await response.arrayBuffer();
