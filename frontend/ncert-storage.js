@@ -334,7 +334,7 @@ function createReader(host, sourceSelect, title){
   async function loadPdfDocument(source,pdfjs){
     if(source?.data){
       setStatus("PDF downloaded from secure storage · preparing pages…");
-      try{return await pdfjs.getDocument({data:source.data,isEvalSupported:false}).promise;}
+      try{return await pdfjs.getDocument({data:source.data,isEvalSupported:false,disableFontFace:false,stopAtErrors:false}).promise;}
       catch(error){throw new Error("PDF.js could not parse the stored file: "+(error?.message||"unknown error"));}
     }
     const url=source?.url;
