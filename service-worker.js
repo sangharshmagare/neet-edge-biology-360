@@ -10,7 +10,7 @@ const APP_SHELL = [
   "./frontend/guest-session.js",
   "./frontend/password-security.js",
   "./frontend/responsive.css",
-  "./frontend/ncert-storage.js?v=20270102-pdf-reader-v21",
+  "./frontend/ncert-storage.js?v=20270102-pdf-reader-v22",
   "./frontend/cloud-workspace.js",
   "./frontend/supabase-client.js",
   "./manifest.json",
