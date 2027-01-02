@@ -6,7 +6,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "node --check ../app.js && node --check password-security.js && node --check guest-session.js && node --check ncert-storage.js && node --check cloud-workspace.js && node --check supabase-client.js",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "validate:question-bank": "node scripts/validate-question-bank.mjs"
   },
   "devDependencies": {
     "vitest": "^2.1.8",
