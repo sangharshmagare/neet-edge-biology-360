@@ -2869,22 +2869,31 @@ function renderLearning() {
   function setAuthMode(mode) {
     authMode = mode;
     const isSignup = mode === "signup";
+    const isRecovery = mode === "recovery";
+    $("authTabs").hidden = isRecovery;
     $("authTabs").querySelectorAll(".auth-tab").forEach(b => b.classList.toggle("active", b.dataset.amode === mode));
     $("authNameWrap").hidden = !isSignup;
     $("authPhoneWrap").hidden = !isSignup;
-    $("authConfirmWrap").hidden = !isSignup;
+    $("authConfirmWrap").hidden = !(isSignup || isRecovery);
     $("authNameInput").required = isSignup;
     $("authPhoneInput").required = isSignup;
-    $("authConfirmInput").required = isSignup;
+    $("authConfirmInput").required = isSignup || isRecovery;
     $("authUsernameInput").type = "text";
+    $("authUsernameInput").required = !isRecovery;
     $("authUsernameInput").setAttribute("autocomplete", "email");
     $("authUsernameInput").placeholder = isSignup ? "you@example.com" : "Email address (or old local username)";
-    $("authUsernameHint").textContent = isSignup
-      ? "New accounts use Supabase email authentication and cloud-saved progress."
-      : "Use your email for cloud login. Existing local accounts can still use their old username.";
-    $("authSubmitBtn").textContent = isSignup ? "Create Cloud Account" : "Login";
-    $("authPasswordInput").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
-    $("authPasswordInput").placeholder = "At least 8 characters";
+    $("authUsernameHint").textContent = isRecovery
+      ? "Enter and confirm your new password."
+      : isSignup
+        ? "New accounts use Supabase email authentication and cloud-saved progress."
+        : "Use your email for cloud login. Existing local accounts can still use their old username.";
+    $("authSubmitBtn").textContent = isRecovery ? "Update Password" : isSignup ? "Create Cloud Account" : "Login";
+    $("authPasswordInput").setAttribute("autocomplete", isSignup || isRecovery ? "new-password" : "current-password");
+    $("authPasswordInput").placeholder = isRecovery ? "New password (at least 8 characters)" : "At least 8 characters";
+    $("authConfirmWrap").querySelector("label").textContent = isRecovery ? "Confirm New Password" : "Confirm Password";
+    $("authGoogleBtn").hidden = isRecovery;
+    $("authForgotBtn").hidden = isSignup || isRecovery;
+    $("authPhoneLoginToggle").hidden = isSignup || isRecovery;
     $("authError").textContent = "";
     $("authPhoneLoginWrap").hidden = true;
     $("authPhoneLoginToggle").textContent = "Sign in with mobile OTP";
@@ -3113,6 +3122,26 @@ function renderLearning() {
     const email = identity.toLowerCase();
     $("authError").textContent = "";
 
+    if (authMode === "recovery") {
+      try {
+        if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
+        if (password !== $("authConfirmInput").value) throw new Error("Passwords do not match.");
+        const client = await import("./frontend/supabase-client.js");
+        if (!client.supabase) throw new Error("Supabase is not configured.");
+        const { error } = await client.supabase.auth.updateUser({ password });
+        if (error) throw error;
+        $("authPasswordInput").value = "";
+        $("authConfirmInput").value = "";
+        setAuthMode("login");
+        $("authError").textContent = "Password updated. Log in with your new password.";
+        $("authError").style.color = "var(--green)";
+      } catch (error) {
+        $("authError").textContent = error.message || "Could not update the password.";
+        $("authError").style.color = "var(--red)";
+      }
+      return;
+    }
+
     const cloudMode = authMode === "signup" || email.includes("@");
     if (authMode === "signup" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       $("authError").textContent = "Enter a valid email address.";
@@ -3203,6 +3232,31 @@ function renderLearning() {
     } finally {
       $("authSubmitBtn").disabled = false;
       $("authSubmitBtn").textContent = authMode === "signup" ? "Create Cloud Account" : "Login";
+    }
+  });
+
+  $("authForgotBtn").addEventListener("click", async () => {
+    const email = $("authUsernameInput").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      $("authError").textContent = "Enter your account email first.";
+      $("authError").style.color = "var(--red)";
+      return;
+    }
+    try {
+      $("authForgotBtn").disabled = true;
+      const client = await import("./frontend/supabase-client.js");
+      if (!client.supabase) throw new Error("Supabase is not configured.");
+      const { error } = await client.supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) throw error;
+      $("authError").textContent = "Password reset email requested. Check Inbox and Spam. Wait before requesting another link.";
+      $("authError").style.color = "var(--green)";
+    } catch (error) {
+      $("authError").textContent = error.message || "Could not send a password reset email.";
+      $("authError").style.color = "var(--red)";
+    } finally {
+      $("authForgotBtn").disabled = false;
     }
   });
 
@@ -13500,6 +13554,10 @@ function renderLearning() {
 
     // Restore a Supabase session after the core app handlers have been registered.
     // Existing legacy local data is preserved and only imported after explicit consent.
+    if (window.location.hash.includes("type=recovery")) {
+      setAuthMode("recovery");
+      $("authBackdrop").classList.add("open");
+    }
     restoreSupabaseSession().catch(error => console.error("Cloud session initialization failed:", error));
 
     })();
