@@ -122,6 +122,7 @@
   }
   function saveStore(key, value) {
     try { appStorageSetItem(key, JSON.stringify(value)); } catch {}
+    scheduleCloudWorkspaceSave();
   }
 
   let chapterProgress = {};
@@ -2870,38 +2871,33 @@ function renderLearning() {
     const isSignup = mode === "signup";
     $("authTabs").querySelectorAll(".auth-tab").forEach(b => b.classList.toggle("active", b.dataset.amode === mode));
     $("authNameWrap").hidden = !isSignup;
+    $("authPhoneWrap").hidden = !isSignup;
     $("authConfirmWrap").hidden = !isSignup;
     $("authNameInput").required = isSignup;
+    $("authPhoneInput").required = isSignup;
     $("authConfirmInput").required = isSignup;
-    $("authSubmitBtn").textContent = isSignup ? "Sign Up" : "Log In";
+    $("authUsernameInput").type = "text";
+    $("authUsernameInput").setAttribute("autocomplete", "email");
+    $("authUsernameInput").placeholder = isSignup ? "you@example.com" : "Email address (or old local username)";
+    $("authUsernameHint").textContent = isSignup
+      ? "New accounts use Supabase email authentication and cloud-saved progress."
+      : "Use your email for cloud login. Existing local accounts can still use their old username.";
+    $("authSubmitBtn").textContent = isSignup ? "Create Cloud Account" : "Login";
     $("authPasswordInput").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+    $("authPasswordInput").placeholder = "At least 8 characters";
     $("authError").textContent = "";
-    updateUsernameHint();
+    $("authPhoneLoginWrap").hidden = true;
+    $("authPhoneLoginToggle").textContent = "Sign in with mobile OTP";
+    $("authOtpCodeWrap").hidden = true;
+    $("authVerifyOtpBtn").hidden = true;
   }
 
   function updateUsernameHint() {
-    const u = $("authUsernameInput").value.trim().toLowerCase();
-    const hint = $("authUsernameHint");
-    if (!u) {
-      hint.style.color = "var(--muted)";
-      hint.textContent = "Letters, numbers, periods (.) and underscores (_) only.";
-      return;
-    }
-    if (authMode === "signup") {
-      if (u.length < 3) {
-        hint.style.color = "var(--amber)";
-        hint.textContent = "Username must be at least 3 characters.";
-      } else if (accountsMap[u]) {
-        hint.style.color = "var(--red)";
-        hint.textContent = `@${u} is already taken. Try another or switch to Log In.`;
-      } else {
-        hint.style.color = "var(--green)";
-        hint.textContent = `@${u} is available!`;
-      }
-    } else {
-      hint.style.color = "var(--muted)";
-      hint.textContent = `Logging in as @${u}`;
-    }
+    const value = $("authUsernameInput").value.trim();
+    $("authUsernameHint").textContent = authMode === "signup"
+      ? "Use a valid email address. Your study progress will sync to your account."
+      : value.includes("@") ? "Cloud login: your saved progress follows your Supabase account."
+      : "Legacy local login: enter your previous username.";
   }
 
   function openAuthModal() {
@@ -2974,94 +2970,297 @@ function renderLearning() {
     renderScoreTracker();
   }
 
+  let cloudModulePromise = null;
+  let cloudUserId = null;
+  let cloudSyncTimer = null;
+  let cloudSyncInFlight = Promise.resolve();
+
+  function getCloudModule() {
+    if (!cloudModulePromise) cloudModulePromise = import("./frontend/cloud-workspace.js");
+    return cloudModulePromise;
+  }
+
+  function readLocalWorkspace(username) {
+    const snapshot = {};
+    if (!username) return snapshot;
+    Object.values(KEYS).forEach(key => {
+      try {
+        const raw = localStorage.getItem(`${key}_u_${username}`);
+        if (raw !== null) snapshot[key] = JSON.parse(raw);
+      } catch {}
+    });
+    return snapshot;
+  }
+
+  function writeLocalWorkspace(username, snapshot) {
+    if (!username || !snapshot || typeof snapshot !== "object") return;
+    Object.entries(snapshot).forEach(([key, value]) => {
+      if (!Object.values(KEYS).includes(key)) return;
+      try { localStorage.setItem(`${key}_u_${username}`, JSON.stringify(value)); } catch {}
+    });
+  }
+
+  async function pushCloudWorkspace() {
+    if (!cloudUserId || !currentUsername) return;
+    const cloud = await getCloudModule();
+    const snapshot = readLocalWorkspace(currentUsername);
+    cloudSyncInFlight = cloudSyncInFlight.then(() => cloud.saveStudentWorkspace(cloudUserId, snapshot));
+    await cloudSyncInFlight;
+  }
+
+  function scheduleCloudWorkspaceSave() {
+    if (!cloudUserId || !currentUsername || !currentUsername.startsWith("sb_")) return;
+    if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => {
+      pushCloudWorkspace().catch(error => {
+        console.error("Cloud workspace sync failed:", error);
+        showToast("Cloud save failed. Your changes remain on this device; check your connection.");
+      });
+    }, 900);
+  }
+
+  async function activateSupabaseStudent(user, profile, options = {}) {
+    if (!user?.id) throw new Error("Supabase did not return a valid student account.");
+    const previousUsername = currentUsername;
+    const cloudUsername = "sb_" + user.id;
+    const cloud = await getCloudModule();
+    const remote = await cloud.loadStudentWorkspace(user.id);
+    const hasRemoteData = Boolean(remote?.workspace && Object.keys(remote.workspace).length);
+    let legacySnapshot = null;
+
+    if (!hasRemoteData && previousUsername && !previousUsername.startsWith("sb_") && accountsMap[previousUsername]) {
+      const shouldImport = options.silent
+        ? false
+        : window.confirm("A saved local account was found (@"+previousUsername+"). Copy its study progress into this cloud account? The old local data will not be deleted.");
+      if (shouldImport) legacySnapshot = readLocalWorkspace(previousUsername);
+    }
+
+    currentUsername = cloudUsername;
+    cloudUserId = user.id;
+    if (hasRemoteData) {
+      writeLocalWorkspace(cloudUsername, remote.workspace);
+    } else if (legacySnapshot && Object.keys(legacySnapshot).length) {
+      writeLocalWorkspace(cloudUsername, legacySnapshot);
+    }
+
+    const displayName = profile?.full_name || user.user_metadata?.full_name || user.user_metadata?.name || (user.email || "NEET Student").split("@")[0];
+    const studentId = profile?.student_id || null;
+    accountsMap[cloudUsername] = {
+      username: studentId || (user.email || "student").split("@")[0],
+      name: displayName,
+      email: user.email || "",
+      phone: profile?.phone || user.phone || user.user_metadata?.phone || "",
+      studentId,
+      targetYear: "NEET UG 2027",
+      cloud: true
+    };
+    saveRawStore(AUTH_KEYS.accounts, accountsMap);
+    saveRawStore(AUTH_KEYS.currentUser, currentUsername);
+    hydrateUserData();
+    reloadAllAccountViews();
+
+    if (!hasRemoteData) await pushCloudWorkspace();
+    showToast(studentId ? "Cloud account ready · Student ID "+studentId : "Cloud account ready. Study data sync is on.");
+    return accountsMap[cloudUsername];
+  }
+
+  async function restoreSupabaseSession() {
+    try {
+      const client = await import("./frontend/supabase-client.js");
+      if (!client.supabase) return;
+      const { data, error } = await client.supabase.auth.getSession();
+      if (error) throw error;
+      const user = data?.session?.user;
+      if (user) {
+        const cloud = await getCloudModule();
+        const profile = await cloud.ensureStudentProfile(user);
+        await activateSupabaseStudent(user, profile, { silent: true });
+      } else if (currentUsername && currentUsername.startsWith("sb_")) {
+        currentUsername = null;
+        cloudUserId = null;
+        saveRawStore(AUTH_KEYS.currentUser, null);
+        guestDataStore.clear();
+        reloadAllAccountViews();
+      }
+    } catch (error) {
+      console.error("Supabase session restore failed:", error);
+      if (currentUsername && currentUsername.startsWith("sb_")) {
+        currentUsername = null;
+        cloudUserId = null;
+        saveRawStore(AUTH_KEYS.currentUser, null);
+        reloadAllAccountViews();
+      }
+      showToast("Could not restore cloud session. Please log in again.");
+    }
+  }
+
   $("authForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const username = $("authUsernameInput").value.trim().toLowerCase();
+    const identity = $("authUsernameInput").value.trim();
     const password = $("authPasswordInput").value;
+    const email = identity.toLowerCase();
     $("authError").textContent = "";
 
-    if (!/^[a-z0-9._]{3,20}$/.test(username)) {
-      $("authError").textContent = "Username must be 3–20 characters (letters, numbers, . or _).";
+    const cloudMode = authMode === "signup" || email.includes("@");
+    if (authMode === "signup" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      $("authError").textContent = "Enter a valid email address.";
       return;
     }
-    if (password.length < 6) {
-      $("authError").textContent = "Password must be at least 6 characters.";
+    if (cloudMode && password.length < 8) {
+      $("authError").textContent = "Use a password with at least 8 characters.";
+      return;
+    }
+    if (!cloudMode && !/^[a-z0-9._]{3,20}$/i.test(identity)) {
+      $("authError").textContent = "Enter your email address or your previous local username.";
       return;
     }
 
-    const passwordSecurity = window.NEET_EDGE_PASSWORD_SECURITY;
-    if (!passwordSecurity) {
-      $("authError").textContent = "Secure password hashing is unavailable. Reload the page over HTTPS and try again.";
-      return;
-    }
-
-    if (authMode === "signup") {
-      const fullName = $("authNameInput").value.trim();
-      const confirmPw = $("authConfirmInput").value;
-      if (fullName.length < 2) {
-        $("authError").textContent = "Please enter your full name (at least 2 characters).";
-        return;
-      }
-      if (password !== confirmPw) {
-        $("authError").textContent = "Passwords do not match. Please re-enter Confirm Password.";
-        return;
-      }
-      if (accountsMap[username]) {
-        $("authError").textContent = `@${username} already exists. Switch to Log In.`;
-        return;
-      }
-      let pwHash;
-      try {
-        pwHash = await passwordSecurity.hashPassword(password);
-      } catch (error) {
-        $("authError").textContent = error.message || "Could not secure this password on this device.";
-        return;
-      }
-      accountsMap[username] = {
-        username,
-        name: fullName,
-        pwHash,
-        targetYear: "NEET UG 2027",
-        createdAt: new Date().toISOString()
-      };
-      saveRawStore(AUTH_KEYS.accounts, accountsMap);
-      guestDataStore.clear();
-      currentUsername = username;
-      saveRawStore(AUTH_KEYS.currentUser, currentUsername);
-      closeAuthModal();
-      reloadAllAccountViews();
-      showToast(`Account @${username} created! Welcome, ${fullName}.`);
-    } else {
-      const acct = accountsMap[username];
-      if (!acct) {
-        $("authError").textContent = `No account found for @${username}. Switch to Sign Up to create one.`;
-        return;
-      }
-      let passwordMatches = false;
-      if (String(acct.pwHash || "").startsWith("PBKDF2-SHA256$")) {
-        passwordMatches = await passwordSecurity.verifyPassword(password, acct.pwHash);
-      } else {
-        // One-time compatibility path for accounts created before PBKDF2 hardening.
-        passwordMatches = acct.pwHash === simpleHash(username + ":" + password);
-        if (passwordMatches) {
-          try {
-            acct.pwHash = await passwordSecurity.hashPassword(password);
-            saveRawStore(AUTH_KEYS.accounts, accountsMap);
-          } catch (error) {
-            $("authError").textContent = error.message || "Could not upgrade this account's password protection.";
+    $("authSubmitBtn").disabled = true;
+    $("authSubmitBtn").textContent = "Please wait…";
+    try {
+      if (cloudMode) {
+        const client = await import("./frontend/supabase-client.js");
+        if (!client.supabase) throw new Error("Supabase is not configured. Check frontend/config.js.");
+        if (authMode === "signup") {
+          const fullName = $("authNameInput").value.trim();
+          const phoneRaw = $("authPhoneInput").value.trim();
+          const digits = phoneRaw.replace(/\D/g, "");
+          const phoneDigits = digits.startsWith("91") && digits.length === 12 ? digits.slice(2) : digits;
+          if (fullName.length < 2) throw new Error("Enter your full name.");
+          if (!/^[6-9]\d{9}$/.test(phoneDigits)) throw new Error("Enter a valid 10-digit Indian mobile number.");
+          if (password !== $("authConfirmInput").value) throw new Error("Passwords do not match.");
+          const { data, error } = await client.supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { full_name: fullName, phone: "+91" + phoneDigits },
+              emailRedirectTo: window.location.origin + window.location.pathname
+            }
+          });
+          if (error) throw error;
+          if (!data.session || !data.user) {
+            $("authError").textContent = "Account created. Verify your email using the link sent to your inbox, then log in.";
+            $("authError").style.color = "var(--green)";
+            $("authPasswordInput").value = "";
             return;
           }
+          const cloud = await getCloudModule();
+          const profile = await cloud.ensureStudentProfile(data.user, { fullName, phone: "+91" + phoneDigits });
+          await activateSupabaseStudent(data.user, profile);
+        } else {
+          const { data, error } = await client.supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          const cloud = await getCloudModule();
+          const profile = await cloud.ensureStudentProfile(data.user);
+          await activateSupabaseStudent(data.user, profile);
         }
+      } else {
+        // Compatibility path for pre-cloud local accounts. Their data is preserved
+        // and can be copied into the cloud account after a successful cloud login.
+        const username = identity.toLowerCase();
+        const acct = accountsMap[username];
+        if (!acct) throw new Error("No legacy local account found. Use your email to create or access a cloud account.");
+        const passwordSecurity = window.NEET_EDGE_PASSWORD_SECURITY;
+        if (!passwordSecurity) throw new Error("Secure password verification is unavailable. Reload over HTTPS.");
+        let matches = false;
+        if (String(acct.pwHash || "").startsWith("PBKDF2-SHA256$")) {
+          matches = await passwordSecurity.verifyPassword(password, acct.pwHash);
+        } else {
+          matches = acct.pwHash === simpleHash(username + ":" + password);
+          if (matches) {
+            acct.pwHash = await passwordSecurity.hashPassword(password);
+            saveRawStore(AUTH_KEYS.accounts, accountsMap);
+          }
+        }
+        if (!matches) throw new Error("Incorrect password. Please try again.");
+        currentUsername = username;
+        cloudUserId = null;
+        saveRawStore(AUTH_KEYS.currentUser, currentUsername);
+        closeAuthModal();
+        reloadAllAccountViews();
+        showToast("Legacy local account opened. Sign in with email to enable cloud backup.");
       }
-      if (!passwordMatches) {
-        $("authError").textContent = "Incorrect password. Please try again.";
-        return;
+      if (cloudMode) {
+        $("authError").textContent = "";
+        $("authError").style.color = "";
+        closeAuthModal();
       }
-      currentUsername = username;
-      saveRawStore(AUTH_KEYS.currentUser, currentUsername);
+    } catch (error) {
+      $("authError").textContent = error.message || "Authentication failed. Please try again.";
+      $("authError").style.color = "var(--red)";
+    } finally {
+      $("authSubmitBtn").disabled = false;
+      $("authSubmitBtn").textContent = authMode === "signup" ? "Create Cloud Account" : "Login";
+    }
+  });
+
+  $("authGoogleBtn").addEventListener("click", async () => {
+    try {
+      $("authGoogleBtn").disabled = true;
+      const cloud = await getCloudModule();
+      await cloud.signInWithGoogle(window.location.origin + window.location.pathname);
+    } catch (error) {
+      $("authError").textContent = error.message || "Google sign-in could not start.";
+      $("authError").style.color = "var(--red)";
+      $("authGoogleBtn").disabled = false;
+    }
+  });
+
+  $("authPhoneLoginToggle").addEventListener("click", () => {
+    const wrap = $("authPhoneLoginWrap");
+    wrap.hidden = !wrap.hidden;
+    $("authPhoneLoginToggle").textContent = wrap.hidden ? "Sign in with mobile OTP" : "Hide mobile OTP login";
+  });
+
+  $("authSendOtpBtn").addEventListener("click", async () => {
+    const raw = $("authOtpPhoneInput").value.trim();
+    const digits = raw.replace(/\D/g, "");
+    const phoneDigits = digits.startsWith("91") && digits.length === 12 ? digits.slice(2) : digits;
+    if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
+      $("authError").textContent = "Enter a valid 10-digit Indian mobile number.";
+      return;
+    }
+    try {
+      const client = await import("./frontend/supabase-client.js");
+      if (!client.supabase) throw new Error("Supabase is not configured.");
+      $("authSendOtpBtn").disabled = true;
+      const phone = "+91" + phoneDigits;
+      const { error } = await client.supabase.auth.signInWithOtp({ phone, options: { shouldCreateUser: true } });
+      if (error) throw error;
+      $("authOtpCodeWrap").hidden = false;
+      $("authVerifyOtpBtn").hidden = false;
+      $("authError").textContent = "OTP sent. Enter the code received on your mobile.";
+      $("authError").style.color = "var(--green)";
+    } catch (error) {
+      $("authError").textContent = error.message || "Could not send phone OTP. Check the Supabase SMS provider setup.";
+      $("authError").style.color = "var(--red)";
+    } finally {
+      $("authSendOtpBtn").disabled = false;
+    }
+  });
+
+  $("authVerifyOtpBtn").addEventListener("click", async () => {
+    const digits = $("authOtpPhoneInput").value.replace(/\D/g, "");
+    const phoneDigits = digits.startsWith("91") && digits.length === 12 ? digits.slice(2) : digits;
+    const token = $("authOtpCodeInput").value.trim();
+    if (!/^[6-9]\d{9}$/.test(phoneDigits) || !/^\d{6}$/.test(token)) {
+      $("authError").textContent = "Enter a valid mobile number and 6-digit OTP.";
+      return;
+    }
+    try {
+      $("authVerifyOtpBtn").disabled = true;
+      const client = await import("./frontend/supabase-client.js");
+      const { data, error } = await client.supabase.auth.verifyOtp({ phone: "+91" + phoneDigits, token, type: "sms" });
+      if (error) throw error;
+      const cloud = await getCloudModule();
+      const profile = await cloud.ensureStudentProfile(data.user, { phone: "+91" + phoneDigits });
+      await activateSupabaseStudent(data.user, profile);
       closeAuthModal();
-      reloadAllAccountViews();
-      showToast(`Welcome back, ${acct.name} (@${username})!`);
+    } catch (error) {
+      $("authError").textContent = error.message || "Phone verification failed. Check the SMS provider configuration.";
+      $("authError").style.color = "var(--red)";
+    } finally {
+      $("authVerifyOtpBtn").disabled = false;
     }
   });
 
@@ -3074,20 +3273,38 @@ function renderLearning() {
     }
     accountsMap[currentUsername].name = newName;
     saveRawStore(AUTH_KEYS.accounts, accountsMap);
+    if (cloudUserId) {
+      import("./frontend/supabase-client.js").then(({supabase}) => supabase.auth.updateUser({data:{full_name:newName}}))
+        .then(({error}) => { if(error) showToast("Name updated locally; cloud profile update failed."); })
+        .catch(() => showToast("Name updated locally; cloud profile update failed."));
+      import("./frontend/cloud-workspace.js").then(({ensureStudentProfile}) => ensureStudentProfile({id:cloudUserId,email:accountsMap[currentUsername].email,user_metadata:{full_name:newName}}))
+        .then(profile => { accountsMap[currentUsername].studentId = profile.student_id; saveRawStore(AUTH_KEYS.accounts,accountsMap); })
+        .catch(() => {});
+    }
     updateAccountHeaderUI();
     $("profileModalName").textContent = newName;
     $("profileModalAvatar").textContent = getInitials(newName);
     showToast("Display name updated.");
   });
 
-  $("authLogoutBtn").addEventListener("click", () => {
-    guestDataStore.clear();
-    currentUsername = null;
-    saveRawStore(AUTH_KEYS.currentUser, null);
-    clearLegacyGuestLocalStorage();
-    closeAuthModal();
-    reloadAllAccountViews();
-    showToast("Logged out. Switched to Guest workspace.");
+  $("authLogoutBtn").addEventListener("click", async () => {
+    try {
+      if (cloudUserId) {
+        const client = await import("./frontend/supabase-client.js");
+        const { error } = await client.supabase.auth.signOut();
+        if (error) throw error;
+      }
+      cloudUserId = null;
+      guestDataStore.clear();
+      currentUsername = null;
+      saveRawStore(AUTH_KEYS.currentUser, null);
+      clearLegacyGuestLocalStorage();
+      closeAuthModal();
+      reloadAllAccountViews();
+      showToast("Logged out. Guest workspace is temporary; cloud data remains saved.");
+    } catch (error) {
+      showToast("Logout failed: " + (error.message || "Please try again."));
+    }
   });
 
   /* ==================== NCERT INLINE BOOK READER ==================== */
@@ -13269,6 +13486,9 @@ function renderLearning() {
       loadDay(activeDayIdx);
     })();
 
+    // Restore a Supabase session after the core app handlers have been registered.
+    // Existing legacy local data is preserved and only imported after explicit consent.
+    restoreSupabaseSession().catch(error => console.error("Cloud session initialization failed:", error));
 
     })();
 
