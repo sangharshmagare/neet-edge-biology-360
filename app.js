@@ -616,12 +616,15 @@
     const pageTitle = $("title");
     if (pageTitle) pageTitle.textContent = pageLabels[id];
     closeDrawer();
-    if (id === "learning") renderLearning();
     if (id === "ncert" && !$("ncertInlineReaderCard").hidden && ncertReaderState.tab === "diagrams") renderNcertReaderContent();
     if (id === "performance") refreshAnalytics();
     if (id === "simulator") { updateSimulator(); renderScoreTracker(); updateGapPlanner(); }
+    if (id === "learning") {
+      try { renderLearning(); } catch (error) { console.error("Learning Hub render failed:", error); showToast("Learning Hub had a loading error. Please try again."); }
+    }
     window.scrollTo({top: 0, behavior: "smooth"});
   }
+  window.__neetEdgeGo = go;
   document.querySelectorAll("[data-page]").forEach(btn => {
     btn.addEventListener("click", () => go(btn.dataset.page));
   });
@@ -651,7 +654,8 @@
       : headerSessionSecs > 0
         ? `${formatMMSS(headerSessionSecs)} · Resume`
         : "00:00 · Start timer";
-    $("homeStudyTime").textContent = formatStudyTime(totalStudyMinutes);
+    const homeStudyTimeEl = $("homeStudyTime");
+    if (homeStudyTimeEl) homeStudyTimeEl.textContent = formatStudyTime(totalStudyMinutes);
   }
   $("studyTimerBtn").addEventListener("click", () => {
     if (headerTimerId) {
@@ -1107,7 +1111,10 @@ function renderLearning() {
 
     studyPanel.append(panelBody);
     list.append(studyPanel);
+    const positionLabel = $("learningPositionLabel");
+    if (positionLabel) positionLabel.textContent = `${ch.name} · Class ${ch.cls}`;
   }
+  window.__renderLearningHub = renderLearning;
 
   /* ==================== NCERT LIBRARY ==================== */
   let ncertFilter = "all";
