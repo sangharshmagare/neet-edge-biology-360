@@ -2599,6 +2599,7 @@ function renderLearning() {
       againBtn.addEventListener("click", () => {
         const item = savedMistakes.find(x => x.id === m.id);
         if (!item) return;
+        item.reviewCount = 0;
         item.intervalDays = 1;
         item.nextReviewAt = Date.now() + 86400000;
         item.lastReviewedAt = Date.now();
