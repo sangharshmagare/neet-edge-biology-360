@@ -3494,108 +3494,230 @@ hr{border-color:rgba(130,170,202,.16) !important}
  .bottom-banner-sign{font-size:7px;max-width:60px;text-align:right}
 }
 
+
+/* REFERENCE-MATCHED DASHBOARD: screenshot-led layout */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Caveat:wght@600;700&display=swap');
+body{font-family:'DM Sans',Inter,system-ui,sans-serif!important;background:#030817!important;color:#f5f6ff!important}
+.layout{max-width:none!important;padding:0 14px 32px 204px!important}
+.sidebar{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:190px!important;margin:0!important;padding:19px 13px!important;display:flex!important;flex-direction:column!important;background:linear-gradient(180deg,#070b22 0%,#090b2a 60%,#07091c 100%)!important;border-right:1px solid rgba(112,89,255,.45)!important;box-shadow:8px 0 32px rgba(0,0,0,.35)!important;z-index:80!important}
+.brand-sidebar{display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;padding:8px 0 17px!important;border-bottom:1px solid rgba(138,122,255,.18)!important;text-align:center}
+.medical-logo{width:82px!important;height:70px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#5ce5ff!important;font-size:55px!important;box-shadow:none!important;text-shadow:0 0 20px #2379ff!important}
+.brand-copy{display:flex;flex-direction:column;align-items:center;gap:1px}
+.brand-copy strong{font-size:21px!important;letter-spacing:.4px!important;color:#fff!important}
+.brand-copy b{font-size:21px;color:#b67cff}
+.brand-copy small{font-size:10px;color:#d0c8ff;letter-spacing:1.5px}
+.sidebar-label{margin:17px 8px 8px;color:#6f7fa9;font-size:8px;font-weight:900;letter-spacing:1.4px}
+.side-nav{display:flex;flex-direction:column;gap:5px}
+.side-nav button{display:flex;align-items:center;gap:12px;width:100%;min-height:39px;padding:8px 11px;text-align:left;color:#d7d9f4;background:transparent;border:1px solid transparent;border-radius:11px;font-size:11px;font-weight:600}
+.side-nav button span{width:20px;text-align:center;font-size:17px;color:#b48aff;text-shadow:0 0 12px rgba(158,105,255,.6)}
+.side-nav button.active{background:linear-gradient(100deg,#7729f4,#2b168b);border-color:#a47cff;box-shadow:0 0 18px rgba(126,53,255,.4);color:#fff}
+.side-nav button.active span{color:#fff}
+.sidebar-dream{margin-top:auto;padding:13px 10px 11px;border:1px solid rgba(69,154,255,.5);border-radius:14px;background:linear-gradient(145deg,rgba(10,27,65,.92),rgba(14,9,48,.94));box-shadow:inset 0 0 20px rgba(70,90,255,.08)}
+.sidebar-dream div{font-family:'Caveat',cursive;font-size:20px;line-height:1.1;color:#e5ddff}
+.sidebar-dream b{color:#ff4e86}
+.dream-steth{display:block;text-align:center;color:#66aaff;font-size:35px;padding:8px 0}
+.sidebar-dream small{display:block;text-align:center;color:#dce7ff;font-size:8px;letter-spacing:1px}
+.top{height:67px!important;margin:0 0 12px!important;padding:0 8px!important;border-bottom:1px solid rgba(94,125,216,.25)!important;display:flex!important;align-items:center!important}
+.top-left{display:flex!important;align-items:center!important;gap:12px}
+.welcome-user{display:flex;flex-direction:column;gap:3px}
+.welcome-user strong{font-size:15px;color:#f7f5ff}
+.welcome-user small{font-size:10px;color:#aab4d6}
+.top-tools{display:flex;align-items:center;gap:13px;margin-left:auto}
+.timer-pill{display:flex;align-items:center;gap:10px;min-height:43px;padding:0 13px!important;border:1px solid rgba(127,94,255,.5)!important;border-radius:28px!important;background:#090e2b!important;color:#fff!important}
+.timer-clock{font-size:20px;color:#c18aff}
+.timer-play{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#05bf83;color:#fff;box-shadow:0 0 16px #00c991}
+.notice-btn{position:relative;background:transparent;border:0;color:#d9d5ff;font-size:23px}
+.notice-btn i{position:absolute;right:0;top:0;width:7px;height:7px;border-radius:50%;background:#ff4f75}
+.account-btn{display:flex;align-items:center;gap:8px;padding:4px 10px!important;border:1px solid rgba(139,92,255,.4)!important;border-radius:30px!important;background:#101039!important;color:#fff!important}
+.account-btn .avatar{width:34px!important;height:34px!important;border-radius:50%!important;background:linear-gradient(145deg,#9d42ff,#4514b4)!important}
+.account-meta{display:none}
+.mobile-menu{display:none!important}
+#title{display:none}
+.main{max-width:1600px!important;margin:0 auto!important}
+#dashboard.active{display:block!important}
+.reference-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:290px;padding:28px 28px;border:1px solid #3569bd;border-radius:23px;background:radial-gradient(ellipse at 75% 40%,rgba(16,93,184,.45),transparent 40%),radial-gradient(ellipse at 20% 100%,rgba(69,33,155,.34),transparent 50%),linear-gradient(105deg,#03091e 0%,#071c4a 48%,#07132e 100%);box-shadow:0 0 30px rgba(39,88,230,.12),inset 0 0 40px rgba(40,95,180,.12);margin-bottom:12px}
+.reference-hero:before{content:"";position:absolute;z-index:-2;inset:0;background:repeating-linear-gradient(90deg,transparent 0 32px,rgba(103,161,255,.05) 33px 34px),linear-gradient(0deg,rgba(2,9,26,.4),transparent 45%)}
+.reference-hero-copy{position:relative;z-index:4;width:62%}
+.reference-script{font-family:'Caveat',cursive;font-size:clamp(38px,5.3vw,65px);font-weight:700;line-height:.88;letter-spacing:-1.2px;color:#fff;text-shadow:0 3px 20px rgba(96,130,255,.2)}
+.reference-script em{font-style:normal;color:#b64aff}
+.reference-hero-copy p{font-size:13px;font-weight:700;margin:22px 0 18px;color:#f0efff}
+.reference-hero-copy p b{color:#c35aff;padding:0 7px}
+.reference-start{border-radius:24px!important;min-height:43px!important;padding:0 18px!important;background:linear-gradient(100deg,#9a21ff,#4c24d5)!important;border:1px solid #b98aff!important;box-shadow:0 0 20px rgba(155,55,255,.6)!important}
+.reference-doctor{position:absolute;z-index:1;right:4%;bottom:0;width:42%;height:100%;overflow:hidden}
+.reference-building{position:absolute;right:-8%;top:10%;width:90%;height:77%;border:2px solid rgba(95,170,255,.35);background:linear-gradient(120deg,rgba(17,48,92,.45),rgba(3,14,35,.85));transform:skewY(-8deg);box-shadow:inset 0 0 35px rgba(43,133,255,.2),0 0 25px rgba(30,111,255,.25)}
+.reference-building:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 26px,rgba(114,183,255,.4) 27px 29px),repeating-linear-gradient(0deg,transparent 0 23px,rgba(114,183,255,.22) 24px 26px)}
+.reference-building span{position:absolute;z-index:2;right:12%;top:15%;font-size:12px;font-weight:900;letter-spacing:1px;color:#e1f5ff;text-shadow:0 0 12px #36aaff}
+.reference-person{position:absolute;bottom:-12px;left:28%;width:170px;height:235px}
+.person-head{position:absolute;top:0;left:60px;width:48px;height:65px;border-radius:48% 48% 43% 43%;background:linear-gradient(90deg,#10121e,#2b2b3b 55%,#070b17);box-shadow:0 -8px 0 -2px #050914}
+.person-neck{position:absolute;top:49px;left:73px;width:25px;height:34px;background:#b98e7d}
+.person-coat{position:absolute;bottom:0;left:4px;width:160px;height:175px;border-radius:55px 55px 0 0;background:linear-gradient(90deg,#a7bfdc,#f6faff 48%,#b9cee9);clip-path:polygon(25% 0,42% 8%,50% 14%,58% 8%,75% 0,100% 22%,90% 100%,10% 100%,0 22%);box-shadow:0 0 25px rgba(170,220,255,.2)}
+.person-coat b{position:absolute;right:27px;top:42px;color:#476a91;font-size:20px}
+.person-coat i{position:absolute;left:48px;top:20px;width:63px;height:110px;border:4px solid #142d52;border-top:0;border-radius:0 0 35px 35px}
+.reference-target{position:absolute;z-index:3;right:20px;bottom:26px;display:flex;flex-direction:column;align-items:center;transform:rotate(-7deg);text-shadow:0 0 14px #438cff}
+.reference-target small{font-size:13px;letter-spacing:1px;color:#fff;font-style:italic}
+.reference-target strong{font-family:'Caveat',cursive;font-size:52px;line-height:.9;color:#fff}
+.reference-target i{width:80px;height:4px;border-radius:50%;background:#ffc43e;transform:rotate(-8deg)}
+.reference-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:13px}
+.reference-stat{position:relative;display:flex;align-items:center;gap:11px;overflow:hidden;min-height:83px;padding:11px 13px;border:1px solid currentColor;border-radius:15px;background:linear-gradient(145deg,rgba(12,18,48,.98),rgba(5,12,31,.98))}
+.reference-stat>span{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:50%;font-size:25px;background:currentColor;color:#fff;text-shadow:0 1px 5px #222;box-shadow:0 0 20px currentColor}
+.reference-stat div{display:flex;flex-direction:column}
+.reference-stat strong{font-size:23px;line-height:1.05;color:#fff}
+.reference-stat b{font-size:10px;color:#f0efff}
+.reference-stat small{font-size:8px;color:#9ba9ce}
+.reference-stat i{position:absolute;bottom:8px;left:13px;width:55%;height:4px;border-radius:9px;background:currentColor;box-shadow:0 0 8px currentColor}
+.reference-stat.purple{color:#9d58ff}.reference-stat.green{color:#00d9a0}.reference-stat.blue{color:#238bff}.reference-stat.gold{color:#ffb82f}
+.reference-middle{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
+.reference-card{position:relative;overflow:hidden;padding:16px;border:1px solid rgba(104,119,255,.55);border-radius:17px;background:linear-gradient(145deg,#0a1230,#060d24);box-shadow:inset 0 0 22px rgba(48,63,157,.08)}
+.reference-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.reference-card-head h3{margin:0;color:#fff;font-size:14px;font-weight:800}
+.reference-card-head button{border:0;background:transparent;color:#a8b8ff;font-size:9px;font-weight:700}
+.progress-layout{display:flex;align-items:center;gap:20px}
+.progress-ring{width:120px;height:120px;flex:0 0 120px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#00e0a0 0 72%,#0875df 72% 87%,#19264d 87% 100%);box-shadow:0 0 20px rgba(0,222,169,.16)}
+.progress-ring>div{width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#08132b}
+.progress-ring strong{font-size:24px;color:#fff}
+.progress-ring small{font-size:9px;text-align:center;color:#aab9d6}
+.progress-subjects{flex:1;display:flex;flex-direction:column;gap:12px}
+.progress-subjects>div{display:grid;grid-template-columns:1fr auto;gap:3px}
+.progress-subjects b{font-size:10px;color:#f4f6ff}.progress-subjects span{font-size:8px;color:#9aabd0;grid-column:1/-1}
+.progress-subjects i{grid-column:1/-1;height:6px;border-radius:8px;background:#1b2850}
+.progress-subjects em{display:block;width:0;height:100%;border-radius:8px;background:linear-gradient(90deg,#00d8a0,#218dff)}
+.progress-note{margin-top:13px;padding:7px;border-radius:9px;background:rgba(255,255,255,.05);color:#f2d98a;text-align:center;font-size:9px}
+.reference-motivation{margin:0!important;min-height:100%;padding:16px!important;border-radius:17px!important;background:radial-gradient(ellipse at 85% 30%,rgba(31,93,191,.35),transparent 50%),linear-gradient(145deg,#11153d,#080d27)!important;border-color:#4162e9!important}
+.reference-motivation .motivation-header h3{font-size:14px!important}
+.reference-motivation .motivation-tag{font-size:8px!important;color:#a4a8ff!important}
+.reference-motivation .motivation-content h2{font-family:'Caveat',cursive;font-size:25px!important;line-height:1.15!important;color:#fff!important}
+.reference-motivation .motivation-content p{font-size:10px!important;color:#b6c5e7!important}
+.reference-lower{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:13px;margin-bottom:13px}
+.quick-access{padding:13px!important}
+.quick-access .reference-card-head{margin-bottom:9px}
+.reference-quick-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.quick-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:102px;padding:8px 4px;border:1px solid currentColor;border-radius:12px;background:rgba(4,12,34,.8)}
+.quick-action span{font-size:24px;text-shadow:0 0 14px currentColor}
+.quick-action b{font-size:9px;line-height:1.25;text-align:center;color:#fff}
+.qa-purple{color:#9e4bff}.qa-blue{color:#2995ff}.qa-green{color:#00d6a1}.qa-orange{color:#ff9a32}.qa-violet{color:#a14cff}.qa-cyan{color:#00c9e6}
+.countdown-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:13px}
+.countdown-card .reference-card-head{width:100%;margin-bottom:4px}
+.countdown-card>strong{font-size:31px;color:#64d5ff;text-shadow:0 0 17px #247bff}
+.countdown-card>b{font-size:10px;color:#fff}
+.countdown-card>small{font-size:8px;color:#91a6d4;margin:6px 0 10px}
+.countdown-card>button{border:1px solid #8e62ff;border-radius:20px;background:linear-gradient(100deg,#6d26d7,#321d9b);padding:7px 13px;color:#fff;font-size:9px;font-weight:800}
+.reference-bottom{display:grid;grid-template-columns:1.1fr 1fr .85fr;gap:13px}
+.weekly-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.weekly-card li{display:flex;align-items:center;gap:9px;color:#e1e6fb;font-size:10px}
+.weekly-card li span{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:rgba(0,214,161,.15);color:#35e3b4}
+.weekly-target{position:absolute;right:15px;bottom:15px;font-size:55px;color:rgba(45,150,255,.45)}
+.focus-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(130,146,220,.16)}
+.focus-row>span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:rgba(135,91,255,.2);color:#c4a6ff;font-size:10px;font-weight:900}
+.focus-row div{display:flex;flex-direction:column;gap:3px}
+.focus-row b{font-size:10px;color:#fff}.focus-row small{font-size:8px;color:#98a9cc}
+.whitecoat-card{min-height:150px;display:flex;align-items:center;justify-content:space-between;background:radial-gradient(ellipse at 80% 70%,rgba(229,111,151,.3),transparent 40%),linear-gradient(130deg,#101638,#26336a)!important}
+.whitecoat-card>div:first-child{display:flex;flex-direction:column;gap:5px;position:relative;z-index:2}
+.whitecoat-card span,.whitecoat-card strong{font-family:'Caveat',cursive;color:#fff;font-size:23px;line-height:1.05}
+.whitecoat-card strong{font-size:26px}
+.whitecoat-card small{font-size:8px;color:#b5c9f4}
+.whitecoat-silhouette{align-self:flex-end;font-size:72px;color:#d6e9ff;text-shadow:0 0 18px #70a9ff}
+@media(min-width:1200px){.layout{padding-left:204px!important;padding-right:16px!important}.main{max-width:none!important}}
+@media(max-width:900px){.layout{padding:0 12px 100px!important}.sidebar{transform:translateX(-105%);transition:transform .25s ease}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-grid!important;place-items:center;width:34px;height:34px;border:1px solid #39336e;border-radius:9px;background:#101535;color:#fff}.reference-hero{min-height:250px}.reference-hero-copy{width:70%}.reference-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.reference-lower{grid-template-columns:1fr}.reference-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.reference-bottom{grid-template-columns:1fr 1fr}.whitecoat-card{grid-column:1/-1}.bottom-dock{display:flex!important}}
+@media(max-width:560px){.top{height:59px!important;margin-bottom:10px!important}.welcome-user strong{font-size:12px}.welcome-user small{font-size:8px}.top-tools{gap:5px}.timer-pill{gap:5px;min-height:34px;padding:0 7px!important;font-size:8px}.timer-clock{display:none}.timer-play{width:22px;height:22px}.notice-btn{font-size:18px}.account-btn{padding:3px!important}.account-btn .avatar{width:29px!important;height:29px!important}.reference-hero{min-height:250px;padding:19px 14px;border-radius:17px}.reference-hero-copy{width:100%;align-self:flex-start}.reference-script{font-size:39px;max-width:300px}.reference-hero-copy p{font-size:9px;margin:13px 0}.reference-start{min-height:36px!important;font-size:10px!important}.reference-doctor{right:0;width:65%;height:60%;opacity:.72}.reference-person{transform:scale(.72);transform-origin:bottom center;left:17%;bottom:-12px}.reference-target{right:10px;bottom:13px}.reference-target strong{font-size:37px}.reference-target small{font-size:8px}.reference-stats{gap:7px}.reference-stat{min-height:69px;padding:8px 7px;gap:7px;border-radius:11px}.reference-stat>span{flex-basis:32px;width:32px;height:32px;font-size:18px}.reference-stat strong{font-size:18px}.reference-stat b{font-size:8px}.reference-stat small{font-size:7px}.reference-middle{grid-template-columns:1fr;gap:9px}.reference-card{padding:12px;border-radius:13px}.progress-ring{width:93px;height:93px;flex-basis:93px}.progress-ring>div{width:72px;height:72px}.progress-ring strong{font-size:20px}.progress-subjects{gap:9px}.reference-lower{gap:9px}.reference-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.quick-action{min-height:82px}.quick-action span{font-size:20px}.quick-action b{font-size:8px}.reference-bottom{grid-template-columns:1fr;gap:9px}.whitecoat-card{grid-column:auto}.bottom-dock{position:fixed!important;left:7px!important;right:7px!important;bottom:7px!important;z-index:90!important;display:flex!important;min-height:59px!important;padding:5px 3px!important;border:1px solid rgba(123,100,255,.5)!important;border-radius:16px!important;background:rgba(5,9,29,.96)!important;backdrop-filter:blur(18px)!important}.bottom-dock button{flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;padding:5px 1px!important;font-size:8px!important;color:#b5b8dc!important}.bottom-dock button.active{background:rgba(119,58,255,.24)!important;color:#fff!important}.bottom-dock .ico{font-size:17px!important}}
+
 </style>
 </head>
 <body>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <div class="layout">
 <aside class="sidebar" id="sidebar">
-  <div class="shell-top-row">
-    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-      <div class="brand">
-        <div class="logo">NE</div>
-        <div><strong>NEET EDGE</strong><small>BIOLOGY 360 • 2027</small></div>
-      </div>
-    </div>
-    <div class="profile">
-      <button class="timer-pill" id="studyTimerBtn" title="Start or pause study timer">
-        <span class="timer-dot"></span>
-        <span id="studyTimerLabel">00:00 · Start timer</span>
-      </button>
-      <button class="account-btn" id="accountBtn" title="Login or manage student account">
-        <div class="avatar" id="accountAvatar">S</div>
-        <div class="account-meta">
-          <b id="accountNameLabel">Log In / Sign Up</b>
-          <small id="accountHandleLabel">@username</small>
-        </div>
-      </button>
-    </div>
+  <div class="brand brand-sidebar">
+    <div class="logo medical-logo">✚</div>
+    <div class="brand-copy"><strong>NEET EDGE</strong><b>2027</b><small>BIOLOGY 360</small></div>
+  </div>
+  <div class="sidebar-label">STUDENT WORKSPACE</div>
+  <nav class="side-nav" aria-label="Student navigation">
+    <button class="active" data-page="dashboard"><span>⌂</span>Dashboard</button>
+    <button data-page="learning"><span>▣</span>Learning Hub</button>
+    <button data-page="ncert"><span>▤</span>NCERT</button>
+    <button data-page="practice"><span>🏆</span>PYQs</button>
+    <button data-page="mock"><span>◷</span>Mock Test</button>
+    <button data-page="mistakes"><span>☷</span>Mistake Bank</button>
+    <button data-page="performance"><span>⌁</span>Performance</button>
+    <button data-page="simulator"><span>▥</span>Score Tracker</button>
+    <button type="button" id="accountBtn"><span>⚙</span>Account / Settings</button>
+  </nav>
+  <div class="sidebar-dream">
+    <div>Dream Big...</div><div>Study Hard...</div><div>Become a Doctor <b>♥</b></div>
+    <span class="dream-steth">♧</span>
+    <small>BY SANGHARSH</small>
   </div>
 </aside>
 
 <main class="main">
   <header class="top">
     <div class="top-left">
-      <h1 id="title">Dashboard</h1>
+      <button id="menu" class="mobile-menu" type="button" aria-label="Open navigation">☰</button>
+      <div class="welcome-user"><strong>👋 Hello, Future Doctor!</strong><small>Let’s make your NEET dream come true...</small></div>
+    </div>
+    <div class="top-tools">
+      <button class="timer-pill" id="studyTimerBtn" title="Start or pause study timer"><span class="timer-dot"></span><span class="timer-clock">◷</span><span id="studyTimerLabel">00:00 · Start timer</span><span class="timer-play">▶</span></button>
+      <button class="notice-btn" type="button" aria-label="Notifications">♧<i></i></button>
+      <button class="account-btn" id="accountBtnTop" type="button" title="Login or manage student account"><span class="avatar" id="accountAvatar">S</span><span class="account-meta"><b id="accountNameLabel">Log In / Sign Up</b><small id="accountHandleLabel">@username</small></span></button>
     </div>
   </header>
 
-  <!-- DASHBOARD: FUTURE DOCTOR COMMAND CENTRE -->
+  <!-- DASHBOARD: WHITE COAT DREAM -->
   <section class="page active" id="dashboard">
-    <section class="doctor-hero">
-      <div class="doctor-hero-copy">
-        <div class="doctor-eyebrow"><span class="pulse-dot"></span> NEET 2027 · BIOLOGY 360</div>
-        <div class="doctor-script">Your White Coat<br/>Journey <em>Starts Here.</em></div>
-        <p class="doctor-subline">Prepare Smart <b>·</b> Score High <b>·</b> Become a Doctor</p>
-        <p class="doctor-description">Every chapter, every question, every hour of discipline is one step closer to the medical college you dream of.</p>
-        <div class="doctor-hero-actions">
-          <button class="btn doctor-primary" id="dashStartMock" type="button">▶ Start Your Study <span>→</span></button>
-          <button class="ghost doctor-secondary" id="dashOpenLearning" type="button">Explore Learning Hub</button>
-        </div>
+    <section class="reference-hero">
+      <div class="reference-hero-copy">
+        <div class="reference-script">Your White Coat<br/>Journey <em>Starts Here.</em></div>
+        <p>Prepare Smart <b>·</b> Score High <b>·</b> Become a Doctor</p>
+        <button class="btn reference-start" id="dashStartMock" type="button">✦ &nbsp; Start Your Study &nbsp; →</button>
       </div>
-      <div class="doctor-hero-art" aria-hidden="true">
-        <div class="medical-orbit orbit-one"></div><div class="medical-orbit orbit-two"></div>
-        <div class="medical-cross">✚</div>
-        <div class="doctor-coat">
-          <div class="coat-neck"></div><div class="coat-body"><span class="coat-pocket">✚</span><span class="coat-stethoscope"></span></div>
-        </div>
-        <div class="hero-target"><small>YOUR TARGET</small><strong>690<sup>+</sup></strong><span>NEET 2027</span></div>
-        <div class="hero-wave"></div>
-      </div>
-      <div class="doctor-hero-foot"><span>✦ DREAM BIG. STUDY HARD.</span><span>THE FUTURE IS IN YOUR HANDS.</span></div>
+      <div class="reference-doctor" aria-hidden="true"><div class="reference-building"><span>MEDICAL COLLEGE</span><i></i></div><div class="reference-person"><div class="person-head"></div><div class="person-neck"></div><div class="person-coat"><b>✚</b><i></i></div></div></div>
+      <div class="reference-target"><small>NEET 2027</small><strong>690+</strong><i></i></div>
     </section>
 
-    <section class="doctor-stat-grid" aria-label="NEET EDGE learning resources">
-      <article class="doctor-stat stat-violet"><span class="stat-icon">▤</span><div><strong>32</strong><b>Biology Chapters</b><small>Complete syllabus map</small></div><i></i></article>
-      <article class="doctor-stat stat-teal"><span class="stat-icon">✓</span><div><strong>32</strong><b>AI DPP Decks</b><small>Chapter-wise practice</small></div><i></i></article>
-      <article class="doctor-stat stat-blue"><span class="stat-icon">✎</span><div><strong>2,293</strong><b>Verified PYQs</b><small>2005–2026 collection</small></div><i></i></article>
-      <article class="doctor-stat stat-gold"><span class="stat-icon">★</span><div><strong>690<sup>+</sup></strong><b>Target Score</b><small>NEET UG 2027</small></div><i></i></article>
+    <section class="reference-stats">
+      <article class="reference-stat purple"><span>▤</span><div><strong>32</strong><b>Chapters</b><small>Biology 360</small></div><i></i></article>
+      <article class="reference-stat green"><span>✓</span><div><strong>32</strong><b>AI DPPs</b><small>Chapter practice</small></div><i></i></article>
+      <article class="reference-stat blue"><span>🏆</span><div><strong>2,293</strong><b>Verified PYQs</b><small>2005–2026</small></div><i></i></article>
+      <article class="reference-stat gold"><span>★</span><div><strong>690+</strong><b>Target Score</b><small>NEET UG 2027</small></div><i></i></article>
     </section>
 
-    <section class="doctor-dashboard-grid">
-      <article class="doctor-panel doctor-quick-panel">
-        <div class="doctor-panel-heading"><div><span class="panel-kicker">YOUR WORKSPACE</span><h3>Quick Access</h3></div><span class="panel-symbol">✦</span></div>
-        <div class="doctor-quick-grid">
-          <button type="button" id="dashStartPractice" class="quick-tile quick-purple"><span>✎</span><b>Practice<br/>PYQs</b><small>Question bank</small></button>
-          <button type="button" class="quick-tile quick-teal" data-page="ncert"><span>▤</span><b>NCERT<br/>Reader</b><small>Read & revise</small></button>
-          <button type="button" class="quick-tile quick-blue" data-page="mock"><span>◷</span><b>Mock<br/>Tests</b><small>Exam simulation</small></button>
-          <button type="button" class="quick-tile quick-gold" data-page="learning"><span>⌘</span><b>Learning<br/>Hub</b><small>Learn concepts</small></button>
-          <button type="button" class="quick-tile quick-cyan" data-page="simulator"><span>▥</span><b>Score<br/>Tracker</b><small>Track performance</small></button>
+    <section class="reference-middle">
+      <article class="reference-card reference-progress">
+        <div class="reference-card-head"><h3>⌁ &nbsp; Your Study Progress</h3><button type="button" data-page="performance">View Details →</button></div>
+        <div class="progress-layout">
+          <div class="progress-ring"><div><strong id="homeProgressPercent">--</strong><small>Track<br/>Progress</small></div></div>
+          <div class="progress-subjects"><div><b>Biology</b><span>Chapter progress</span><i><em></em></i></div><div><b>PYQ Practice</b><span>Question practice</span><i><em></em></i></div><div><b>Mock Tests</b><span>Exam readiness</span><i><em></em></i></div></div>
         </div>
+        <div class="progress-note">🎯 &nbsp; Consistency today creates confidence on exam day.</div>
       </article>
 
-      <section class="motivation-card doctor-motivation" id="motivationSlider">
-        <div class="motivation-header">
-          <div><span class="motivation-tag">A NOTE FOR YOUR FUTURE SELF</span><h3>Daily Motivation</h3></div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <button type="button" class="mot-nav-btn" id="motPrev" aria-label="Previous motivation slide">‹</button>
-            <button type="button" class="mot-nav-btn" id="motNext" aria-label="Next motivation slide">›</button>
-          </div>
-        </div>
-        <div class="motivation-content" id="motSlideBody">
-          <div class="quote-icon">“</div>
-          <h2 id="dailyQuote">One day, this effort will become your identity: DOCTOR.</h2>
-          <p id="dailySubtext">Every chapter you master brings you closer to the person you are working to become.</p>
-        </div>
+      <section class="motivation-card reference-motivation" id="motivationSlider">
+        <div class="motivation-header"><div><span class="motivation-tag">NEET 2027 · DAILY REMINDER</span><h3>💡 Daily Motivation</h3></div><div style="display:flex;align-items:center;gap:6px"><button type="button" class="mot-nav-btn" id="motPrev" aria-label="Previous motivation slide">‹</button><button type="button" class="mot-nav-btn" id="motNext" aria-label="Next motivation slide">›</button></div></div>
+        <div class="motivation-content" id="motSlideBody"><div class="quote-icon">“</div><h2 id="dailyQuote">One day, this effort will become your identity: DOCTOR.</h2><p id="dailySubtext">Every chapter you master brings you closer to the person you are working to become.</p></div>
         <div class="mot-dots" id="motDots"></div>
         <div class="motivation-footer"><span>✦ NEET EDGE 2027</span><span id="motSlideCount">1 / 10</span></div>
       </section>
     </section>
 
-    <section class="doctor-bottom-banner">
-      <div class="bottom-banner-icon">✚</div>
-      <div><span>REMEMBER WHY YOU STARTED</span><h3>One day, you’ll wear that white coat.</h3><p>Make today count. Your future patients are worth the effort.</p></div>
-      <div class="bottom-banner-sign">BY SANGHARSH</div>
+    <section class="reference-lower">
+      <article class="reference-card quick-access">
+        <div class="reference-card-head"><h3>🚀 &nbsp; Quick Access</h3></div>
+        <div class="reference-quick-grid">
+          <button type="button" id="dashStartPractice" class="quick-action qa-purple"><span>▶</span><b>Practice<br/>PYQs</b></button>
+          <button type="button" data-page="ncert" class="quick-action qa-blue"><span>🏆</span><b>NCERT<br/>Reader</b></button>
+          <button type="button" data-page="mock" class="quick-action qa-green"><span>▤</span><b>Mock<br/>Test</b></button>
+          <button type="button" data-page="mistakes" class="quick-action qa-orange"><span>☷</span><b>Mistake<br/>Bank</b></button>
+          <button type="button" data-page="performance" class="quick-action qa-violet"><span>▥</span><b>Rank<br/>Predictor</b></button>
+          <button type="button" data-page="learning" class="quick-action qa-cyan"><span>⌂</span><b>Learning<br/>Hub</b></button>
+        </div>
+      </article>
+      <article class="reference-card countdown-card"><div class="reference-card-head"><h3>⌛ &nbsp; NEET Countdown</h3></div><strong id="neetCountdownNumber">NEET</strong><b>NEET UG 2027</b><small>Keep moving towards your goal.</small><button type="button" data-page="mock">Target: 690+ 🎯</button></article>
+    </section>
+
+    <section class="reference-bottom">
+      <article class="reference-card weekly-card"><div class="reference-card-head"><h3>▦ &nbsp; This Week’s Focus</h3><button type="button" data-page="learning">Open Hub →</button></div><ul><li><span>✓</span> Complete one Biology chapter</li><li><span>✓</span> Practise chapter-wise PYQs</li><li><span>○</span> Attempt a timed mock test</li><li><span>○</span> Revise your mistake bank</li></ul><div class="weekly-target">◎</div></article>
+      <article class="reference-card focus-card"><div class="reference-card-head"><h3>👑 &nbsp; Your Preparation Focus</h3></div><div class="focus-row"><span>01</span><div><b>NCERT First</b><small>Build concepts from the textbook</small></div></div><div class="focus-row"><span>02</span><div><b>Practise Daily</b><small>Strengthen accuracy with PYQs</small></div></div><div class="focus-row"><span>03</span><div><b>Analyse Mistakes</b><small>Turn weak areas into strengths</small></div></div></article>
+      <article class="reference-card whitecoat-card"><div><span>One Day...</span><strong>I’ll Wear<br/>This White Coat ♥</strong><small>NEET 2027 · 690+</small></div><div class="whitecoat-silhouette">✚</div></article>
     </section>
   </section>
 
@@ -4119,12 +4241,12 @@ hr{border-color:rgba(130,170,202,.16) !important}
 
 
 <nav class="bottom-dock" aria-label="Main navigation">
-      <button class="active" data-page="dashboard"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>Home</button>
-      <button data-page="learning"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>Learning Hub<span class="nav-badge" id="navLearningBadge">0/32</span></button>
-      <button data-page="ncert"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg></span>NCERT</button>
-      <button data-page="mock"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg></span>Mock Test</button>
-      <button data-page="simulator"><span class="ico"><svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>Score Tracker<span class="nav-badge" id="navSimBadge">0</span></button>
-    </nav>
+  <button class="active" data-page="dashboard"><span class="ico">⌂</span>Home</button>
+  <button data-page="learning"><span class="ico">▣</span>Learning</button>
+  <button data-page="ncert"><span class="ico">▤</span>NCERT</button>
+  <button data-page="mock"><span class="ico">◷</span>Mock Test</button>
+  <button data-page="simulator"><span class="ico">▥</span>Progress</button>
+</nav>
 
 <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
   <div class="modal">
