@@ -116,6 +116,8 @@ describe("NEET EDGE Phase 1 app shell", () => {
   it("uses resilient PDF.js loading and secure Supabase Storage fallbacks", () => {
     const reader = readFileSync(new URL("./ncert-storage.js", import.meta.url), "utf8");
     expect(reader).toContain("pdfjs-dist@4.10.38");
+    expect(reader).toContain("build/pdf.mjs");
+    expect(reader).toContain("build/pdf.worker.mjs");
     expect(reader).toContain("GlobalWorkerOptions.workerSrc");
     expect(reader).toContain("bucket.createSignedUrl");
     expect(reader).toContain("bucket.download");
