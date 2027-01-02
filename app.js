@@ -2686,63 +2686,6 @@ function renderLearning() {
     $("perfTests").textContent = String(tests);
     $("perfBest").textContent = bestScorePct === null ? "—" : `${Math.round(bestScorePct)}%`;
 
-    // Phase 4: seven-day study consistency from completed timer minutes only.
-    let weekPanel = $("phase4StudyWeek");
-    if (!weekPanel) {
-      weekPanel = document.createElement("section");
-      weekPanel.id = "phase4StudyWeek";
-      weekPanel.className = "panel";
-      weekPanel.style.marginTop = "16px";
-      const anchorNode = $("performanceHistory");
-      (anchorNode?.parentElement || $("perfChart")?.parentElement)?.append(weekPanel);
-    }
-    if (weekPanel) {
-      const days = Array.from({length:7}, (_,i) => {
-        const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-(6-i));
-        return {label:d.toLocaleDateString(undefined,{weekday:"short"}), key:d.toLocaleDateString("en-CA")};
-      }).map(d => ({label:d.label, mins:Number(studyByDay[d.key])||0}));
-      const max = Math.max(60, ...days.map(d => d.mins));
-      weekPanel.replaceChildren();
-      const heading = document.createElement("h3"); heading.textContent = "7-Day Study Consistency";
-      const note = document.createElement("p"); note.className = "muted"; note.textContent = "Timer-tracked minutes only. Untracked study time is not estimated.";
-      const bars = document.createElement("div"); bars.style.cssText = "display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;min-height:104px;margin-top:12px";
-      days.forEach(day => {
-        const cell = document.createElement("div"); cell.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0";
-        const value = document.createElement("small"); value.textContent = day.mins ? `${day.mins}m` : "—";
-        const track = document.createElement("div"); track.style.cssText = "height:58px;width:100%;display:flex;align-items:end;background:var(--panel2);border-radius:7px;overflow:hidden";
-        const fill = document.createElement("i"); fill.style.cssText = `display:block;width:100%;height:${day.mins ? Math.max(5,day.mins/max*100) : 0}%;background:var(--violet);border-radius:7px 7px 0 0`;
-        track.append(fill); const label = document.createElement("small"); label.textContent = day.label;
-        cell.append(value,track,label); bars.append(cell);
-      });
-      weekPanel.append(heading,note,bars);
-    }
-
-
-    // Mock & Performance History
-    const mockHist = $("mockHistory");
-    const perfHist = $("performanceHistory");
-    mockHist.replaceChildren();
-    perfHist.replaceChildren();
-
-    if (!tests) {
-      mockHist.innerHTML = '<div class="empty-state">No saved tests yet.</div>';
-      perfHist.innerHTML = '<div class="empty-state">Complete a Practice or Mock test to track your progress.</div>';
-    } else {
-      savedAttempts.slice(0, 6).forEach(a => {
-        const line = document.createElement("div");
-        line.className = "metric";
-        const d = new Date(a.createdAt).toLocaleDateString(undefined, {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
-        line.innerHTML = `<span>${a.mode} · ${d}</span><b>${a.score}/${a.maximum} (${a.accuracy}%)</b>`;
-        mockHist.append(line);
-      });
-      savedAttempts.slice(0, 10).forEach(a => {
-        const line = document.createElement("div");
-        line.className = "metric";
-        line.innerHTML = `<span>#${a.id} ${a.mode} · ${a.correct}/${a.total} right</span><b>${a.score} / ${a.maximum}</b>`;
-        perfHist.append(line);
-      });
-    }
-
     // Compare only the two most recent tests; do not imply a trend from one result.
     const trendHost = $("performanceHistory");
     if (trendHost) {
@@ -2755,7 +2698,7 @@ function renderLearning() {
           const delta = Math.round(latestPct - previousPct);
           const trend = document.createElement("div"); trend.id = "phase4TestTrend"; trend.className = "metric";
           trend.innerHTML = `<span>Latest vs previous test</span><b>${delta > 0 ? "+" : ""}${delta} percentage points</b>`;
-              trendHost.append(trend);
+          trendHost.append(trend);
         }
       }
     }
