@@ -61,7 +61,7 @@ function init() {
   panel.innerHTML = `
     <div class="nsp-head">
       <div><h3>NCERT PDF Library</h3><p>Supabase Storage · Chapter-wise PDF reader</p></div>
-      <span class="tag" id="ncertStorageBadge">30 PDFs</span>
+      <span class="tag" id="ncertStorageBadge">32 PDFs</span>
     </div>
     <div class="nsp-actions">
       <button type="button" id="ncertStorageOpen">Open selected chapter PDF</button>
@@ -111,12 +111,19 @@ function init() {
     status.textContent = "Preparing download…";
     try {
       activeUrl = await getPdfUrl();
+      const response = await fetch(activeUrl);
+      if (!response.ok) throw new Error("PDF download failed (" + response.status + ").");
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = activeUrl;
-      link.target = "_blank";
-      link.rel = "noopener";
+      link.href = objectUrl;
+      link.download = selectedChapter().replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".pdf";
+      link.hidden = true;
+      document.body.append(link);
       link.click();
-      status.textContent = "Secure PDF download opened.";
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      status.textContent = "PDF downloaded without leaving NEET EDGE.";
     } catch (error) {
       status.textContent = error.message || "Could not download this PDF.";
     }
