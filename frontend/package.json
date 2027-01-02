@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check": "node --check ../app.js && node --check password-security.js && node --check guest-session.js"
   },
   "devDependencies": {
     "vitest": "^2.1.8"
